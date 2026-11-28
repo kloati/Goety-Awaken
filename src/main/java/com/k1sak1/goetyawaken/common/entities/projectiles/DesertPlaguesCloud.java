@@ -49,8 +49,7 @@ public class DesertPlaguesCloud extends AbstractSpellCloud {
 
     public DesertPlaguesCloud(EntityType<?> entityType, Level level) {
         super(entityType, level);
-        this.setRainParticle(
-                new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SNOW_BLOCK.defaultBlockState()));
+        this.setRainParticle(com.k1sak1.goetyawaken.init.ModParticleTypes.HAIL.get());
     }
 
     public DesertPlaguesCloud(Level pLevel, LivingEntity pOwner, LivingEntity pTarget) {
@@ -101,7 +100,7 @@ public class DesertPlaguesCloud extends AbstractSpellCloud {
 
     @Override
     public ParticleOptions getRainParticle() {
-        return new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SNOW_BLOCK.defaultBlockState());
+        return com.k1sak1.goetyawaken.init.ModParticleTypes.HAIL.get();
     }
 
     @Override
@@ -113,6 +112,9 @@ public class DesertPlaguesCloud extends AbstractSpellCloud {
     public void tick() {
         super.tick();
         if (!this.level().isClientSide) {
+            if (this.activated && this.tickCount % 20 == 0) {
+                this.playSound(com.k1sak1.goetyawaken.init.ModSounds.HAIL.get(), 0.8F, 1.0F);
+            }
             if (this.isStaff()) {
                 if (this.getTarget() == null) {
                     for (Entity entity : this.level().getEntitiesOfClass(Entity.class,

@@ -19,7 +19,7 @@ import org.joml.Matrix4f;
 @OnlyIn(Dist.CLIENT)
 public class SilverfishEggRenderer extends EntityRenderer<SilverfishEggEntity> {
     private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("goetyawaken",
-            "textures/entity/silverfish_egg.png");
+            "textures/entity/mob/wild/silverfish/silverfish_egg.png");
     private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(TEXTURE_LOCATION);
 
     public SilverfishEggRenderer(EntityRendererProvider.Context pContext) {

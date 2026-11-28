@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class VizierCloneServantRenderer extends MobRenderer<VizierCloneServant, VizierCloneServantModel> {
     protected static final ResourceLocation TEXTURE = GoetyAwaken
-            .location("textures/entity/illager/vizier/vizier_clone.png");
+            .location("textures/entity/mob/illager/vizier/vizier_clone.png");
 
     public VizierCloneServantRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new VizierCloneServantModel(

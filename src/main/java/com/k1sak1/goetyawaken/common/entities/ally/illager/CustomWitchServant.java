@@ -103,6 +103,9 @@ public class CustomWitchServant extends RaiderServant implements RangedAttackMob
     }
 
     public LivingEntity getShootTarget() {
+        if (this.shootTarget != null && this.shootTarget.isRemoved()) {
+            this.shootTarget = null;
+        }
         return this.shootTarget;
     }
 

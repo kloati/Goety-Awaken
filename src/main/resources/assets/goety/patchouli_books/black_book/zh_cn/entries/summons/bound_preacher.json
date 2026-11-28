@@ -1,0 +1,21 @@
+{
+  "name": "被绑定的传教士",
+  "icon": "goetyawaken:preacher_spawn_egg",
+  "category": "goety:goetyawaken_summons",
+  "pages": [
+    {
+      "type": "text",
+      "text": "让传教士仆从在无名套装的注视下经历一场小小的意外吧——它们将摆脱血肉的束缚，成为飞行的亡灵治疗者。被绑定的传教士依然会为受伤的仆从们吟唱治疗咒文，只是这一次，它们再也不需要双脚站立了。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_bound_preacher",
+      "text": "当然，你也可以用仪式直接唤来一位被绑定的传教士。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:bound_preacher",
+      "text": "被绑定的传教士会在战斗中为友军治疗。"
+    }
+  ]
+}

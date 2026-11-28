@@ -1,0 +1,17 @@
+{
+  "name": "Archer Servant",
+  "icon": "minecraft:bow",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:takesapillage_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Archers are the hunters of illagers. They loose their arrows, wearing down their prey with patience and distance—and they will not let enemies close."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:archer_servant",
+      "text": "Bring a Neollager to an Ominous Pyre furnished with targets, carved pumpkins, fences and ominous stone to train an Archer Servant.$(br)$(9)Requires the It Takes a Pillage mod"
+    }
+  ]
+}

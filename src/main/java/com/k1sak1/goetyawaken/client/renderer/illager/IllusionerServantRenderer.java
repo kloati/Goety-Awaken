@@ -20,7 +20,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class IllusionerServantRenderer
         extends MobRenderer<IllusionerServant, IllusionerServantModel<IllusionerServant>> {
     private static final ResourceLocation ILLUSIONER_SERVANT_LOCATION = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/illager/illusioner_servant.png");
+            "textures/entity/mob/illager/illusioner/illusioner_servant.png");
 
     public IllusionerServantRenderer(EntityRendererProvider.Context p_174186_) {
         super(p_174186_, new IllusionerServantModel<>(p_174186_.bakeLayer(IllusionerServantModel.LAYER_LOCATION)),

@@ -1,0 +1,17 @@
+{
+  "name": "声望护符",
+  "icon": "goetyawaken:renown_charm",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "袭击胜利后，村庄会授予你村庄英雄的名誉，但这份名誉有时并不急需。佩戴这枚护符时，按下相应快捷键就能把身上的村庄英雄效果存入护符；手持护符右键，就能把储存的名誉全部转移回你身上。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:renown_charm",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:renown_charm":0}
+}

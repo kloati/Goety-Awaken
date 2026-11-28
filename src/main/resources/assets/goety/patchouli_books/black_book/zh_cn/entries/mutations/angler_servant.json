@@ -1,0 +1,20 @@
+{
+  "name": "垂钓者仆从",
+  "icon": "minecraft:fishing_rod",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "text",
+      "text": "这些被训练成渔夫的灾厄村民会围绕水域为你工作：他们会自行寻找合适的钓点抛竿垂钓，水域开阔时还可以划船出海。"
+    },
+    {
+      "type": "text",
+      "text": "如果你通过指路石为其绑定了一个箱子作为工具仓库并在其中放入了钓鱼竿、运输船之类的备用工具，则垂钓者会在缺少工具时自行取用合适的工具。如果你为其绑定了一个袭击者箱子作为渔获仓库，那么垂钓者会将自己的工作成果存入渔获仓库中。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:angler_servant",
+      "text": ""
+    }
+  ]
+}

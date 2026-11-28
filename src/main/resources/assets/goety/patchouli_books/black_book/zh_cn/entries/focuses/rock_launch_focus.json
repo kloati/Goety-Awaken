@@ -1,0 +1,26 @@
+{
+  "name": "射岩聚晶",
+  "icon": "goetyawaken:rock_launch_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "凭借此聚晶，你可以用原力从大地中扯起一簇岩石并掷向敌人。其造成的伤害取决于多种因素，包括飞行的速度、扯起的方块数量以及岩石本身的硬度。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:rock_launch_focus"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "岩石簇会从环境中汲取力量。在寒冷群系或手持$(l:crafts/staff/frost_staff)冰霜魔杖$()施法时，它会冻结所击中的目标；在下界或手持$(l:crafts/staff/nether_staff)下界魔杖$()时，它会燃烧得更加炽烈；手持$(l:crafts/staff/necro_staff)死灵魔杖$()或身处幽匿之地时，则会汲取死灵的力量，侵蚀受害者；手持$(l:crafts/staff/storm_staff)风暴魔杖$()或身处雷暴天气时，它会裹挟雷电，使被击中的目标痉挛；手持$(l:crafts/staff/wind_staff)风之魔杖$()时，它会掀起狂风，爆炸时迸发的冲击将目标远远吹飞；手持$(l:crafts/staff/wild_staff)荒野魔杖$()或身处沼泽时，它会汲取荒野的剧毒，使受害者中毒。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "可接受强效、高速、范围、燃烧与半径附魔。佩戴$(l:crafts/garment/ring_of_force)原力戒指$()将大幅提升牵引岩石簇的速度与效率。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:rock_launch_focus": 1
+  }
+}

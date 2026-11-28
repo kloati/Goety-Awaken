@@ -1,0 +1,17 @@
+{
+  "name": "Fusilier Servant",
+  "icon": "immersiveengineering:railgun",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:immersiveengineering_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The Fusilier bears a Powerpack and a Railgun. When the charge completes, a spear of iron lightning crosses the whole field."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:fusilier_servant",
+      "text": "Bring a Commando Servant to an Ominous Pyre ringed by an Arc Furnace, Mixer and Charging Station, and offer a Railgun upon a pedestal to train a Fusilier Servant.$(br)$(9)Requires the Immersive Engineering mod"
+    }
+  ]
+}

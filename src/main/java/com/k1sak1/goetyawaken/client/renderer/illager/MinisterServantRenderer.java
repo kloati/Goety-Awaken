@@ -1,5 +1,6 @@
 package com.k1sak1.goetyawaken.client.renderer.illager;
 
+import com.Polarice3.Goety.client.render.layer.HierarchicalArmorLayer;
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.common.entities.ally.illager.MinisterServant;
 import com.k1sak1.goetyawaken.client.model.illager.MinisterServantModel;
@@ -19,15 +20,15 @@ import javax.annotation.Nullable;
 
 public class MinisterServantRenderer extends MobRenderer<MinisterServant, MinisterServantModel<MinisterServant>> {
     private static final ResourceLocation MINISTER_SERVANT = GoetyAwaken
-            .location("textures/entity/illager/minister_servant.png");
+            .location("textures/entity/mob/illager/minister/minister_servant.png");
     private static final ResourceLocation MINISTER_SERVANT_WU1WU2 = GoetyAwaken
-            .location("textures/entity/illager/minister_servant_wu1wu2.png");
+            .location("textures/entity/mob/illager/minister/minister_servant_wu1wu2.png");
     private static final ResourceLocation MINISTER_SERVANT_CHRISTMAS = GoetyAwaken
-            .location("textures/entity/illager/minister_servant_christmas.png");
+            .location("textures/entity/mob/illager/minister/minister_servant_christmas.png");
     private static final ResourceLocation MINISTER_SERVANT_WUWU = GoetyAwaken
-            .location("textures/entity/illager/minister_servant_wuwu.png");
+            .location("textures/entity/mob/illager/minister/minister_servant_wuwu.png");
     private static final ResourceLocation MINISTER_SERVANT_WUWU_CHRISTMAS = GoetyAwaken
-            .location("textures/entity/illager/minister_servant_wuwu_christmas.png");
+            .location("textures/entity/mob/illager/minister/minister_servant_wuwu_christmas.png");
 
     public MinisterServantRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn,
@@ -48,6 +49,7 @@ public class MinisterServantRenderer extends MobRenderer<MinisterServant, Minist
         });
         this.addLayer(new net.minecraft.client.renderer.entity.layers.CustomHeadLayer<>(this,
                 renderManagerIn.getModelSet(), renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new HierarchicalArmorLayer<>(this, renderManagerIn));
     }
 
     protected void scale(MinisterServant entitylivingbaseIn, PoseStack matrixStackIn, float partialTickTime) {

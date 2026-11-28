@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 public class WildfireStatueRenderer implements BlockEntityRenderer<WildfireStatueBlockEntity> {
 
     private static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/wildfire_statue.png");
+            "textures/entity/misc/statue/wildfire_statue.png");
     private final WildfireStatueModel<?> model;
 
     public WildfireStatueRenderer(BlockEntityRendererProvider.Context pContext) {

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.ai.goal.Goal;
 import com.Polarice3.Goety.api.entities.IOwned;
+import com.k1sak1.goetyawaken.common.entities.neutral.SpellCastingCultistServant;
 
 public class ApostleConvertVillagerGoal extends Goal {
     private final ApostleServant apostleServant;
@@ -32,6 +33,9 @@ public class ApostleConvertVillagerGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (this.apostleServant.isNetherConverting()) {
+            return false;
+        }
         if (this.coolDown > 0) {
             this.coolDown--;
             return false;

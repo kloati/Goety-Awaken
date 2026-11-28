@@ -1,7 +1,9 @@
 package com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer;
 
 import com.Polarice3.Goety.common.network.ModServerBossInfo;
+import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.api.IAncientGlint;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractParchedNecromancer;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,6 +68,13 @@ public class ParchedNecromancer extends AbstractParchedNecromancer implements En
         }
         if (MainConfig.SpecialBossBar.get()) {
             this.bossInfo.addPlayer(pPlayer);
+        GoetyAwaken.PROXY.addBossBar(this.bossInfo.getId(), this);
+        if (this.getServer() != null) {
+            GoetyAwaken.network.sendTo(pPlayer,
+                    new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                            this.bossInfo.getId(), this, false,
+                            com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_PARCHED_NECROMANCER));
+        }
         }
     }
 
@@ -76,6 +85,13 @@ public class ParchedNecromancer extends AbstractParchedNecromancer implements En
             return;
         }
         this.bossInfo.removePlayer(pPlayer);
+GoetyAwaken.PROXY.removeBossBar(this.bossInfo.getId(), this);
+if (this.getServer() != null) {
+    GoetyAwaken.network.sendTo(pPlayer,
+            new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                    this.bossInfo.getId(), this, true,
+                    com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_PARCHED_NECROMANCER));
+}
     }
 
     @Override

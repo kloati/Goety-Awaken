@@ -51,12 +51,12 @@ public class ShulkerMold implements IMold {
         if (!level.isClientSide) {
             BlockState blockState = level.getBlockState(blockPos);
             if (blockState.is(Blocks.SHULKER_BOX) || isShulkerBoxBlock(blockState.getBlock())) {
-                level.levelEvent(2001, blockPos, Block.getId(level.getBlockState(blockPos)));
-                level.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
                 BlockEntity blockEntity = level.getBlockEntity(blockPos);
                 if (blockEntity instanceof ShulkerBoxBlockEntity) {
                     ((ShulkerBoxBlockEntity) blockEntity).clearContent();
                 }
+                level.levelEvent(2001, blockPos, Block.getId(level.getBlockState(blockPos)));
+                level.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
             }
         }
     }
@@ -66,10 +66,17 @@ public class ShulkerMold implements IMold {
         if (!level.isClientSide) {
             BlockState blockState = level.getBlockState(blockPos);
             if (isShulkerBoxBlock(blockState.getBlock())) {
+                BlockEntity blockEntity = level.getBlockEntity(blockPos);
+                if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBox && !shulkerBox.isEmpty()) {
+                    player.displayClientMessage(Component.translatable("info.goetyawaken.shulker_box_not_empty"),
+                            true);
+                    return false;
+                }
                 if (conditionsMet(level, player)) {
                     ShulkerServant shulkerServant = ModEntityType.SHULKER_SERVANT.get().create(level);
                     if (shulkerServant != null) {
                         shulkerServant.setTrueOwner(player);
+                        shulkerServant.setColor(ShulkerBoxBlock.getColorFromBlock(blockState.getBlock()));
                         shulkerServant.finalizeSpawn((ServerLevelAccessor) level,
                                 level.getCurrentDifficultyAt(shulkerServant.blockPosition()), MobSpawnType.MOB_SUMMONED,
                                 null, null);

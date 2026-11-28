@@ -1,0 +1,19 @@
+{
+  "name": "Fang Trap Arrow",
+  "icon": "goetyawaken:fang_trap_arrow",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Dip an ordinary arrow in Fang Essence to create this arrow with hidden fangs. After it hits a block or creature, it places a $(thing)Fang Trap$() at the landing spot, waiting for an unfortunate victim to step on it."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:fang_trap_arrow",
+      "text": "The Fang Essence won't consumed."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:fang_trap_arrow": 1
+  }
+} 

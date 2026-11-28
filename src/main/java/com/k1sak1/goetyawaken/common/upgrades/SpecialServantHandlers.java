@@ -25,10 +25,6 @@ public class SpecialServantHandlers {
         return ApostleUpgradeEvents.checkUpgradeConditions(servant);
     }
 
-    public static void performUpgradeCheck(LivingEntity servant) {
-        ApostleUpgradeEvents.checkAndPerformUpgrade(servant);
-    }
-
     public static void handleRaiderServantHeal(LivingEntity raider, float healAmount) {
         ApostleUpgradeEvents.onServantHeal(raider, healAmount);
     }

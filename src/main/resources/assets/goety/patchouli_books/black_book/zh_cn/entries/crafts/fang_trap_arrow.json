@@ -1,0 +1,19 @@
+{
+  "name": "尖牙陷阱箭",
+  "icon": "goetyawaken:fang_trap_arrow",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "将普通箭矢浸入尖牙精华，便能得到这种暗藏獠牙的箭。它在命中方块或生物后会在落点布下一颗$(thing)尖牙陷阱$()，等待着不幸的受害者踩上去。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:fang_trap_arrow",
+      "text": "尖牙精华不会被消耗。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:fang_trap_arrow": 1
+  }
+}

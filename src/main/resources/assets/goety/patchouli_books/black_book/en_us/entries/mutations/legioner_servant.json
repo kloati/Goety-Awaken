@@ -1,0 +1,17 @@
+{
+  "name": "Legioner Servant",
+  "icon": "minecraft:shield",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:takesapillage_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Legioners are the veterans of the illager host. Shield locked before them and iron sword at the ready, they advance without breaking step."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:legioner_servant",
+      "text": "Bring a Neollager to an Ominous Pyre furnished with grindstones, a smithing table, anvils and a barracks to train a Legioner Servant.$(br)$(9)Requires the It Takes a Pillage mod"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Bound Fang Master",
+  "icon": "goetyawaken:bound_fang_master_spawn_egg",
+  "category": "goety:goetyawaken_summons",
+  "pages": [
+    {
+      "type": "text",
+      "text": "A Fang Master's study of fangs need not end in death. Let your Fang Master Servant fall beyond revival while you wear the Nameless Set, and it will rise again as a Bound Fang Master. It hovers in undeath, still wielding every fang spell it knew in life."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:bound_fang_master",
+      "text": "Bound Fang Masters hover above the battlefield, still bound to your command."
+    }
+  ]
+}

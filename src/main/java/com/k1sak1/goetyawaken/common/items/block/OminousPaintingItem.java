@@ -1,6 +1,6 @@
 package com.k1sak1.goetyawaken.common.items.block;
 
-import com.k1sak1.goetyawaken.common.entities.deco.OminousPainting;
+import com.k1sak1.goetyawaken.common.entities.util.OminousPainting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;

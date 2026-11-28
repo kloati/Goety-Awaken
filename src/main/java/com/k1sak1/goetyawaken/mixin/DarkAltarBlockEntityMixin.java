@@ -47,7 +47,7 @@ public abstract class DarkAltarBlockEntityMixin {
     @Inject(method = "tick", at = @At(value = "FIELD", target = "Lcom/Polarice3/Goety/common/blocks/entities/DarkAltarBlockEntity;currentTime:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
     private void goetyawaken$accelerateRitual(CallbackInfo ci) {
         RitualRecipe recipe = this.getCurrentRitualRecipe();
-        if (recipe != null && this.castingPlayer != null && this.cursedCageTile != null) {
+        if (recipe != null && this.castingPlayer != null && !this.castingPlayer.isRemoved() && this.cursedCageTile != null) {
             int duration = recipe.getDuration();
             if (this.currentTime < duration) {
                 double speed = 1.0D + ModAttributeRegistry.getRitualSpeed(this.castingPlayer);
@@ -80,7 +80,7 @@ public abstract class DarkAltarBlockEntityMixin {
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lcom/Polarice3/Goety/common/crafting/RitualRecipe;getSoulCost()I"))
     private int goetyawaken$wrapSoulCost(RitualRecipe recipe, Operation<Integer> original) {
         int cost = original.call(recipe);
-        if (this.castingPlayer != null) {
+        if (this.castingPlayer != null && !this.castingPlayer.isRemoved()) {
             double multiplier = ModAttributeRegistry.getRitualCostMultiplier(this.castingPlayer);
             if (multiplier != 1.0D) {
                 return (int) Math.max(0.0D, Math.round(cost * multiplier));

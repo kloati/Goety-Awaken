@@ -1,7 +1,7 @@
 package com.k1sak1.goetyawaken.client.model.undead.necromancer;
 
 import com.k1sak1.goetyawaken.GoetyAwaken;
-import com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.AbstractParchedNecromancer;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractParchedNecromancer;
 import com.k1sak1.goetyawaken.client.animation.undead.necromancer.ParchedNecromancerAnimation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;

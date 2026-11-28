@@ -1,11 +1,15 @@
 package com.k1sak1.goetyawaken.common.events;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 
 import com.Polarice3.Goety.common.effects.GoetyEffects;
+import com.Polarice3.Goety.common.entities.ally.Summoned;
+import com.Polarice3.Goety.common.entities.projectiles.Fangs;
+import com.Polarice3.Goety.common.entities.projectiles.MasterFangs;
 import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.utils.CuriosFinder;
 import com.Polarice3.Goety.utils.EffectsUtil;
@@ -14,18 +18,25 @@ import com.Polarice3.Goety.utils.ModDamageSource;
 import com.Polarice3.Goety.utils.SEHelper;
 import com.k1sak1.goetyawaken.common.items.DarkNetheriteBowItem;
 import com.k1sak1.goetyawaken.common.items.FrostScytheItem;
+import com.k1sak1.goetyawaken.common.items.GlaiveItem;
+import com.k1sak1.goetyawaken.common.items.GraveBaneSwordItem;
+import com.k1sak1.goetyawaken.common.items.MoonlightCutItem;
 import com.k1sak1.goetyawaken.common.items.NBTEntitySpawnEggItem;
 import com.k1sak1.goetyawaken.common.items.TruthseekerItem;
+import com.k1sak1.goetyawaken.common.items.armor.ChampionArmorItem;
 import com.k1sak1.goetyawaken.common.items.curios.AssassinGloveItem;
 import com.k1sak1.goetyawaken.common.items.curios.DetonationRingItem;
+import com.k1sak1.goetyawaken.common.items.curios.FangArtItem;
 import com.k1sak1.goetyawaken.common.items.StarlessNightItem;
 import com.k1sak1.goetyawaken.common.items.magic.GrimoireItem;
+import com.k1sak1.goetyawaken.common.items.magic.TransfigurationFocus;
 import com.k1sak1.goetyawaken.common.items.ModItems;
 import com.k1sak1.goetyawaken.init.ModTags;
 import com.k1sak1.goetyawaken.common.advancements.ModCriteriaTriggers;
 import com.k1sak1.goetyawaken.common.entities.ally.illager.SorcererServant;
 import com.k1sak1.goetyawaken.common.entities.projectiles.ExplosiveArrow;
 import com.k1sak1.goetyawaken.Config;
+import com.k1sak1.goetyawaken.utils.ExtraDurabilityHelper;
 import com.Polarice3.Goety.common.entities.ally.illager.Neollager;
 import com.Polarice3.Goety.client.inventory.container.DarkAnvilMenu;
 import net.minecraft.ChatFormatting;
@@ -36,14 +47,21 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.EvokerFangs;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TieredItem;
@@ -51,16 +69,23 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.event.ItemStackedOnOtherEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 
 @Mod.EventBusSubscriber(modid = "goetyawaken", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ItemEvents {
@@ -76,6 +101,9 @@ public class ItemEvents {
     private static final int EXPERIENCE_COST = 30;
 
     private static final Random RANDOM = new Random();
+
+    private static final UUID GLAIVE_REACH_UUID = UUID.fromString("f1a2b3c4-d5e6-7890-abcd-ef1234567801");
+    private static final UUID GLAIVE_ATTACK_SPEED_UUID = UUID.fromString("f1a2b3c4-d5e6-7890-abcd-ef1234567802");
 
     private static final String LV2NAME1_PREFIX = "grimoire.lv2.name1.";
     private static final int LV2NAME1_COUNT = 23;
@@ -106,6 +134,23 @@ public class ItemEvents {
 
     private static final String LV6NAME2_PREFIX = "grimoire.lv6.name2.";
     private static final int LV6NAME2_COUNT = 21;
+
+    @SubscribeEvent
+    public static void onItemTooltip(ItemTooltipEvent event) {
+        if (event.getItemStack().is(ModItems.SOUL_BLAST_FURNACE.get())) {
+            addTooltipLine(event.getToolTip(), "tooltip.goetyawaken.soul_blast_furnace.1");
+            addTooltipLine(event.getToolTip(), "tooltip.goetyawaken.soul_blast_furnace.2");
+        } else if (event.getItemStack().is(ModItems.DARK_MENDER.get())) {
+            addTooltipLine(event.getToolTip(), "tooltip.goetyawaken.dark_mender.1");
+            addTooltipLine(event.getToolTip(), "tooltip.goetyawaken.dark_mender.2");
+            addTooltipLine(event.getToolTip(), "tooltip.goetyawaken.dark_mender.3");
+            addTooltipLine(event.getToolTip(), "tooltip.goetyawaken.dark_mender.4");
+        }
+    }
+
+    private static void addTooltipLine(List<Component> tooltip, String key) {
+        tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+    }
 
     @SubscribeEvent
     public static void PlayerTick(TickEvent.PlayerTickEvent event) {
@@ -215,6 +260,24 @@ public class ItemEvents {
     public static void EmptyClickEvents(PlayerInteractEvent.LeftClickEmpty event) {
         if (event.getItemStack().getItem() instanceof StarlessNightItem) {
             StarlessNightItem.emptyClick(event.getItemStack());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTransfigurationAttack(AttackEntityEvent event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) {
+            return;
+        }
+        if (!(event.getTarget() instanceof LivingEntity target)) {
+            return;
+        }
+        ItemStack focus = TransfigurationFocus.getSelectionStack(player);
+        if (focus.getItem() instanceof TransfigurationFocus) {
+            event.setCanceled(true);
+            if (TransfigurationFocus.canSelect(player, target)) {
+                TransfigurationFocus.toggleTarget(focus, player, target);
+            }
         }
     }
 
@@ -528,5 +591,296 @@ public class ItemEvents {
             event.setCanceled(true);
             level.addFreshEntity(explosiveArrow);
         }
+    }
+
+    @SubscribeEvent
+    public static void onFangSpawn(EntityJoinLevelEvent event) {
+        Entity entity = event.getEntity();
+        if (event.loadedFromDisk() || entity.level().isClientSide || entity instanceof MasterFangs) {
+            return;
+        }
+        if (entity instanceof Fangs fang) {
+            LivingEntity owner = fang.getOwner();
+            if (!isFangArtOwner(owner)) {
+                return;
+            }
+            MasterFangs master = new MasterFangs(fang.level(), fang.getX(), fang.getY(), fang.getZ(), 0.0F,
+                    fang.warmupDelayTicks, fang.damage, fang.burning, fang.soulEater, owner);
+            float masterYaw = fang.getYRot() + 90.0F;
+            master.setYRot(masterYaw);
+            master.yRotO = masterYaw;
+            master.lifeTicks = fang.lifeTicks;
+            master.setAbsorbing(fang.isAbsorbing());
+            master.setTotemSpawned(fang.isTotemSpawned());
+            master.setDeltaMovement(fang.getDeltaMovement());
+            event.setCanceled(true);
+            fang.level().addFreshEntity(master);
+        } else if (entity instanceof EvokerFangs fang) {
+            LivingEntity owner = fang.getOwner();
+            if (!isFangArtOwner(owner)) {
+                return;
+            }
+            MasterFangs master = new MasterFangs(fang.level(), fang.getX(), fang.getY(), fang.getZ(), 0.0F,
+                    fang.warmupDelayTicks, 0, 0, 0, owner);
+            float masterYaw = fang.getYRot() + 90.0F;
+            master.setYRot(masterYaw);
+            master.yRotO = masterYaw;
+            master.setDeltaMovement(fang.getDeltaMovement());
+            event.setCanceled(true);
+            fang.level().addFreshEntity(master);
+        }
+    }
+
+    private static boolean isFangArtOwner(LivingEntity owner) {
+        if (owner instanceof Player player) {
+            return FangArtItem.hasFangArt(player);
+        }
+        if (owner instanceof Summoned summoned && summoned.getTrueOwner() instanceof Player player) {
+            return FangArtItem.hasFangArt(player);
+        }
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onExtraDurabilityTooltip(ItemTooltipEvent event) {
+        if (!event.getFlags().isAdvanced()) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        int extra = ExtraDurabilityHelper.getExtra(stack);
+        if (extra <= 0) {
+            return;
+        }
+        int maxExtra = ExtraDurabilityHelper.getMaxExtra(stack);
+        if (maxExtra <= 0) {
+            return;
+        }
+        event.getToolTip().add(Component.translatable("info.goetyawaken.extra_durability", extra, maxExtra)
+                .withStyle(ChatFormatting.BLUE));
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void championArmorDamageReduce(LivingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        float damageAmount = event.getAmount();
+        float totalReduction = 0;
+
+        for (EquipmentSlot slot : ChampionArmorItem.getArmorSlots()) {
+            ItemStack stack = target.getItemBySlot(slot);
+            if (stack.getItem() instanceof ChampionArmorItem armorItem) {
+
+                float reduction = calculateReduction(armorItem, event.getSource());
+                totalReduction += damageAmount * reduction;
+            }
+        }
+
+        if (totalReduction > 0) {
+            float newDamage = Math.max(0, damageAmount - totalReduction);
+            event.setAmount(newDamage);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void championArmorFallImmunity(LivingAttackEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (event.getSource().is(DamageTypeTags.IS_FALL)) {
+            int setCount = getChampionArmorSetCount(entity);
+            if (setCount >= 4) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void championArmorSetEffect(LivingEvent.LivingTickEvent event) {
+        LivingEntity living = event.getEntity();
+        if (living.level().isClientSide) {
+            return;
+        }
+
+        int setCount = getChampionArmorSetCount(living);
+
+        if (setCount >= 2) {
+            if (living.tickCount % 20 == 0 && living.getHealth() > 0.0F) {
+                int effectLevel = setCount >= 4 ? 2 : 1;
+                living.addEffect(new MobEffectInstance(
+                        GoetyEffects.SHIELDING.get(),
+                        40,
+                        effectLevel - 1,
+                        false,
+                        false));
+            }
+        }
+
+        if (living instanceof Player player) {
+            boolean hasGlaive = isGlaiveWeapon(player.getMainHandItem());
+
+            if (setCount >= 4 && hasGlaive) {
+                addGlaiveBonusAttributes(player);
+            } else {
+                removeGlaiveBonusAttributes(player);
+            }
+        }
+    }
+
+    private static float calculateReduction(ChampionArmorItem armorItem,
+            net.minecraft.world.damagesource.DamageSource source) {
+        if (isMagicDamage(source)) {
+            return armorItem.getMagicResistance();
+        } else if (isFireDamage(source)) {
+            return armorItem.getFireResistance();
+        } else if (isExplosionDamage(source)) {
+            return armorItem.getExplosionResistance();
+        } else if (isProjectileDamage(source)) {
+            return armorItem.getProjectileResistance();
+        }
+
+        return 0.0F;
+    }
+
+    private static boolean isMagicDamage(net.minecraft.world.damagesource.DamageSource source) {
+        return source.is(DamageTypeTags.WITCH_RESISTANT_TO) ||
+                source.is(DamageTypes.MAGIC) ||
+                source.is(DamageTypes.INDIRECT_MAGIC) ||
+                source.is(DamageTypes.DRAGON_BREATH) ||
+                source.is(DamageTypes.WITHER);
+    }
+
+    private static boolean isFireDamage(net.minecraft.world.damagesource.DamageSource source) {
+        return source.is(DamageTypeTags.IS_FIRE) ||
+                source.is(DamageTypes.IN_FIRE) ||
+                source.is(DamageTypes.ON_FIRE) ||
+                source.is(DamageTypes.LAVA) ||
+                source.is(DamageTypes.HOT_FLOOR);
+    }
+
+    private static boolean isExplosionDamage(net.minecraft.world.damagesource.DamageSource source) {
+        return source.is(DamageTypeTags.IS_EXPLOSION) ||
+                source.is(DamageTypes.PLAYER_EXPLOSION) ||
+                source.is(DamageTypes.EXPLOSION);
+    }
+
+    private static boolean isProjectileDamage(net.minecraft.world.damagesource.DamageSource source) {
+        return source.is(DamageTypeTags.IS_PROJECTILE) ||
+                source.is(DamageTypes.ARROW) ||
+                source.is(DamageTypes.TRIDENT) ||
+                source.is(DamageTypes.MOB_PROJECTILE) ||
+                source.is(DamageTypes.FIREBALL) ||
+                source.is(DamageTypes.WITHER_SKULL) ||
+                source.is(DamageTypes.THROWN);
+    }
+
+    private static int getChampionArmorSetCount(LivingEntity living) {
+        int count = 0;
+        ItemStack helmet = living.getItemBySlot(EquipmentSlot.HEAD);
+        if (helmet.getItem() instanceof ArmorItem helmetArmor &&
+                helmetArmor.getMaterial() == com.k1sak1.goetyawaken.common.items.armor.ChampionArmorMaterial.CHAMPION) {
+            count++;
+        } else {
+            return 0;
+        }
+
+        ItemStack chestplate = living.getItemBySlot(EquipmentSlot.CHEST);
+        if (chestplate.getItem() instanceof ArmorItem chestplateArmor &&
+                chestplateArmor
+                        .getMaterial() == com.k1sak1.goetyawaken.common.items.armor.ChampionArmorMaterial.CHAMPION) {
+            count++;
+        }
+
+        ItemStack leggings = living.getItemBySlot(EquipmentSlot.LEGS);
+        if (leggings.getItem() instanceof ArmorItem leggingsArmor &&
+                leggingsArmor
+                        .getMaterial() == com.k1sak1.goetyawaken.common.items.armor.ChampionArmorMaterial.CHAMPION) {
+            count++;
+        }
+
+        ItemStack boots = living.getItemBySlot(EquipmentSlot.FEET);
+        if (boots.getItem() instanceof ArmorItem bootsArmor &&
+                bootsArmor.getMaterial() == com.k1sak1.goetyawaken.common.items.armor.ChampionArmorMaterial.CHAMPION) {
+            count++;
+        }
+
+        return count;
+    }
+
+    private static boolean isGlaiveWeapon(ItemStack stack) {
+        if (stack.isEmpty())
+            return false;
+        String itemId = ForgeRegistries.ITEMS.getKey(stack.getItem()).toString();
+        return (itemId.contains("glaive") ||
+                stack.getItem() instanceof GraveBaneSwordItem ||
+                stack.getItem() instanceof GlaiveItem ||
+                stack.getItem() instanceof MoonlightCutItem);
+    }
+
+    private static void addGlaiveBonusAttributes(Player player) {
+        if (player.getAttribute(ForgeMod.ENTITY_REACH.get()) != null &&
+                player.getAttribute(ForgeMod.ENTITY_REACH.get()).getModifier(GLAIVE_REACH_UUID) == null) {
+            player.getAttribute(ForgeMod.ENTITY_REACH.get()).addTransientModifier(
+                    new AttributeModifier(GLAIVE_REACH_UUID, "Champion glaive reach bonus", 1.0F,
+                            AttributeModifier.Operation.ADDITION));
+        }
+
+        if (player.getAttribute(Attributes.ATTACK_SPEED) != null &&
+                player.getAttribute(Attributes.ATTACK_SPEED).getModifier(GLAIVE_ATTACK_SPEED_UUID) == null) {
+            player.getAttribute(Attributes.ATTACK_SPEED).addTransientModifier(
+                    new AttributeModifier(GLAIVE_ATTACK_SPEED_UUID, "Champion glaive attack speed bonus", 0.10F,
+                            AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+    }
+
+    private static void removeGlaiveBonusAttributes(Player player) {
+        if (player.getAttribute(ForgeMod.ENTITY_REACH.get()) != null) {
+            var instance = player.getAttribute(ForgeMod.ENTITY_REACH.get());
+            if (instance.getModifier(GLAIVE_REACH_UUID) != null) {
+                instance.removeModifier(GLAIVE_REACH_UUID);
+            }
+        }
+
+        if (player.getAttribute(Attributes.ATTACK_SPEED) != null) {
+            var instance = player.getAttribute(Attributes.ATTACK_SPEED);
+            if (instance.getModifier(GLAIVE_ATTACK_SPEED_UUID) != null) {
+                instance.removeModifier(GLAIVE_ATTACK_SPEED_UUID);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void championArmorGlaiveRiptide(PlayerInteractEvent.RightClickItem event) {
+        Player player = event.getEntity();
+
+        if (!player.isShiftKeyDown())
+            return;
+
+        ItemStack mainHand = player.getMainHandItem();
+        if (!isGlaiveWeapon(mainHand))
+            return;
+
+        if (player.getCooldowns().isOnCooldown(mainHand.getItem()))
+            return;
+
+        int setCount = getChampionArmorSetCount(player);
+        if (setCount < 4)
+            return;
+
+        if (!player.level().isClientSide) {
+            float f7 = player.getYRot();
+            float f = player.getXRot();
+            float f1 = -Mth.sin(f7 * ((float) Math.PI / 180F)) * Mth.cos(f * ((float) Math.PI / 180F));
+            float f2 = -Mth.sin(f * ((float) Math.PI / 180F));
+            float f3 = Mth.cos(f7 * ((float) Math.PI / 180F)) * Mth.cos(f * ((float) Math.PI / 180F));
+            float f4 = Mth.sqrt(f1 * f1 + f2 * f2 + f3 * f3);
+            float f5 = 3.0F * 1.2F;
+            f1 *= f5 / f4;
+            f2 *= f5 / f4;
+            f3 *= f5 / f4;
+            player.push(f1, f2, f3);
+            player.startAutoSpinAttack(15);
+            player.getCooldowns().addCooldown(mainHand.getItem(), 100);
+            player.level().playSound(null, player, SoundEvents.TRIDENT_RIPTIDE_1, SoundSource.PLAYERS, 1.0F, 1.3F);
+            player.hurtMarked = true;
+        }
+
+        event.setCanceled(true);
     }
 }

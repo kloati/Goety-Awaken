@@ -4,6 +4,7 @@ import com.k1sak1.goetyawaken.GoetyAwaken;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import com.k1sak1.goetyawaken.common.blocks.CarvedMelonBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -70,7 +71,8 @@ public class ModBlocks {
                                         .requiresCorrectToolForDrops()
                                         .strength(5.0F, 6.0F)
                                         .sound(SoundType.STONE)
-                                        .lightLevel(state -> 15)));
+                                        .lightLevel(state -> state.getValue(NetherReactorCoreBlock.STATE)
+                                                        == NetherReactorCoreBlock.ReactorState.DEPLETED ? 0 : 15)));
 
         public static final RegistryObject<Block> ENDER_ACCESS_LECTERN = BLOCKS.register("ender_access_lectern",
                         () -> new EnderAccessLecternBlock(BlockBehaviour.Properties.of()
@@ -94,8 +96,25 @@ public class ModBlocks {
         public static final RegistryObject<Block> ENDERSENT_GENERATOR = BLOCKS.register("endersent_generator",
                         () -> new EndersentGeneratorBlock());
 
+        public static final RegistryObject<Block> PROPHET_GENERATOR = BLOCKS.register("prophet_generator",
+                        () -> new ProphetGeneratorBlock());
+
         public static final RegistryObject<Block> RAVAGER_HUNT_TRIGGER = BLOCKS.register("ravager_hunt_trigger",
                         () -> new RavagerHuntTriggerBlock());
+
+        public static final RegistryObject<Block> WRAITH_NECROMANCER_GENERATOR = BLOCKS.register(
+                        "wraith_necromancer_generator",
+                        () -> new WraithNecromancerGeneratorBlock());
+
+        public static final RegistryObject<Block> DROWNED_NECROMANCER_GENERATOR = BLOCKS.register(
+                        "drowned_necromancer_generator",
+                        () -> new DrownedNecromancerGeneratorBlock());
+
+        public static final RegistryObject<Block> WILDFIRE_GENERATOR = BLOCKS.register("wildfire_generator",
+                        () -> new WildfireGeneratorBlock());
+
+        public static final RegistryObject<Block> ELITE_HUNT_TRIGGER = BLOCKS.register("elite_hunt_trigger",
+                        () -> new EliteHuntTriggerBlock());
 
         public static final RegistryObject<Block> MUSHROOM_COATED_ALLOY_BLOCK = BLOCKS.register(
                         "mushroom_coated_alloy_block",
@@ -722,6 +741,16 @@ public class ModBlocks {
                                         .noLootTable()
                                         .sound(SoundType.STONE)));
 
+        public static final RegistryObject<Block> APOSTLE_STATUE = BLOCKS.register("apostle_statue",
+                        () -> new ApostleStatueBlock(BlockBehaviour.Properties.of()
+                                        .mapColor(MapColor.STONE)
+                                        .instrument(NoteBlockInstrument.BASEDRUM)
+                                        .requiresCorrectToolForDrops()
+                                        .strength(1.5F, 6.0F)
+                                        .noOcclusion()
+                                        .noLootTable()
+                                        .sound(SoundType.STONE)));
+
         public static final RegistryObject<Block> CREEPER_STATUE = BLOCKS.register("creeper_statue",
                         () -> new CreeperStatueBlock(BlockBehaviour.Properties.of()
                                         .mapColor(MapColor.STONE)
@@ -893,4 +922,63 @@ public class ModBlocks {
                                         .requiresCorrectToolForDrops()
                                         .strength(0.8F, 4.0F)
                                         .sound(SoundType.STONE)));
+
+        public static final RegistryObject<Block> SOUL_BLAST_FURNACE = BLOCKS.register("soul_blast_furnace",
+                        () -> new SoulBlastFurnaceBlock(BlockBehaviour.Properties.of()
+                                        .mapColor(MapColor.METAL)
+                                        .requiresCorrectToolForDrops()
+                                        .strength(3.5F)
+                                        .sound(SoundType.METAL)
+                                        .lightLevel(state -> state
+                                                        .getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
+                                                        ? 13
+                                                        : 0)));
+
+        public static final RegistryObject<Block> THREAT_BANNER = BLOCKS.register("threat_banner",
+                        () -> new ThreatBannerBlock(BlockBehaviour.Properties.of()
+                                        .mapColor(MapColor.WOOD)
+                                        .forceSolidOn()
+                                        .instrument(NoteBlockInstrument.BASS)
+                                        .noCollission()
+                                        .strength(1.0F)
+                                        .sound(SoundType.WOOD)
+                                        .ignitedByLava()));
+
+        public static final RegistryObject<Block> WALL_THREAT_BANNER = BLOCKS.register("wall_threat_banner",
+                        () -> new ThreatBannerWallBlock(BlockBehaviour.Properties.of()
+                                        .mapColor(MapColor.WOOD)
+                                        .forceSolidOn()
+                                        .instrument(NoteBlockInstrument.BASS)
+                                        .noCollission()
+                                        .strength(1.0F)
+                                        .sound(SoundType.WOOD)
+                                        .ignitedByLava()));
+
+        public static final RegistryObject<Block> CARVED_MELON = BLOCKS.register("carved_melon",
+                        () -> new CarvedMelonBlock(BlockBehaviour.Properties.of()
+                                        .mapColor(MapColor.COLOR_ORANGE)
+                                        .strength(1.0F)
+                                        .sound(SoundType.WOOD)));
+
+        public static final RegistryObject<Block> CARVED_MELON_SHOOT = BLOCKS.register("carved_melon_shoot",
+                        () -> new CarvedMelonBlock(BlockBehaviour.Properties.of()
+                                        .mapColor(MapColor.COLOR_ORANGE)
+                                        .strength(1.0F)
+                                        .sound(SoundType.WOOD)));
+
+        public static final RegistryObject<Block> HELL_FIRE_TRAP = BLOCKS.register("hell_fire_trap",
+                        () -> new HellFireTrapBlock(BlockBehaviour.Properties.of()
+                                        .mapColor(MapColor.STONE)
+                                        .instrument(NoteBlockInstrument.BASEDRUM)
+                                        .requiresCorrectToolForDrops()
+                                        .strength(5.0F, 100.0F)
+                                        .sound(SoundType.STONE)));
+
+        public static final RegistryObject<Block> GLOWING_OBSIDIAN = BLOCKS.register("glowing_obsidian",
+                        () -> new GlowingObsidianBlock(BlockBehaviour.Properties.of()
+                                        .mapColor(MapColor.COLOR_BLACK)
+                                        .requiresCorrectToolForDrops()
+                                        .strength(35.0F, 1200.0F)
+                                        .sound(SoundType.STONE)
+                                        .lightLevel(state -> 12)));
 }

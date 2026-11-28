@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["EAF", "BXD", "FCG"],
+  "key": {
+    "A": {"item": "minecraft:iron_helmet"},
+    "B": {"item": "minecraft:iron_chestplate"},
+    "C": {"item": "minecraft:iron_boots"},
+    "D": {"item": "minecraft:iron_leggings"},
+    "E": {"tag": "minecraft:logs"},
+    "F": {"item": "goety:pale_steel_block"},
+    "G": {"tag": "minecraft:wool"},
+    "X": {"item": "goety:reinforced_ice_axe"}
+  },
+  "result": {"item": "goetyawaken:mountaineer_armor_set", "count": 32}
+}

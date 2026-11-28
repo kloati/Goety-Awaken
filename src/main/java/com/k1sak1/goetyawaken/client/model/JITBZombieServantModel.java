@@ -2,7 +2,7 @@ package com.k1sak1.goetyawaken.client.model;
 
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.client.animation.undead.JITBZombieServantAnimations;
-import com.k1sak1.goetyawaken.common.entities.ally.JITBZombieServant;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.zombie.JITBZombieServant;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HierarchicalModel;

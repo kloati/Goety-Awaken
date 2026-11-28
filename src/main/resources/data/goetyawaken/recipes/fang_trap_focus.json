@@ -1,0 +1,31 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:biting_focus"
+  },
+  "craftType": "magic",
+  "soulCost": 6,
+  "duration": 10,
+  "research": "ravaging",
+  "ingredients": [
+    {
+      "item": "goety:scatter_focus"
+    },
+    {
+      "item": "goety:pale_steel_ingot"
+    },
+    {
+      "item": "goety:savage_tooth"
+    },
+    {
+      "item": "goety:magic_emerald"
+    },
+    {
+      "item": "minecraft:bone_block"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:fang_trap_focus"
+  }
+}

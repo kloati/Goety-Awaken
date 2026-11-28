@@ -2,7 +2,7 @@ package com.k1sak1.goetyawaken.client.renderer;
 
 import com.k1sak1.goetyawaken.GoetyAwaken;
 
-import com.k1sak1.goetyawaken.common.entities.deco.OminousPainting;
+import com.k1sak1.goetyawaken.common.entities.util.OminousPainting;
 import com.k1sak1.goetyawaken.client.ClientEventHandler;
 import com.k1sak1.goetyawaken.client.model.OminousPaintingModel;
 import net.minecraft.client.Minecraft;

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "goetyawaken:gatling_charm"
+    "goetyawaken:gatling_charm",
+    "goetyawaken:renown_charm"
   ]
 }

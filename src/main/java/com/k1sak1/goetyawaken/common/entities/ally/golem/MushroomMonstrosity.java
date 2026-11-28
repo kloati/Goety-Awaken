@@ -15,6 +15,7 @@ import com.Polarice3.Goety.config.MobsConfig;
 import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.utils.MathHelper;
 import com.Polarice3.Goety.utils.MobUtil;
+import com.Polarice3.Goety.utils.ServerParticleUtil;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import com.k1sak1.goetyawaken.common.entities.ally.golem.damagecap.MonstrosityDamageCapHandler;
 import com.k1sak1.goetyawaken.common.entities.ally.golem.dynamicshield.MushroomDynamicShieldHandler;
@@ -65,8 +66,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.Tags;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
@@ -101,14 +102,8 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
     public float deathRotation = 0.0F;
     public int deathTime = 0;
     public boolean clientStop;
-    public int baseAnimTransitionTick = 0;
-    public static final int BASE_ANIM_TRANSITION_DURATION = 5;
-    public String transitionFromKey = "";
-    public String transitionToKey = "";
-    private String currentAnimKey = "";
     public AnimationState activateAnimationState = new AnimationState();
     public AnimationState idleAnimationState = new AnimationState();
-    public AnimationState walkAnimationState = new AnimationState();
     public AnimationState toSitAnimationState = new AnimationState();
     public AnimationState toStandAnimationState = new AnimationState();
     public AnimationState sitAnimationState = new AnimationState();
@@ -119,6 +114,7 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
     public AnimationState summon2AnimationState = new AnimationState();
     public AnimationState spitAnimationState = new AnimationState();
     public AnimationState strafeAnimationState = new AnimationState();
+    private boolean wasMoving;
     private float glowAmount = 0.01F;
     private float bigGlow = 0.0F;
     private float minorGlow = 0.0F;
@@ -143,15 +139,21 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
     private int starfeProjectileType;
     private MushroomDynamicShieldHandler dynamicShieldHandler;
     private MonstrosityDamageCapHandler damageCapHandler;
-    private static final Set<ResourceLocation> MUSHROOM_BLOCKS = new HashSet<>();
+    private static final Set<Block> MUSHROOM_BLOCKS = new HashSet<>();
     private static final int MUSHROOM_CHECK_RADIUS = 16;
     private static final double DAMAGE_REDUCTION_PER_BLOCK = 0.0001;
     private static final double MAX_DAMAGE_REDUCTION = 0.75;
+    private static final int MUSHROOM_SCAN_INTERVAL = 20;
+    private static final int MUSHROOM_MOVE_THRESHOLD = 8;
+    private static final com.Polarice3.Goety.utils.ColorUtil SMASH_COLOR = new com.Polarice3.Goety.utils.ColorUtil(
+            0xff8200);
     private int cachedMushroomCount = -1;
     private int lastMushroomCheckTick = -1;
     private int lastCheckedX = Integer.MIN_VALUE;
     private int lastCheckedY = Integer.MIN_VALUE;
     private int lastCheckedZ = Integer.MIN_VALUE;
+    private boolean lastIdleState = true;
+    private final List<AnimationState> allAnimations;
 
     public MushroomMonstrosity(EntityType<? extends Owned> type, Level worldIn) {
         super(type, worldIn);
@@ -165,46 +167,65 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
         this.damageCapHandler = new MonstrosityDamageCapHandler(this);
         initializeMushroomBlocks();
         this.setConfigurableAttributes();
+        this.allAnimations = new ArrayList<>(12);
+        this.allAnimations.add(this.activateAnimationState);
+        this.allAnimations.add(this.idleAnimationState);
+        this.allAnimations.add(this.toSitAnimationState);
+        this.allAnimations.add(this.toStandAnimationState);
+        this.allAnimations.add(this.sitAnimationState);
+        this.allAnimations.add(this.deathAnimationState);
+        this.allAnimations.add(this.smashOldAnimationState);
+        this.allAnimations.add(this.smashAnimationState);
+        this.allAnimations.add(this.summonAnimationState);
+        this.allAnimations.add(this.summon2AnimationState);
+        this.allAnimations.add(this.spitAnimationState);
+        this.allAnimations.add(this.strafeAnimationState);
 
     }
 
     private static void initializeMushroomBlocks() {
-        MUSHROOM_BLOCKS.add(new ResourceLocation("minecraft", "mycelium"));
-        MUSHROOM_BLOCKS.add(new ResourceLocation("minecraft", "mushroom_stem"));
-        MUSHROOM_BLOCKS.add(new ResourceLocation("minecraft", "brown_mushroom_block"));
-        MUSHROOM_BLOCKS.add(new ResourceLocation("minecraft", "red_mushroom_block"));
-        MUSHROOM_BLOCKS.add(new ResourceLocation("minecraft", "brown_mushroom"));
-        MUSHROOM_BLOCKS.add(new ResourceLocation("minecraft", "red_mushroom"));
-        MUSHROOM_BLOCKS.add(new ResourceLocation("goetyawaken", "mushroom_coated_alloy_block"));
-        MUSHROOM_BLOCKS.add(new ResourceLocation("goetyawaken", "poisonous_mushroom"));
+        MUSHROOM_BLOCKS.add(Blocks.MYCELIUM);
+        MUSHROOM_BLOCKS.add(Blocks.MUSHROOM_STEM);
+        MUSHROOM_BLOCKS.add(Blocks.BROWN_MUSHROOM_BLOCK);
+        MUSHROOM_BLOCKS.add(Blocks.RED_MUSHROOM_BLOCK);
+        MUSHROOM_BLOCKS.add(Blocks.BROWN_MUSHROOM);
+        MUSHROOM_BLOCKS.add(Blocks.RED_MUSHROOM);
+        MUSHROOM_BLOCKS.add(com.k1sak1.goetyawaken.common.blocks.ModBlocks.MUSHROOM_COATED_ALLOY_BLOCK.get());
+        MUSHROOM_BLOCKS.add(com.k1sak1.goetyawaken.common.blocks.ModBlocks.POISONOUS_MUSHROOM.get());
     }
 
     public int getNearbyMushroomCount() {
         BlockPos currentPos = this.blockPosition();
-        boolean shouldRecalculate = lastMushroomCheckTick != this.tickCount ||
-                Math.abs(currentPos.getX() - lastCheckedX) > 2 ||
-                Math.abs(currentPos.getY() - lastCheckedY) > 2 ||
-                Math.abs(currentPos.getZ() - lastCheckedZ) > 2;
+        boolean shouldRecalculate = this.tickCount - this.lastMushroomCheckTick >= MUSHROOM_SCAN_INTERVAL
+                || Math.abs(currentPos.getX() - this.lastCheckedX) > MUSHROOM_MOVE_THRESHOLD
+                || Math.abs(currentPos.getY() - this.lastCheckedY) > MUSHROOM_MOVE_THRESHOLD
+                || Math.abs(currentPos.getZ() - this.lastCheckedZ) > MUSHROOM_MOVE_THRESHOLD;
 
-        if (!shouldRecalculate && cachedMushroomCount != -1) {
-            return cachedMushroomCount;
+        if (!shouldRecalculate && this.cachedMushroomCount >= 0) {
+            return this.cachedMushroomCount;
         }
 
         int count = 0;
-        if (this.level() != null) {
-            BlockPos centerPos = currentPos;
-            int radius = MUSHROOM_CHECK_RADIUS;
-            for (int x = -radius; x <= radius; x++) {
-                for (int y = -radius; y <= radius; y++) {
-                    for (int z = -radius; z <= radius; z++) {
-                        BlockPos pos = centerPos.offset(x, y, z);
-                        if (this.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= radius
-                                * radius) {
-                            BlockState blockState = this.level().getBlockState(pos);
-                            ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(blockState.getBlock());
-
-                            if (MUSHROOM_BLOCKS.contains(blockId)) {
-                                count++;
+        Level level = this.level();
+        if (level != null) {
+            int centerX = currentPos.getX();
+            int centerY = currentPos.getY();
+            int centerZ = currentPos.getZ();
+            int bound = MUSHROOM_CHECK_RADIUS + 1;
+            double radiusSqr = (double) MUSHROOM_CHECK_RADIUS * MUSHROOM_CHECK_RADIUS;
+            for (int x = -bound; x <= bound; ++x) {
+                int xzLimit = (int) Math.sqrt((double) (bound * bound - x * x));
+                for (int z = -xzLimit; z <= xzLimit; ++z) {
+                    int yLimit = (int) Math.sqrt((double) (xzLimit * xzLimit - z * z));
+                    int posX = centerX + x;
+                    int posZ = centerZ + z;
+                    for (int y = -yLimit; y <= yLimit; ++y) {
+                        int posY = centerY + y;
+                        if (this.distanceToSqr((double) posX + 0.5D, (double) posY + 0.5D,
+                                (double) posZ + 0.5D) <= radiusSqr) {
+                            BlockState blockState = level.getBlockState(new BlockPos(posX, posY, posZ));
+                            if (MUSHROOM_BLOCKS.contains(blockState.getBlock())) {
+                                ++count;
                             }
                         }
                     }
@@ -212,11 +233,11 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
             }
         }
 
-        cachedMushroomCount = count;
-        lastMushroomCheckTick = this.tickCount;
-        lastCheckedX = currentPos.getX();
-        lastCheckedY = currentPos.getY();
-        lastCheckedZ = currentPos.getZ();
+        this.cachedMushroomCount = count;
+        this.lastMushroomCheckTick = this.tickCount;
+        this.lastCheckedX = currentPos.getX();
+        this.lastCheckedY = currentPos.getY();
+        this.lastCheckedZ = currentPos.getZ();
 
         return count;
     }
@@ -458,150 +479,12 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
 
     }
 
-    public String getCurrentAnimKey() {
-        return this.currentAnimKey;
-    }
-
-    private String computeDesiredAnimKey() {
-        if (this.getCurrentAnimation() == 2 && this.walkAnimation.isMoving()) {
-            return "walk";
-        }
-        switch (this.getCurrentAnimation()) {
-            case 1:
-                return "activate";
-            case 2:
-                return "idle";
-            case 4:
-                return "walk";
-            case 6:
-                return "to_sit";
-            case 7:
-                return "to_stand";
-            case 8:
-                return "sit";
-            case 10:
-                return "death";
-            case 11:
-                return "smash_old";
-            case 12:
-                return "smash";
-            case 13:
-                return "summon";
-            case 14:
-                return "summon2";
-            case 15:
-                return "spit";
-            case 16:
-                return "strafe";
-            default:
-                return "";
-        }
-    }
-
-    private void startAnimationForKey(String key) {
-        switch (key) {
-            case "activate":
-                this.activateAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "idle":
-                this.idleAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "walk":
-                this.walkAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "to_sit":
-                this.toSitAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "to_stand":
-                this.toStandAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "sit":
-                this.sitAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "death":
-                this.deathAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "smash_old":
-                this.smashOldAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "smash":
-                this.smashAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "summon":
-                this.summonAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "summon2":
-                this.summon2AnimationState.startIfStopped(this.tickCount);
-                break;
-            case "spit":
-                this.spitAnimationState.startIfStopped(this.tickCount);
-                break;
-            case "strafe":
-                this.strafeAnimationState.startIfStopped(this.tickCount);
-                break;
-        }
-    }
-
-    private void stopAnimationsNotForKey(String key) {
-        if (!key.equals("activate"))
-            this.activateAnimationState.stop();
-        if (!key.equals("idle"))
-            this.idleAnimationState.stop();
-        if (!key.equals("walk"))
-            this.walkAnimationState.stop();
-        if (!key.equals("to_sit"))
-            this.toSitAnimationState.stop();
-        if (!key.equals("to_stand"))
-            this.toStandAnimationState.stop();
-        if (!key.equals("sit"))
-            this.sitAnimationState.stop();
-        if (!key.equals("death"))
-            this.deathAnimationState.stop();
-        if (!key.equals("smash_old"))
-            this.smashOldAnimationState.stop();
-        if (!key.equals("smash"))
-            this.smashAnimationState.stop();
-        if (!key.equals("summon"))
-            this.summonAnimationState.stop();
-        if (!key.equals("summon2"))
-            this.summon2AnimationState.stop();
-        if (!key.equals("spit"))
-            this.spitAnimationState.stop();
-        if (!key.equals("strafe"))
-            this.strafeAnimationState.stop();
-    }
-
-    private void tickAnimationTransitions() {
-        if (this.baseAnimTransitionTick > 0) {
-            this.baseAnimTransitionTick--;
-            String midDesired = this.computeDesiredAnimKey();
-            if (!midDesired.isEmpty() && !midDesired.equals(this.transitionToKey)) {
-                this.startAnimationForKey(midDesired);
-                this.transitionFromKey = this.transitionToKey;
-                this.transitionToKey = midDesired;
-                this.baseAnimTransitionTick = BASE_ANIM_TRANSITION_DURATION;
-                this.currentAnimKey = midDesired;
-            } else if (this.baseAnimTransitionTick == 0) {
-                this.stopAnimationsNotForKey(this.transitionToKey);
-            }
-        } else {
-            String desiredKey = this.computeDesiredAnimKey();
-            if (!desiredKey.isEmpty() && !desiredKey.equals(this.currentAnimKey)) {
-                if (!this.currentAnimKey.isEmpty()) {
-                    this.startAnimationForKey(desiredKey);
-                    this.transitionFromKey = this.currentAnimKey;
-                    this.transitionToKey = desiredKey;
-                    this.baseAnimTransitionTick = BASE_ANIM_TRANSITION_DURATION;
-                } else {
-                    this.startAnimationForKey(desiredKey);
-                    this.stopAnimationsNotForKey(desiredKey);
-                }
-                this.currentAnimKey = desiredKey;
-            } else {
-                this.startAnimationForKey(desiredKey);
-                this.stopAnimationsNotForKey(desiredKey);
-                this.currentAnimKey = desiredKey;
-            }
+    @Override
+    public void startSeenByPlayer(net.minecraft.server.level.ServerPlayer pPlayer) {
+        super.startSeenByPlayer(pPlayer);
+        if (!this.level().isClientSide) {
+            pPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundEntityEventPacket(this,
+                    (byte) (this.lastIdleState ? 7 : 6)));
         }
     }
 
@@ -646,21 +529,7 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
     }
 
     public List<AnimationState> getAllAnimations() {
-        List<AnimationState> animationStates = new ArrayList<>();
-        animationStates.add(this.activateAnimationState);
-        animationStates.add(this.idleAnimationState);
-        animationStates.add(this.walkAnimationState);
-        animationStates.add(this.toSitAnimationState);
-        animationStates.add(this.toStandAnimationState);
-        animationStates.add(this.sitAnimationState);
-        animationStates.add(this.deathAnimationState);
-        animationStates.add(this.smashOldAnimationState);
-        animationStates.add(this.smashAnimationState);
-        animationStates.add(this.summonAnimationState);
-        animationStates.add(this.summon2AnimationState);
-        animationStates.add(this.spitAnimationState);
-        animationStates.add(this.strafeAnimationState);
-        return animationStates;
+        return this.allAnimations;
     }
 
     public void stopMostAnimation(AnimationState exception) {
@@ -673,6 +542,67 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
 
     public int getCurrentAnimation() {
         return this.entityData.get(ANIM_STATE);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        if (ANIM_STATE.equals(accessor)) {
+            if (this.level().isClientSide) {
+                switch (this.entityData.get(ANIM_STATE)) {
+                    case 1:
+                        this.activateAnimationState.start(this.tickCount);
+                        this.stopMostAnimation(this.activateAnimationState);
+                        break;
+                    case 2:
+                    case 4:
+                        this.stopMostAnimation(this.idleAnimationState);
+                        break;
+                    case 6:
+                        this.stopMostAnimation(this.toSitAnimationState);
+                        this.toSitAnimationState.startIfStopped(this.tickCount);
+                        break;
+                    case 7:
+                        this.stopMostAnimation(this.toStandAnimationState);
+                        this.toStandAnimationState.startIfStopped(this.tickCount);
+                        break;
+                    case 8:
+                        this.stopMostAnimation(this.sitAnimationState);
+                        break;
+                    case 10:
+                        this.deathAnimationState.start(this.tickCount);
+                        this.stopMostAnimation(this.deathAnimationState);
+                        break;
+                    case 11:
+                        this.smashOldAnimationState.start(this.tickCount);
+                        this.stopMostAnimation(this.smashOldAnimationState);
+                        break;
+                    case 12:
+                        this.smashAnimationState.start(this.tickCount);
+                        this.stopMostAnimation(this.smashAnimationState);
+                        break;
+                    case 13:
+                        this.summonAnimationState.start(this.tickCount);
+                        this.stopMostAnimation(this.summonAnimationState);
+                        break;
+                    case 14:
+                        this.summon2AnimationState.start(this.tickCount);
+                        this.stopMostAnimation(this.summon2AnimationState);
+                        break;
+                    case 15:
+                        this.spitAnimationState.start(this.tickCount);
+                        this.stopMostAnimation(this.spitAnimationState);
+                        break;
+                    case 16:
+                        this.strafeAnimationState.start(this.tickCount);
+                        this.stopMostAnimation(this.strafeAnimationState);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        } else {
+            super.onSyncedDataUpdated(accessor);
+        }
     }
 
     private boolean getFlag(int mask) {
@@ -864,8 +794,8 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
         }
         if (!this.level().isClientSide()) {
             if (this.isAlive() && !this.isActivating()) {
-                if (!this.level().getBlockState(this.blockPosition().below()).isAir()) {
-                    if (this.tickCount % 10 == 0) {
+                if (this.tickCount % 10 == 0) {
+                    if (!this.level().getBlockState(this.blockPosition().below()).isAir()) {
                         if (this.level() instanceof ServerLevel serverLevel) {
                             serverLevel.sendParticles(ModParticleTypes.BIG_FIRE_GROUND.get(), this.getX(), this.getY(),
                                     this.getZ(), 0, 0.0D, 0.0D, 0.0D, 0.5F);
@@ -883,8 +813,7 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
                     if (this.level() instanceof ServerLevel serverLevel && smashOldTick >= 37) {
                         Vec3 vec3 = this.getHorizontalLookAngle();
                         Vec3 attackPos = this.position().add(vec3.scale(5.0D));
-                        com.Polarice3.Goety.utils.ColorUtil colorUtil = new com.Polarice3.Goety.utils.ColorUtil(
-                                0xff8200);
+                        com.Polarice3.Goety.utils.ColorUtil colorUtil = SMASH_COLOR;
                         serverLevel.sendParticles(
                                 new com.Polarice3.Goety.client.particles.AoEParticleOption(9.0F, 1),
                                 attackPos.x,
@@ -914,8 +843,7 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
                     if (this.level() instanceof ServerLevel serverLevel && smashTick >= 31) {
                         Vec3 vec3 = this.getHorizontalLookAngle();
                         Vec3 attackPos = this.position().add(vec3.scale(5.0D));
-                        com.Polarice3.Goety.utils.ColorUtil colorUtil = new com.Polarice3.Goety.utils.ColorUtil(
-                                0xff8200);
+                        com.Polarice3.Goety.utils.ColorUtil colorUtil = SMASH_COLOR;
                         serverLevel.sendParticles(
                                 new com.Polarice3.Goety.client.particles.AoEParticleOption(16.0F, 1),
                                 attackPos.x,
@@ -970,6 +898,43 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
                                             0.0D, 0.0D, 0.0D, 0.5F);
                                 }
                             }
+                        }
+                        if (this.summonTick == MathHelper.secondsToTicks(4.7F - 1)) {
+                            com.Polarice3.Goety.utils.ColorUtil colorUtil = SMASH_COLOR;
+                            serverLevel.sendParticles(new SmashParticleOption(colorUtil, 3.0F, 1.5F, 10),
+                                    this.getXLeft(), com.Polarice3.Goety.utils.BlockFinder.moveDownToGround(this),
+                                    this.getZLeft(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                            serverLevel.sendParticles(new SmashParticleOption(colorUtil, 3.0F, 1.5F, 10),
+                                    this.getXRight(), com.Polarice3.Goety.utils.BlockFinder.moveDownToGround(this),
+                                    this.getZRight(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                            ServerParticleUtil.sendGodRay(serverLevel, this.getXLeft(),
+                                    com.Polarice3.Goety.utils.BlockFinder.moveDownToGround(this), this.getZLeft(),
+                                    colorUtil);
+                            ServerParticleUtil.sendGodRay(serverLevel, this.getXRight(),
+                                    com.Polarice3.Goety.utils.BlockFinder.moveDownToGround(this), this.getZRight(),
+                                    colorUtil);
+                            this.playSound(ModSounds.REDSTONE_MONSTROSITY_BELCH.get(), this.getSoundVolume(), 0.7F);
+                            AABB aabb = new AABB(this.blockPosition());
+                            for (LivingEntity target : this.level().getEntitiesOfClass(LivingEntity.class,
+                                    aabb.inflate(4.0D))) {
+                                if (target != this && !MobUtil.areAllies(this, target)) {
+                                    if (target.hurt(this.getServantAttack(), 2.0F)) {
+                                        float f1 = 2.0F;
+                                        if (target.getBoundingBox().getSize() > this.getBoundingBox().getSize()) {
+                                            target.knockback((double) (f1 * 0.5F),
+                                                    (double) Mth.sin(this.getYRot() * ((float) Math.PI / 180F)),
+                                                    (double) (-Mth.cos(this.getYRot() * ((float) Math.PI / 180F))));
+                                        } else {
+                                            MobUtil.forcefulKnockBack(target, (double) (f1 * 0.5F),
+                                                    (double) Mth.sin(this.getYRot() * ((float) Math.PI / 180F)),
+                                                    (double) (-Mth.cos(this.getYRot() * ((float) Math.PI / 180F))), 0.5D);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (this.summonTick == MathHelper.secondsToTicks(4.7F - 1.2F) && this.isHostile()) {
+                            CameraShake.cameraShake(this.level(), this.position(), 25.0F, 0.3F, 0, 20);
                         }
                     }
                     if (this.summonTick == 48 && this.summonCount > 0) {
@@ -1052,29 +1017,13 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
                     }
                 }
 
-                if (this.smashOldCool > 0) {
-                    --this.smashOldCool;
+                boolean idleState = !this.isSmashOldAttacking() && !this.isSmashAttacking() && !this.isSummoning()
+                        && !this.isSummoning2() && !this.isSpitting() && !this.isStarfeAttacking();
+                if (idleState != this.lastIdleState) {
+                    this.lastIdleState = idleState;
+                    this.level().broadcastEntityEvent(this, (byte) (idleState ? 7 : 6));
                 }
-
-                if (this.smashCool > 0) {
-                    --this.smashCool;
-                }
-
-                if (this.summonCool > 0) {
-                    --this.summonCool;
-                }
-
-                if (this.summon2Cool > 0) {
-                    --this.summon2Cool;
-                }
-
-                if (this.spitCool > 0) {
-                    --this.spitCool;
-                }
-
-                if (!this.isSmashOldAttacking() && !this.isSmashAttacking() && !this.isSummoning()
-                        && !this.isSummoning2() && !this.isSpitting() && !this.isStarfeAttacking()) {
-                    this.level().broadcastEntityEvent(this, (byte) 7);
+                if (idleState) {
                     if (this.isStaying()) {
                         if (this.isSittingDown > 0) {
                             --this.isSittingDown;
@@ -1091,7 +1040,6 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
                         }
                     }
                 } else {
-                    this.level().broadcastEntityEvent(this, (byte) 6);
                     if (this.isStaying()) {
                         this.isSittingDown = MathHelper.secondsToTicks(1);
                     } else {
@@ -1108,7 +1056,13 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
                     this.glow();
                 }
             }
-            this.tickAnimationTransitions();
+            double horizontal = Mth.length(this.getX() - this.xo, this.getZ() - this.zo);
+            boolean moving = this.wasMoving ? horizontal > 0.001 : horizontal > 0.01;
+            this.wasMoving = moving;
+            this.idleAnimationState.animateWhen(this.isCurrentAnimation(IDLE) && !moving, this.tickCount);
+            this.toSitAnimationState.animateWhen(this.isCurrentAnimation(TO_SIT), this.tickCount);
+            this.toStandAnimationState.animateWhen(this.isCurrentAnimation(TO_STAND), this.tickCount);
+            this.sitAnimationState.animateWhen(this.isCurrentAnimation(SIT) && !moving, this.tickCount);
         }
 
         if (this.smashOldCool > 0) {
@@ -1340,12 +1294,12 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
             ItemStack itemstack = pPlayer.getItemInHand(pHand);
             if (this.getTrueOwner() != null && pPlayer == this.getTrueOwner()) {
                 if ((itemstack.is(Tags.Items.STORAGE_BLOCKS_REDSTONE)
-                        || itemstack.is(ModBlocks.REINFORCED_REDSTONE_BLOCK.get().asItem()))
+                        || itemstack.is(ModBlocks.MONSTROUS_CORE.get().asItem()))
                         && this.getHealth() < this.getMaxHealth()) {
                     if (!pPlayer.getAbilities().instabuild) {
                         itemstack.shrink(1);
                     }
-                    if (itemstack.is(ModBlocks.REINFORCED_REDSTONE_BLOCK.get().asItem())) {
+                    if (itemstack.is(ModBlocks.MONSTROUS_CORE.get().asItem())) {
                         this.heal(this.getMaxHealth() / 4.0F);
                         this.playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0F, 1.25F);
                     } else {
@@ -1604,7 +1558,7 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
         com.Polarice3.Goety.common.entities.util.CameraShake.cameraShake(
                 this.level(), this.position(), 25.0F, 0.3F, 0, 20);
         if (this.level() instanceof ServerLevel serverLevel) {
-            com.Polarice3.Goety.utils.ColorUtil colorUtil = new com.Polarice3.Goety.utils.ColorUtil(0xff8200);
+            com.Polarice3.Goety.utils.ColorUtil colorUtil = SMASH_COLOR;
             Vec3 vec31 = this.position().add(vec3.scale(5.0D));
 
             // for (int i = 0; i <= 5; ++i) {
@@ -1653,7 +1607,7 @@ public class MushroomMonstrosity extends RaiderGolemServant implements PlayerRid
         com.Polarice3.Goety.common.entities.util.CameraShake.cameraShake(
                 this.level(), this.position(), 25.0F, 0.3F, 0, 20);
         if (this.level() instanceof ServerLevel serverLevel) {
-            com.Polarice3.Goety.utils.ColorUtil colorUtil = new com.Polarice3.Goety.utils.ColorUtil(0xff8200);
+            com.Polarice3.Goety.utils.ColorUtil colorUtil = SMASH_COLOR;
             Vec3 vec31 = this.position().add(vec3.scale(5.0D));
             // for (int i = 0; i <= 7; ++i) {
             // surroundTremor(this, i, 3, 0.0F, false, 0.1F, attackPos);

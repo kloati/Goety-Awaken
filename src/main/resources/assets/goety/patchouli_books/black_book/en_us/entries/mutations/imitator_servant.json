@@ -1,0 +1,22 @@
+{
+  "name": "Imitator",
+  "icon": "imitator:imitation_core",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:imitator_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Imitators are skilled at taking the forms of other mobs. By using an Imitation Core as the catalyst to perform a conversion ritual, you can teach this art to your Illusioner, turning it into an Imitator that obeys your command. It can cast spells to take on the appearance of other creatures, and even after transforming, it will still accept your commands until the spell ends or it is defeated."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:imitator_servant",
+      "text": ""
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:imitator_servant",
+      "text": "Ever-Changing"
+    }
+  ]
+}

@@ -15,11 +15,11 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class AngryMooshroomRenderer extends MobRenderer<AngryMooshroom, AngryMooshroomModel<AngryMooshroom>> {
     private static final ResourceLocation RED_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/angrymooshroom.png");
+            "textures/entity/mob/wild/mooshroom/angrymooshroom.png");
     private static final ResourceLocation BROWN_TEXTURE = new ResourceLocation(
             "textures/entity/cow/brown_mooshroom.png");
     private static final ResourceLocation POISONOUS_POTATO_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/poisonous_potato_cow.png");
+            "textures/entity/mob/wild/mooshroom/poisonous_potato_cow.png");
 
     public AngryMooshroomRenderer(EntityRendererProvider.Context p_174324_) {
         super(p_174324_, new AngryMooshroomModel<>(

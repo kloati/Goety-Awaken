@@ -24,17 +24,17 @@ import com.Polarice3.Goety.common.entities.ally.illager.AbstractIllagerServant;
 public class SorcererServantRenderer extends
         MobRenderer<SorcererServant, SorcererServantModel<SorcererServant>> {
     private static final ResourceLocation SORCERER_SERVANT = GoetyAwaken
-            .location("textures/entity/illager/sorcerer_servant.png");
+            .location("textures/entity/mob/illager/sorcerer/sorcerer_servant.png");
     private static final ResourceLocation SORCERER_HOSTILE = GoetyAwaken
-            .location("textures/entity/illager/sorcerer.png");
+            .location("textures/entity/mob/illager/sorcerer/sorcerer.png");
     private static final Int2ObjectMap<ResourceLocation> LEVEL_LOCATIONS = Util.make(new Int2ObjectOpenHashMap<>(),
             (map) -> {
-                map.put(1, GoetyAwaken.location("textures/entity/illager/sorcerer_level_1.png"));
-                map.put(2, GoetyAwaken.location("textures/entity/illager/sorcerer_level_2.png"));
-                map.put(3, GoetyAwaken.location("textures/entity/illager/sorcerer_level_3.png"));
-                map.put(4, GoetyAwaken.location("textures/entity/illager/sorcerer_level_4.png"));
-                map.put(5, GoetyAwaken.location("textures/entity/illager/sorcerer_level_5.png"));
-                map.put(6, GoetyAwaken.location("textures/entity/illager/sorcerer_level_6.png"));
+                map.put(1, GoetyAwaken.location("textures/entity/mob/illager/sorcerer/sorcerer_level_1.png"));
+                map.put(2, GoetyAwaken.location("textures/entity/mob/illager/sorcerer/sorcerer_level_2.png"));
+                map.put(3, GoetyAwaken.location("textures/entity/mob/illager/sorcerer/sorcerer_level_3.png"));
+                map.put(4, GoetyAwaken.location("textures/entity/mob/illager/sorcerer/sorcerer_level_4.png"));
+                map.put(5, GoetyAwaken.location("textures/entity/mob/illager/sorcerer/sorcerer_level_5.png"));
+                map.put(6, GoetyAwaken.location("textures/entity/mob/illager/sorcerer/sorcerer_level_6.png"));
             });
     private static final Int2ObjectMap<ResourceLocation> HOSTILE_LEVEL_LOCATIONS = Util.make(
             new Int2ObjectOpenHashMap<>(),
@@ -44,7 +44,7 @@ public class SorcererServantRenderer extends
                 map.put(3, Goety.location("textures/entity/illagers/sorcerer/level_3.png"));
                 map.put(4, Goety.location("textures/entity/illagers/sorcerer/level_4.png"));
                 map.put(5, Goety.location("textures/entity/illagers/sorcerer/level_5.png"));
-                map.put(6, GoetyAwaken.location("textures/entity/illager/level_6.png"));
+                map.put(6, GoetyAwaken.location("textures/entity/mob/illager/sorcerer/level_6.png"));
             });
 
     public SorcererServantRenderer(EntityRendererProvider.Context renderManagerIn) {

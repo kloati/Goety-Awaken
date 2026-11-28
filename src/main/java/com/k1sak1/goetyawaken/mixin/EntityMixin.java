@@ -6,6 +6,7 @@ import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.api.IAncientGlint;
 import com.k1sak1.goetyawaken.common.entities.ally.BurningShield;
 import com.k1sak1.goetyawaken.common.network.server.SBossBarPacket;
+import com.k1sak1.goetyawaken.utils.JellyRibbonHelper;
 import com.k1sak1.goetyawaken.utils.SpellBounceHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
@@ -14,7 +15,9 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,6 +33,9 @@ public abstract class EntityMixin {
 
     @Unique
     private UUID goetyawaken$ancientBossBarUUID = null;
+
+    @Unique
+    private Vec3 goetyawaken$preMoveVelocity = Vec3.ZERO;
 
     @Unique
     private ModServerBossInfo goetyawaken$ancientBossInfo = null;
@@ -86,6 +92,16 @@ public abstract class EntityMixin {
         if (SpellBounceHelper.tryBounceFromDiscard(projectile)) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "move", at = @At("HEAD"))
+    private void goetyawaken$capturePreMoveVelocity(MoverType type, Vec3 movement, CallbackInfo ci) {
+        this.goetyawaken$preMoveVelocity = ((Entity) (Object) this).getDeltaMovement();
+    }
+
+    @Inject(method = "move", at = @At("TAIL"))
+    private void goetyawaken$jellyRibbonImpact(MoverType type, Vec3 movement, CallbackInfo ci) {
+        JellyRibbonHelper.handleMoveImpact((Entity) (Object) this, type, this.goetyawaken$preMoveVelocity);
     }
 
     @Inject(method = "getName", at = @At("HEAD"), cancellable = true)

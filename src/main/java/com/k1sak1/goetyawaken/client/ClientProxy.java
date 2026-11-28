@@ -3,6 +3,7 @@ package com.k1sak1.goetyawaken.client;
 import com.k1sak1.goetyawaken.api.IAncientGlint;
 import com.k1sak1.goetyawaken.client.events.AncientBossBarEvent;
 import com.k1sak1.goetyawaken.client.events.MasqueraderBossBarEvent;
+import com.k1sak1.goetyawaken.client.events.MiniBossBarEvents;
 import com.k1sak1.goetyawaken.client.events.MushroomBossBarEvent;
 import com.k1sak1.goetyawaken.client.events.NamelessOneBossBarEvent;
 import com.k1sak1.goetyawaken.init.ModProxy;
@@ -25,6 +26,8 @@ public class ClientProxy implements ModProxy {
             AncientBossBarEvent.addAncientBossBar(id, mob);
         } else if (isMasquerader(mob)) {
             MasqueraderBossBarEvent.addMasqueraderBossBar(id, mob);
+        } else if (MiniBossBarEvents.typeOf(mob) >= 0) {
+            MiniBossBarEvents.addMiniBossBar(id, mob);
         }
     }
 
@@ -39,6 +42,8 @@ public class ClientProxy implements ModProxy {
             AncientBossBarEvent.removeAncientBossBar(id, mob);
         } else if (isMasquerader(mob)) {
             MasqueraderBossBarEvent.removeMasqueraderBossBar(id, mob);
+        } else if (MiniBossBarEvents.typeOf(mob) >= 0) {
+            MiniBossBarEvents.removeMiniBossBar(id, mob);
         }
     }
 

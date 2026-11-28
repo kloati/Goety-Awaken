@@ -1,0 +1,17 @@
+{
+  "name": "Skirmisher Servant",
+  "icon": "minecraft:iron_axe",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:takesapillage_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Skirmishers are born breachers. Iron axe in hand, they are the first through the door and the last to leave the rout behind them."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:skirmisher_servant",
+      "text": "Bring a Neollager to an Ominous Pyre furnished with banners, planks, walls and furnaces to train a Skirmisher Servant.$(br)$(9)Requires the It Takes a Pillage mod"
+    }
+  ]
+}

@@ -26,6 +26,9 @@ import java.util.function.Function;
 
 public class TrailRenderPipeline {
 
+    private static final float TRAIL_NEAR_PLANE = 0.1F;
+    private static final float TRAIL_PROJECTION_LIMIT = 2.5F;
+
     public static final ResourceLocation WHITE_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
             "textures/particle/white.png");
     public static RenderType TRAIL_RENDER_TYPE = RenderType.entityTranslucent(WHITE_TEXTURE);
@@ -246,50 +249,64 @@ public class TrailRenderPipeline {
         public TrailBufferBuilder renderTrailPath(PoseStack poseStack, List<TrailPosition> trailPoints,
                 Function<Float, Float> widthFunction,
                 Consumer<Float> vfxOperator) {
-            if (trailPoints.size() < 2) {
+            int size = trailPoints.size();
+            if (size < 2) {
                 return this;
             }
 
             Matrix4f pose = poseStack.last().pose();
+            float step = 1.0F / (size - 1);
+            List<Vector4f> run = new ArrayList<>(size);
+            List<Float> runProgress = new ArrayList<>(size);
+            for (int i = 0; i < size; i++) {
+                Vector4f point = trailPoints.get(i).transform(pose);
+                if (!isProjectable(point)) {
+                    this.renderTrailRun(run, runProgress, widthFunction, vfxOperator);
+                    run.clear();
+                    runProgress.clear();
+                    continue;
+                }
+                run.add(point);
+                runProgress.add(i * step);
+            }
+            this.renderTrailRun(run, runProgress, widthFunction, vfxOperator);
+            return this;
+        }
 
-            List<Vector4f> transformedPositions = new ArrayList<>();
-            for (TrailPosition point : trailPoints) {
-                transformedPositions.add(point.transform(pose));
+        private void renderTrailRun(List<Vector4f> points, List<Float> progresses,
+                Function<Float, Float> widthFunction, Consumer<Float> vfxOperator) {
+            int pointCount = points.size();
+            if (pointCount < 2) {
+                return;
             }
 
-            int segmentCount = trailPoints.size() - 1;
-            TrailVertexData[] vertexDataArray = new TrailVertexData[trailPoints.size()];
-
-            float stepSize = 1.0F / segmentCount;
+            int segmentCount = pointCount - 1;
+            TrailVertexData[] vertexDataArray = new TrailVertexData[pointCount];
             for (int i = 1; i < segmentCount; i++) {
-                float progress = stepSize * i;
-                float width = widthFunction.apply(progress);
-
-                Vector4f prev = transformedPositions.get(i - 1);
-                Vector4f curr = transformedPositions.get(i);
-                Vector4f next = transformedPositions.get(i + 1);
-
-                Vec2 perpOffset = computePerpendicularOffset(prev, curr, next, width);
-                vertexDataArray[i] = new TrailVertexData(curr, perpOffset);
+                float width = widthFunction.apply(progresses.get(i));
+                Vec2 perpOffset = computePerpendicularOffset(points.get(i - 1), points.get(i), points.get(i + 1),
+                        width);
+                vertexDataArray[i] = new TrailVertexData(points.get(i), perpOffset);
             }
 
-            float startWidth = widthFunction.apply(0.0F);
-            Vec2 startPerp = computePerpendicularOffset(
-                    transformedPositions.get(0),
-                    transformedPositions.get(0),
-                    transformedPositions.get(1),
-                    startWidth);
-            vertexDataArray[0] = new TrailVertexData(transformedPositions.get(0), startPerp);
+            Vec2 startPerp = computePerpendicularOffset(points.get(0), points.get(0), points.get(1),
+                    widthFunction.apply(progresses.get(0)));
+            vertexDataArray[0] = new TrailVertexData(points.get(0), startPerp);
 
-            float endWidth = widthFunction.apply(1.0F);
-            Vec2 endPerp = computePerpendicularOffset(
-                    transformedPositions.get(segmentCount - 1),
-                    transformedPositions.get(segmentCount),
-                    transformedPositions.get(segmentCount),
-                    endWidth);
-            vertexDataArray[segmentCount] = new TrailVertexData(transformedPositions.get(segmentCount), endPerp);
+            Vec2 endPerp = computePerpendicularOffset(points.get(segmentCount - 1), points.get(segmentCount),
+                    points.get(segmentCount), widthFunction.apply(progresses.get(segmentCount)));
+            vertexDataArray[segmentCount] = new TrailVertexData(points.get(segmentCount), endPerp);
 
-            return this.renderVertexChain(vertexDataArray, vfxOperator);
+            this.renderVertexChain(vertexDataArray, vfxOperator);
+        }
+
+        private static boolean isProjectable(Vector4f point) {
+            float depth = -point.z();
+            if (depth < TRAIL_NEAR_PLANE) {
+                return false;
+            }
+            float limit = depth * TRAIL_PROJECTION_LIMIT;
+            return Math.abs(point.x()) <= limit && Math.abs(point.y()) <= limit;
         }
 
         private TrailBufferBuilder renderVertexChain(TrailVertexData[] vertices, Consumer<Float> vfxOperator) {

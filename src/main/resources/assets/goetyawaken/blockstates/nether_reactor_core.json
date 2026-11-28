@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
-      "model": "goetyawaken:block/nether_reactor_core"
-    }
+    "facing=north,reactor_state=idle": { "model": "goetyawaken:block/nether_reactor_core" },
+    "facing=east,reactor_state=idle": { "model": "goetyawaken:block/nether_reactor_core" },
+    "facing=south,reactor_state=idle": { "model": "goetyawaken:block/nether_reactor_core" },
+    "facing=west,reactor_state=idle": { "model": "goetyawaken:block/nether_reactor_core" },
+    "facing=north,reactor_state=active": { "model": "goetyawaken:block/nether_reactor_core_active" },
+    "facing=east,reactor_state=active": { "model": "goetyawaken:block/nether_reactor_core_active" },
+    "facing=south,reactor_state=active": { "model": "goetyawaken:block/nether_reactor_core_active" },
+    "facing=west,reactor_state=active": { "model": "goetyawaken:block/nether_reactor_core_active" },
+    "facing=north,reactor_state=depleted": { "model": "goetyawaken:block/nether_reactor_core_depleted" },
+    "facing=east,reactor_state=depleted": { "model": "goetyawaken:block/nether_reactor_core_depleted" },
+    "facing=south,reactor_state=depleted": { "model": "goetyawaken:block/nether_reactor_core_depleted" },
+    "facing=west,reactor_state=depleted": { "model": "goetyawaken:block/nether_reactor_core_depleted" }
   }
 }

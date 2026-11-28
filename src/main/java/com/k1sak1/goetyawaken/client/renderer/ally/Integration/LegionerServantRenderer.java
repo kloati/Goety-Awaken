@@ -19,7 +19,7 @@ public class LegionerServantRenderer extends MobRenderer<LegionerServant, Legion
     private static final ResourceLocation LEGIONER = new ResourceLocation(TakesAPillageMod.MODID,
             "textures/entity/legioner.png");
     private static final ResourceLocation LEGIONER_AWAKEN = new ResourceLocation("goetyawaken",
-            "textures/entity/illager/takesapillage/legioner.png");
+            "textures/entity/mob/illager/takesapillage/legioner.png");
 
     public LegionerServantRenderer(EntityRendererProvider.Context context) {
         super(context, new LegionerServantModel(context.bakeLayer(ModModelLayer.ILLAGER_SERVANT)), 0.5F);

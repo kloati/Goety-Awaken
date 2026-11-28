@@ -1,0 +1,17 @@
+{
+  "name": "Double Axe",
+  "icon": "goetyawaken:double_axe",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "A massive double-bladed axe favored by the fiercest of fighters. Forged with Pale Steel and iron, its heavy blows cut deeper than diamond axe."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:double_axe",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:double_axe":0}
+}

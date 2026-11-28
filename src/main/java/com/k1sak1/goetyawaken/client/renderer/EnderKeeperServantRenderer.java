@@ -1,6 +1,7 @@
 package com.k1sak1.goetyawaken.client.renderer;
 
 import com.Polarice3.Goety.Goety;
+import com.Polarice3.Goety.client.render.ChargeAuraRenderer;
 import com.Polarice3.Goety.utils.MathHelper;
 import com.Polarice3.Goety.utils.ModelUtil;
 import com.Polarice3.Goety.utils.ModelSnapshot;
@@ -29,7 +30,7 @@ import java.util.Map;
 public class EnderKeeperServantRenderer
         extends MobRenderer<EnderKeeperServant, EnderKeeperServantModel<EnderKeeperServant>> {
     private static final ResourceLocation ENDER_KEEPER_SERVANT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/ender_keeper_servant.png");
+            "textures/entity/mob/ender/keeper/ender_keeper_servant.png");
     protected static final ResourceLocation DEATH = Goety.location("textures/entity/enderling/keeper/keeper_death.png");
 
     private static final RenderType TRAIL_RENDER_TYPE = ModRenderTypes
@@ -79,6 +80,7 @@ public class EnderKeeperServantRenderer
         }
 
         if (entity.isAlive()) {
+            ChargeAuraRenderer.render(entity, entity.chargeAura, partialTicks, matrixStack, buffer);
             double currentX = Mth.lerp(partialTicks, entity.xo, entity.getX());
             double currentY = Mth.lerp(partialTicks, entity.yo, entity.getY());
             double currentZ = Mth.lerp(partialTicks, entity.zo, entity.getZ());
@@ -156,7 +158,7 @@ public class EnderKeeperServantRenderer
     public static class GlowLayer<T extends EnderKeeperServant, M extends EnderKeeperServantModel<T>>
             extends EyesLayer<T, M> {
         private static final RenderType RENDER_TYPE = RenderType
-                .eyes(new ResourceLocation(GoetyAwaken.MODID, "textures/entity/keeper_glow.png"));
+                .eyes(new ResourceLocation(GoetyAwaken.MODID, "textures/entity/mob/ender/keeper/keeper_glow.png"));
 
         public GlowLayer(RenderLayerParent<T, M> renderer) {
             super(renderer);

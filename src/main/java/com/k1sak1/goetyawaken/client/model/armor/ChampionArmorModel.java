@@ -4,8 +4,8 @@ import com.google.common.collect.ImmutableList;
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -13,7 +13,10 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelPart;
 
 import net.minecraft.client.player.AbstractClientPlayer;
 
@@ -27,6 +30,7 @@ public class ChampionArmorModel extends HumanoidModel<LivingEntity> {
     public final ModelPart feather2;
     public final ModelPart feather3;
     public final ModelPart feather4;
+    public final ModelPart chest;
     public final ModelPart cape;
     public final ModelPart right_hand;
     public final ModelPart right_pauldron;
@@ -38,12 +42,6 @@ public class ChampionArmorModel extends HumanoidModel<LivingEntity> {
     public final ModelPart right_boot;
     public final ModelPart left_boot;
 
-    private boolean capeVisible = false;
-    private float capeF1 = 0.0F;
-    private float capeF2 = 0.0F;
-    private float capeF3 = 0.0F;
-    private boolean capeCrouching = false;
-
     public ChampionArmorModel(ModelPart root) {
         super(root);
         this.helmet = this.head.getChild("helmet");
@@ -52,7 +50,8 @@ public class ChampionArmorModel extends HumanoidModel<LivingEntity> {
         this.feather2 = this.feather.getChild("feather2");
         this.feather3 = this.feather.getChild("feather3");
         this.feather4 = this.helmet.getChild("feather4");
-        this.cape = this.body.getChild("cape");
+        this.chest = this.body.getChild("chest");
+        this.cape = this.chest.getChild("cape");
         this.right_hand = this.rightArm.getChild("right_hand");
         this.right_pauldron = this.rightArm.getChild("right_pauldron");
         this.left_hand = this.leftArm.getChild("left_hand");
@@ -116,7 +115,10 @@ public class ChampionArmorModel extends HumanoidModel<LivingEntity> {
                         new CubeDeformation(0.5F)),
                 PartPose.offsetAndRotation(-1.0F, -3.0F, 1.0F, 0.2182F, 0.0F, 0.0F));
 
-        PartDefinition body = partdefinition.addOrReplaceChild("body",
+        PartDefinition body = partdefinition.addOrReplaceChild("body", CubeListBuilder.create(),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
+
+        PartDefinition chest = body.addOrReplaceChild("chest",
                 CubeListBuilder.create().texOffs(0, 45)
                         .addBox(-4.0F, -0.2F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.1F))
                         .texOffs(66, 19).addBox(-4.0F, 0.0F, -2.5F, 8.0F, 8.0F, 5.0F, new CubeDeformation(0.49F))
@@ -124,7 +126,7 @@ public class ChampionArmorModel extends HumanoidModel<LivingEntity> {
                         .texOffs(50, 67).addBox(-4.0F, 5.65F, -2.5F, 8.0F, 8.0F, 5.0F, new CubeDeformation(0.5F)),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition cape = body.addOrReplaceChild("cape",
+        PartDefinition cape = chest.addOrReplaceChild("cape",
                 CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, 0.0F, -4.0F, 12.0F, 22.0F, 4.0F,
                         new CubeDeformation(0.25F)),
                 PartPose.offsetAndRotation(0.0F, 0.0F, 4.0F, 0.1745F, 0.0F, 0.0F));
@@ -197,63 +199,56 @@ public class ChampionArmorModel extends HumanoidModel<LivingEntity> {
     public void setupAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
             float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        if (!this.body.visible) {
-            this.capeVisible = false;
-            return;
-        }
-        if (entity instanceof AbstractClientPlayer) {
-            this.capeVisible = false;
-        } else {
-            this.capeVisible = true;
-            float f1 = Mth.sin(limbSwing * 6.0F) * 32.0F * limbSwingAmount;
-            f1 = Mth.clamp(f1, -6.0F, 32.0F);
-            float f2 = limbSwingAmount * 100.0F;
-            f2 = Mth.clamp(f2, 0.0F, 150.0F);
-            if (f2 < 0.0F)
-                f2 = 0.0F;
-            float f3 = 0.0F;
-            f3 = Mth.clamp(f3, -20.0F, 20.0F);
-            if (entity.isCrouching())
-                f1 += 25.0F;
-            this.capeF1 = f1;
-            this.capeF2 = f2;
-            this.capeF3 = f3;
-            this.capeCrouching = entity.isCrouching();
-        }
     }
 
-    public ChampionArmorModel animate(LivingEntity entity) {
+    public ChampionArmorModel animate(LivingEntity entity, EquipmentSlot slot) {
+        this.cape.visible = false;
+        if (slot != EquipmentSlot.CHEST || entity == null) {
+            return this;
+        }
+        if (entity instanceof AbstractClientPlayer player
+                && player.isCapeLoaded()
+                && player.isModelPartShown(PlayerModelPart.CAPE)
+                && player.getCloakTextureLocation() != null) {
+            return this;
+        }
+        float partialTick = Minecraft.getInstance().getFrameTime();
+        float f1 = 0.0F;
+        float f2 = 0.0F;
+        float f3 = 0.0F;
+        if (entity instanceof Player player) {
+            double d0 = Mth.lerp(partialTick, player.xCloakO, player.xCloak)
+                    - Mth.lerp(partialTick, player.xo, player.getX());
+            double d1 = Mth.lerp(partialTick, player.yCloakO, player.yCloak)
+                    - Mth.lerp(partialTick, player.yo, player.getY());
+            double d2 = Mth.lerp(partialTick, player.zCloakO, player.zCloak)
+                    - Mth.lerp(partialTick, player.zo, player.getZ());
+            float bodyRot = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
+            double sin = Mth.sin(bodyRot * ((float) Math.PI / 180F));
+            double cos = -Mth.cos(bodyRot * ((float) Math.PI / 180F));
+            f1 = Mth.clamp((float) d1 * 10.0F, -6.0F, 32.0F);
+            f2 = Mth.clamp((float) (d0 * sin + d2 * cos) * 100.0F, 0.0F, 150.0F);
+            f3 = Mth.clamp((float) (d0 * cos - d2 * sin) * 100.0F, -20.0F, 20.0F);
+            float bob = Mth.lerp(partialTick, player.oBob, player.bob);
+            f1 += Mth.sin(Mth.lerp(partialTick, player.walkDistO, player.walkDist) * 6.0F) * 32.0F * bob;
+        } else {
+            float walkSpeed = Mth.clamp(entity.walkAnimation.speed(partialTick), 0.0F, 1.0F);
+            f1 += Mth.sin(Mth.lerp(partialTick, entity.walkDistO, entity.walkDist) * 6.0F) * 3.2F * walkSpeed;
+        }
+        if (entity.isCrouching()) {
+            f1 += 25.0F;
+        }
+        this.cape.xRot = 0.1745F + (float) Math.toRadians(6.0F + f2 / 2.0F + f1);
+        this.cape.zRot = (float) Math.toRadians(f3 / 2.0F);
+        this.cape.visible = true;
         return this;
     }
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay,
             float red, float green, float blue, float alpha) {
-        this.cape.visible = false;
         this.bodyParts().forEach((modelPart -> modelPart.render(poseStack, vertexConsumer, packedLight, packedOverlay,
                 red, green, blue, alpha)));
-
-        if (this.capeVisible) {
-            poseStack.pushPose();
-            this.body.translateAndRotate(poseStack);
-            poseStack.translate(0.0F, 0.0F, 4.0F);
-            poseStack.mulPose(Axis.XP.rotation(0.1745F));
-            poseStack.translate(0.0F, 0.0F, 0.125F);
-            if (this.capeCrouching) {
-                poseStack.translate(0.0D, 0.1D, 0.0D);
-            }
-            poseStack.mulPose(Axis.XP.rotationDegrees(6.0F + this.capeF2 / 2.0F + this.capeF1));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(this.capeF3 / 2.0F));
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - this.capeF3 / 2.0F));
-            this.cape.x = 0.0F;
-            this.cape.y = 0.0F;
-            this.cape.z = 0.0F;
-            this.cape.xRot = 0.0F;
-            this.cape.yRot = 0.0F;
-            this.cape.zRot = 0.0F;
-            this.cape.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-            poseStack.popPose();
-        }
     }
 
     @Override

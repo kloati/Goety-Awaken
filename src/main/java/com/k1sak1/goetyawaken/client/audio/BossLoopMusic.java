@@ -7,7 +7,6 @@ import com.k1sak1.goetyawaken.client.ClientEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Mob;
@@ -21,7 +20,7 @@ public class BossLoopMusic extends AbstractTickableSoundInstance {
     private int timeUntilFade;
     private ControlledAnimation volumeControl;
     protected SoundEvent postBossMusic;
-    private boolean hasPlayedPostMusic = false;
+    private boolean finished = false;
 
     public BossLoopMusic(SoundEvent soundEvent, Mob mobEntity) {
         this(soundEvent, null, mobEntity, 1.0F, 1.0F);
@@ -54,25 +53,18 @@ public class BossLoopMusic extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (!com.Polarice3.Goety.config.MainConfig.BossMusic.get()) {
-            ClientEvents.BOSS_MUSIC = null;
-            this.stop();
+        if (this.finished) {
+            return;
+        }
+        if (!com.Polarice3.Goety.config.MainConfig.BossMusic.get() || ClientEvents.BOSS_MUSIC != this) {
+            this.finish();
             return;
         }
         boolean target = isBossInCombat();
 
         if (!target || this.mobEntity.isRemoved() || this.mobEntity.isDeadOrDying() || !this.mobEntity.isAlive()) {
-            if (this.mobEntity.isDeadOrDying() && !hasPlayedPostMusic) {
+            if (this.mobEntity.isDeadOrDying()) {
                 this.timeUntilFade = 0;
-                if (this.mobEntity.level().isClientSide && this.postBossMusic != null) {
-                    Minecraft minecraft = Minecraft.getInstance();
-                    SoundManager soundHandler = minecraft.getSoundManager();
-                    if (!this.isStopped()) {
-                        soundHandler.queueTickingSound(new com.Polarice3.Goety.client.audio.PostBossMusic(
-                                this.postBossMusic, mobEntity, this.trueVolume, this.pitch));
-                        hasPlayedPostMusic = true;
-                    }
-                }
             }
 
             if (this.timeUntilFade > 0) {
@@ -92,8 +84,7 @@ public class BossLoopMusic extends AbstractTickableSoundInstance {
         this.volume = this.volumeControl.getAnimationFraction() * this.trueVolume;
 
         if (this.volumeControl.getAnimationFraction() < 0.025) {
-            ClientEvents.BOSS_MUSIC = null;
-            this.stop();
+            this.finish();
             return;
         }
 
@@ -103,12 +94,33 @@ public class BossLoopMusic extends AbstractTickableSoundInstance {
         this.ticksExisted++;
     }
 
+    private void finish() {
+        if (this.finished) {
+            return;
+        }
+        this.finished = true;
+        boolean died = this.mobEntity.isDeadOrDying();
+        if (ClientEvents.BOSS_MUSIC == this) {
+            ClientEvents.BOSS_MUSIC = null;
+        }
+        this.stop();
+        if (died && this.postBossMusic != null && com.Polarice3.Goety.config.MainConfig.BossMusic.get()) {
+            com.Polarice3.Goety.client.events.ClientEvents.queuePostBossMusic(
+                    new com.Polarice3.Goety.client.audio.PostBossMusic(this.postBossMusic, this.mobEntity,
+                            this.trueVolume, this.pitch));
+        }
+    }
+
     private boolean isBossInCombat() {
-        if (this.mobEntity.isNoAi() || !this.mobEntity.isAggressive()) {
+        if (this.mobEntity.isNoAi()) {
             return false;
         }
 
         var target = MiscCapHelper.getMobTarget(this.mobEntity);
+        if (!this.mobEntity.isAggressive() && target == null) {
+            return false;
+        }
+
         boolean targetingPlayer = target instanceof Player;
         boolean targetingPlayerPet = target instanceof OwnableEntity ownable && ownable.getOwner() instanceof Player;
         boolean globalMusicBoss = this.mobEntity.getType().is(ModTags.EntityTypes.GLOBAL_MUSIC_BOSS);

@@ -1,10 +1,13 @@
 package com.k1sak1.goetyawaken.common.entities.hostile.illager;
 
-import com.k1sak1.goetyawaken.client.particle.RingParticle;
+import com.k1sak1.goetyawaken.common.particle.RingParticle;
+import com.k1sak1.goetyawaken.common.entities.ModEntityType;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.skeleton.SkeletonTowerGuardServant;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import com.k1sak1.goetyawaken.init.ModSounds;
 import com.Polarice3.Goety.api.entities.ICustomAttributes;
 import com.Polarice3.Goety.common.entities.hostile.illagers.HuntingIllagerEntity;
+import com.Polarice3.Goety.common.entities.projectiles.NecroBolt;
 import com.Polarice3.Goety.utils.MobUtil;
 import com.Polarice3.Goety.utils.ModelSnapshot;
 import com.mojang.datafixers.util.Pair;
@@ -25,14 +28,8 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
@@ -43,6 +40,8 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import com.k1sak1.goetyawaken.common.particle.RingParticleData;
+import com.k1sak1.goetyawaken.common.particle.RingBehavior;
 
 public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAttributes {
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(HostileTowerGuard.class,
@@ -61,7 +60,6 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
     public int shieldBreakTick = 0;
     public int shieldRegenTimer = 0;
     public int chargeStopTick = 0;
-    public int reflectSoundTimer = 0;
     public Vec3 chargeDirection = Vec3.ZERO;
 
     public AnimationState idleAnimationState = new AnimationState();
@@ -73,6 +71,7 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
     public AnimationState chargeNormalStopAnimationState = new AnimationState();
     public AnimationState standingByAnimationState = new AnimationState();
     public AnimationState saceAnimationState = new AnimationState();
+    public AnimationState celebrationAnimationState = new AnimationState();
 
     public final List<Pair<Vec3, ModelSnapshot>> trailSnapshots = new java.util.ArrayList<>(50);
     public float lastTrailTick = 0;
@@ -107,10 +106,6 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
         this.goalSelector.addGoal(7, new RandomStrollGoal(this, 1.0D, 120, false));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 15.0F, 1.0F));
         this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Mob.class, 15.0F));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, false));
     }
 
     @Override
@@ -120,6 +115,10 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
     @Override
     public boolean canJoinRaid() {
         return true;
+    }
+    
+    public boolean canPickUpLoot() {
+        return false;
     }
 
     @Override
@@ -154,6 +153,27 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
     @Override
     protected void playStepSound(BlockPos pPos, net.minecraft.world.level.block.state.BlockState pBlock) {
         this.playSound(this.getStepSound(), 0.15F, 1.0F);
+    }
+
+    @Override
+    public void die(DamageSource pCause) {
+        if (!this.level().isClientSide) {
+            if (pCause.getDirectEntity() instanceof NecroBolt necroBolt) {
+                Entity owner = necroBolt.getOwner();
+                SkeletonTowerGuardServant servant = this.convertTo(ModEntityType.SKELETON_TOWER_GUARD_SERVANT.get(),
+                        true);
+                if (servant != null) {
+                    if (owner instanceof LivingEntity livingOwner) {
+                        servant.setTrueOwner(livingOwner);
+                    }
+                    net.minecraftforge.event.ForgeEventFactory.onLivingConvert(this, servant);
+                    if (!this.isSilent()) {
+                        this.level().levelEvent(null, 1026, this.blockPosition(), 0);
+                    }
+                }
+            }
+        }
+        super.die(pCause);
     }
 
     public static AttributeSupplier.Builder setCustomAttributes() {
@@ -353,6 +373,7 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
         this.entityData.define(HAS_SHIELD, true);
         this.entityData.define(SHIELD_HIDDEN, false);
         this.entityData.define(DATA_FLAGS_ID, (byte) 0);
+        this.shieldHealth = AttributesConfig.TowerGuardShieldCapacity.get().floatValue();
     }
 
     @Override
@@ -360,10 +381,12 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
         if (!this.level().isClientSide) {
             if (this.hasShield() && this.shieldInvulnTime > 0)
                 return false;
-            if (this.hasShield() && source.is(DamageTypeTags.IS_PROJECTILE)) {
+            if (this.hasShield() && source.is(DamageTypeTags.IS_PROJECTILE)
+                    && !source.is(DamageTypeTags.BYPASSES_SHIELD)) {
                 return false;
             }
-            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_SHIELD)
+                    && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                     && this.isDamageFromFront(source)) {
                 float fd = this.getDamageAfterArmorAbsorb(source, amount);
                 this.absorbDamageWithShield(fd);
@@ -371,7 +394,8 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
                 return false;
             }
             if (this.getTarget() != null && source.getEntity() instanceof LivingEntity le) {
-                if (!MobUtil.areAllies(le, this) && le.distanceTo(this) < this.distanceTo(this.getTarget()))
+                if (!MobUtil.areAllies(le, this) && le.distanceTo(this) < this.distanceTo(this.getTarget())
+                        && this.canAttack(le))
                     this.setTarget(le);
             }
         }
@@ -401,8 +425,6 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
                 this.shieldInvulnTime--;
             if (this.chargeCooldown > 0)
                 this.chargeCooldown--;
-            if (this.reflectSoundTimer > 0)
-                this.reflectSoundTimer--;
             if (this.isMeleeAttacking())
                 this.attackTick++;
             if (this.isShieldBreaking())
@@ -412,9 +434,6 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
             }
             if (this.isChargeCollidedStopping() || this.isChargeNormalStopping())
                 this.chargeStopTick++;
-            if (this.hasShield()) {
-                this.reflectNearbyProjectiles();
-            }
             if (!this.hasShield()) {
                 this.shieldRegenTimer++;
                 if (this.shieldRegenTimer >= 2400) {
@@ -463,26 +482,6 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
 
                 this.currentAnimKey = desiredKey;
             }
-        }
-    }
-
-    private void reflectNearbyProjectiles() {
-        Vec3 facing = this.getViewVector(1.0F);
-        AABB frontBox = this.getBoundingBox().inflate(0.8).expandTowards(facing.scale(1.0));
-        boolean reflected = false;
-        for (Projectile proj : this.level().getEntitiesOfClass(Projectile.class, frontBox)) {
-            if (proj.getOwner() == this)
-                continue;
-            Vec3 toProj = proj.position().subtract(this.position()).normalize();
-            if (facing.dot(toProj) > 0.3) {
-                proj.setDeltaMovement(proj.getDeltaMovement().scale(-0.6));
-                proj.setOwner(this);
-                reflected = true;
-            }
-        }
-        if (reflected && this.reflectSoundTimer <= 0) {
-            this.playSound(ModSounds.TOWER_GUARD_DEFLECT.get(), 1.0F, 1.0F);
-            this.reflectSoundTimer = 10;
         }
     }
 
@@ -540,6 +539,8 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
         if (this.isChargeNormalStopping())
             return "action_charge_normal_stop";
 
+        if (this.isCelebrating())
+            return "base_celebration";
         if (this.isStaying() && !this.isMoving())
             return "base_standing_by";
         if (!this.isStaying() && this.isMoving())
@@ -573,6 +574,9 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
             case "action_charge_normal_stop":
                 this.chargeNormalStopAnimationState.startIfStopped(this.tickCount);
                 break;
+            case "base_celebration":
+                this.celebrationAnimationState.startIfStopped(this.tickCount);
+                break;
         }
     }
 
@@ -593,6 +597,8 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
             this.chargeCollidedStopAnimationState.stop();
         if (!key.equals("action_charge_normal_stop"))
             this.chargeNormalStopAnimationState.stop();
+        if (!key.equals("base_celebration"))
+            this.celebrationAnimationState.stop();
     }
 
     private void stopOtherActionAnimations() {
@@ -611,7 +617,7 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
     public List<AnimationState> getAnimations() {
         return List.of(idleAnimationState, walkAnimationState, attackAnimationState, shieldBreakAnimationState,
                 chargeAnimationState, chargeCollidedStopAnimationState, chargeNormalStopAnimationState,
-                standingByAnimationState);
+                standingByAnimationState, celebrationAnimationState);
     }
 
     public void stopAllAnimations() {
@@ -832,8 +838,8 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
                     sl.sendParticles(ParticleTypes.ANGRY_VILLAGER, HostileTowerGuard.this.getX(),
                             HostileTowerGuard.this.getY() + 0.1, HostileTowerGuard.this.getZ(), 3, 0.3, 0.1, 0.3, 0.1);
                     sl.sendParticles(
-                            new RingParticle.RingData(0, (float) Math.PI / 2, 20, 0.8f, 0.6f, 0.4f, 1.0f, 10f,
-                                    false, RingParticle.EnumRingBehavior.GROW),
+                            new RingParticleData(0, (float) Math.PI / 2, 20, 0.8f, 0.6f, 0.4f, 1.0f, 10f,
+                                    false, RingBehavior.GROW),
                             HostileTowerGuard.this.getX(), HostileTowerGuard.this.getY() + 0.15,
                             HostileTowerGuard.this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
                     HostileTowerGuard.this.playSound(ModSounds.TOWER_GUARD_STEP.get(),
@@ -920,8 +926,8 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
                                 1, 0.2, 0.1, 0.2, 0.02);
                     }
                     sl.sendParticles(
-                            new RingParticle.RingData(ringYaw, 0.0F, 16, 1.0f, 1.0f, 1.0f, 0.8f, 50f,
-                                    false, RingParticle.EnumRingBehavior.GROW),
+                            new RingParticleData(ringYaw, 0.0F, 16, 1.0f, 1.0f, 1.0f, 0.8f, 50f,
+                                    false, RingBehavior.GROW),
                             impact.x, impact.y + 1.0, impact.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 }
             } else {
@@ -945,8 +951,8 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
                     && HostileTowerGuard.this.level() instanceof ServerLevel sl) {
                 float yaw = (float) Math.toRadians(-HostileTowerGuard.this.getYRot());
                 sl.sendParticles(
-                        new RingParticle.RingData(yaw, 0.0F, 30, 1.0f, 1.0f, 1.0f, 1.0f, 40f,
-                                false, RingParticle.EnumRingBehavior.GROW),
+                        new RingParticleData(yaw, 0.0F, 30, 1.0f, 1.0f, 1.0f, 1.0f, 40f,
+                                false, RingBehavior.GROW),
                         HostileTowerGuard.this.getX(), HostileTowerGuard.this.getY() + 0.5,
                         HostileTowerGuard.this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
@@ -956,8 +962,8 @@ public class HostileTowerGuard extends HuntingIllagerEntity implements ICustomAt
             }
             if (!HostileTowerGuard.this.level().isClientSide) {
                 AABB ab = HostileTowerGuard.this.getBoundingBox().inflate(0.5).expandTowards(d.scale(1.5));
-                double cd = HostileTowerGuard.this.getAttributeValue(Attributes.ATTACK_DAMAGE)
-                        + HostileTowerGuard.this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 20;
+                double cd = HostileTowerGuard.this.getAttributeValue(Attributes.ATTACK_DAMAGE) / 2 + 0.5
+                        + HostileTowerGuard.this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 10;
                 for (LivingEntity tg : HostileTowerGuard.this.level().getEntitiesOfClass(LivingEntity.class, ab)) {
                     if (tg != HostileTowerGuard.this && !MobUtil.areAllies(tg, HostileTowerGuard.this)) {
                         boolean h = tg.hurt(HostileTowerGuard.this.damageSources().mobAttack(HostileTowerGuard.this),

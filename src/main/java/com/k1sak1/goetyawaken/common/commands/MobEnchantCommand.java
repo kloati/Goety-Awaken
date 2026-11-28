@@ -8,11 +8,13 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -85,19 +87,25 @@ public class MobEnchantCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(() -> Component.translatable(
+            MutableComponent message = Component.translatable(
                     "commands.goetyawaken.mobenchant.success.single",
-                    enchantType.getName(),
+                    enchantName(enchantType),
                     clampedLevel,
-                    targets.iterator().next().getDisplayName()),
-                    true);
+                    targets.iterator().next().getDisplayName());
+            if (enchantType.isCurse()) {
+                message.withStyle(ChatFormatting.RED);
+            }
+            source.sendSuccess(() -> message, true);
         } else {
-            source.sendSuccess(() -> Component.translatable(
+            MutableComponent message = Component.translatable(
                     "commands.goetyawaken.mobenchant.success.multiple",
-                    enchantType.getName(),
+                    enchantName(enchantType),
                     clampedLevel,
-                    successCount[0]),
-                    true);
+                    successCount[0]);
+            if (enchantType.isCurse()) {
+                message.withStyle(ChatFormatting.RED);
+            }
+            source.sendSuccess(() -> message, true);
         }
 
         return successCount[0];
@@ -118,12 +126,15 @@ public class MobEnchantCommand {
                 glint.setGlintTextureType("enchant");
             }
 
-            source.sendSuccess(() -> Component.translatable(
+            MutableComponent message = Component.translatable(
                     "commands.goetyawaken.mobenchant.success.single",
-                    enchantType.getName(),
+                    enchantName(enchantType),
                     clampedLevel,
-                    entity.getDisplayName()),
-                    true);
+                    entity.getDisplayName());
+            if (enchantType.isCurse()) {
+                message.withStyle(ChatFormatting.RED);
+            }
+            source.sendSuccess(() -> message, true);
             return 1;
         }
 
@@ -142,14 +153,7 @@ public class MobEnchantCommand {
                 source.sendSuccess(() -> Component.literal("=== " + entity.getDisplayName().getString() + " ==="),
                         false);
 
-                boolean hasEnchant = false;
-                for (MobEnchantType type : MobEnchantType.values()) {
-                    int level = MobEnchantEventHandler.getEnchantmentLevel(living, type);
-                    if (level > 0) {
-                        source.sendSuccess(() -> Component.literal("  " + type.getName() + ": " + level), false);
-                        hasEnchant = true;
-                    }
-                }
+                boolean hasEnchant = listEnchantLines(source, living);
 
                 if (!hasEnchant) {
                     source.sendSuccess(() -> Component.literal("  No enchantments"), false);
@@ -175,20 +179,39 @@ public class MobEnchantCommand {
 
         source.sendSuccess(() -> Component.literal("=== " + entity.getDisplayName().getString() + " ==="), false);
 
-        boolean hasEnchant = false;
-        for (MobEnchantType type : MobEnchantType.values()) {
-            int level = MobEnchantEventHandler.getEnchantmentLevel(living, type);
-            if (level > 0) {
-                source.sendSuccess(() -> Component.literal("  " + type.getName() + ": " + level), false);
-                hasEnchant = true;
-            }
-        }
+        boolean hasEnchant = listEnchantLines(source, living);
 
         if (!hasEnchant) {
             source.sendSuccess(() -> Component.literal("  No enchantments"), false);
         }
 
         return 1;
+    }
+
+    private static boolean listEnchantLines(CommandSourceStack source, LivingEntity living) {
+        boolean hasEnchant = false;
+        for (MobEnchantType type : MobEnchantType.values()) {
+            int level = MobEnchantEventHandler.getEnchantmentLevel(living, type);
+            if (level > 0) {
+                MutableComponent line = Component.literal("  ")
+                        .append(enchantName(type))
+                        .append(Component.literal(" " + level));
+                if (type.isCurse()) {
+                    line.withStyle(ChatFormatting.RED);
+                }
+                source.sendSuccess(() -> line, false);
+                hasEnchant = true;
+            }
+        }
+        return hasEnchant;
+    }
+
+    private static MutableComponent enchantName(MobEnchantType type) {
+        MutableComponent name = Component.translatable("goetyawaken.mobenchant." + type.getName() + ".name");
+        if (type.isCurse()) {
+            name.withStyle(ChatFormatting.RED);
+        }
+        return name;
     }
 
     private static int clearMobEnchants(CommandSourceStack source, Collection<? extends Entity> targets)

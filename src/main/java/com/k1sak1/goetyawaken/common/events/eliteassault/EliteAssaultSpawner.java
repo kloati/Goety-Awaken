@@ -38,6 +38,7 @@ public class EliteAssaultSpawner {
             new ResourceLocation("goetyawaken", "ruby_sorcerer"),
             new ResourceLocation("goetyawaken", "arch_illusioner"),
             new ResourceLocation("goetyawaken", "hostile_rampart_captain"),
+            new ResourceLocation("goetyawaken", "fang_master"),
             new ResourceLocation("goety", "minister"),
             new ResourceLocation("goety", "hostile_redstone_golem"));
 
@@ -100,6 +101,15 @@ public class EliteAssaultSpawner {
             }
         }
         ELITE_BY_BOSS.put(new ResourceLocation("goety", "hostile_redstone_golem"), redstoneGolemElites);
+
+        List<WeightedElite> fangMasterElites = Arrays.asList(
+                new WeightedElite(new ResourceLocation("goetyawaken", "cursechanter"), 20),
+                new WeightedElite(new ResourceLocation("goety", "envioker"), 20),
+                new WeightedElite(new ResourceLocation("goety", "storm_caster"), 15),
+                new WeightedElite(new ResourceLocation("goety", "inquillager"), 15),
+                new WeightedElite(new ResourceLocation("goety", "cryologer"), 10),
+                new WeightedElite(new ResourceLocation("goetyawaken", "wind_caller"), 10));
+        ELITE_BY_BOSS.put(new ResourceLocation("goetyawaken", "fang_master"), fangMasterElites);
     }
 
     public static class WeightedElite {
@@ -211,13 +221,16 @@ public class EliteAssaultSpawner {
         ForgeEventFactory.onFinalizeSpawn(mob, level, level.getCurrentDifficultyAt(pos), MobSpawnType.PATROL, null,
                 null);
 
-        mob.goalSelector.addGoal(0, new HuntDownPlayerGoal<>(mob));
+        if (!(mob instanceof com.k1sak1.goetyawaken.common.entities.hostile.illager.FangMaster)) {
+            mob.goalSelector.addGoal(0, new HuntDownPlayerGoal<>(mob));
+        }
 
         if (mob instanceof HuntingIllagerEntity huntingIllager) {
             float rawPercent = (float) soulEnergy / MainConfig.MaxArcaSouls.get();
             int sePercent = (int) (rawPercent * 100);
             huntingIllager.upgradeAssault(sePercent);
-            if (level.random.nextInt(4) == 0) {
+            if (!(huntingIllager instanceof com.k1sak1.goetyawaken.common.entities.hostile.illager.FangMaster)
+                    && level.random.nextInt(4) == 0) {
                 huntingIllager.setRider(true);
             }
         }

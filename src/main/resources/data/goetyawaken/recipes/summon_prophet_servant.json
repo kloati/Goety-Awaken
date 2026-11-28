@@ -1,0 +1,39 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goetyawaken:summon_prophet_servant",
+  "activation_item": {
+    "item": "goetyawaken:unholy_shard"
+  },
+  "craftType": "sabbath",
+  "entity_to_summon": "goetyawaken:summon_prophet_servant",
+  "entity_to_sacrifice": {
+    "tag": "goety:villagers",
+    "display_name": "entity.minecraft.villager"
+  },
+  "soulCost": 300,
+  "duration": 30,
+  "research": "bygone",
+  "ingredients": [
+    {
+      "item": "goetyawaken:rift_eye_focus"
+    },
+    {
+      "item": "goetyawaken:firestream_arrow"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "goety:tall_skull"
+    },
+    {
+      "item": "goety:infernal_tome"
+    },
+    {
+      "item": "goety:dark_fabric"
+    }
+  ],
+  "result": {
+    "item": "goety:jei_dummy/none"
+  }
+}

@@ -13,7 +13,7 @@ import com.k1sak1.goetyawaken.Config;
 import com.k1sak1.goetyawaken.common.entities.ally.CreeperServant;
 import com.k1sak1.goetyawaken.common.entities.ally.StatueCreeper;
 import com.k1sak1.goetyawaken.common.entities.ally.IceCreeperServant;
-import com.k1sak1.goetyawaken.common.entities.ally.JITBZombieServant;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.zombie.JITBZombieServant;
 import com.k1sak1.goetyawaken.common.entities.ally.SpiderCreeder;
 import com.k1sak1.goetyawaken.common.entities.ally.PoisonousPotatoCreeperServant;
 import com.Polarice3.Goety.common.items.ModItems;
@@ -113,7 +113,7 @@ public class CreeperSpell extends SummonSpell {
                 summonCount += worldIn.getRandom().nextInt(2) + 1;
             }
 
-            boolean isGeoStaff = staff.is(ModItems.GEO_STAFF.get());
+            boolean isGeoStaff = typeStaff(staff, SpellType.GEOMANCY);
             boolean hasGeoPower = this.GeoPower(caster);
 
             for (int i1 = 0; i1 < summonCount; ++i1) {

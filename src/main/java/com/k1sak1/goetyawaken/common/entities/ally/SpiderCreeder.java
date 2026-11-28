@@ -2,6 +2,7 @@ package com.k1sak1.goetyawaken.common.entities.ally;
 
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import com.k1sak1.goetyawaken.init.ModSounds;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractCreeperServant;
 import com.Polarice3.Goety.client.particles.CircleExplodeParticleOption;
 import com.Polarice3.Goety.client.particles.VerticalCircleExplodeParticleOption;
 import com.Polarice3.Goety.client.particles.SphereExplodeParticleOption;

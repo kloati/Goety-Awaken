@@ -1,0 +1,17 @@
+{
+  "name": "散爆弹聚晶",
+  "icon": "goetyawaken:scatter_bomb_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "text",
+      "text": "红石巨兽那如雷霆般的散爆弹喷吐充分彰显了傀儡机构的暴力美学。既然已经能够通过魔法复刻红石傀儡的地雷，何不更进一步，尝试复刻终极战争机器的致命武装呢？"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:scatter_bomb_focus",
+      "text": "制作散爆弹聚晶。"
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:scatter_bomb_focus":0}
+}

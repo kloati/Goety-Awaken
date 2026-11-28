@@ -5,7 +5,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkStatus;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -46,8 +47,12 @@ public class ApostleUpgradeManager {
                 mob.setPersistenceRequired();
             }
             if (entity.level() instanceof ServerLevel serverLevel) {
-                LevelChunk chunk = serverLevel.getChunkAt(entity.blockPosition());
-                chunk.setUnsaved(true);
+                ChunkAccess chunk = serverLevel.getChunkSource().getChunk(
+                        entity.blockPosition().getX() >> 4, entity.blockPosition().getZ() >> 4,
+                        ChunkStatus.FULL, false);
+                if (chunk != null) {
+                    chunk.setUnsaved(true);
+                }
             }
         }
     }

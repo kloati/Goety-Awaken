@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "minecraft:illusioner",
-    "goetyawaken:illusioner_servant"
+    "goetyawaken:illusioner_servant",
+    {
+      "id": "masquerader_mod:masked_illusioner",
+      "required": false
+    }
   ]
 }

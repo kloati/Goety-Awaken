@@ -1,0 +1,19 @@
+{
+  "name": "流火箭矢",
+  "icon": "goetyawaken:firestream_arrow",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "缠绕着流动火焰的漆黑箭矢，比死亡之箭更具杀伤力。命中生物将其点燃，并为发射者恢复少量生命。若是扮作下界使者的模样，不洁的力量还会附着在箭矢上，让受害者陷入一种负面效果。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:firestream_arrow",
+      "text": "不洁碎片不会消耗。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:firestream_arrow": 1
+  }
+}

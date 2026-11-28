@@ -65,16 +65,17 @@ public class MushroomBossBarEvent {
         int i = (int) (percent * 182.0F);
         int pX2 = pX + 9;
         int pY2 = pY + 4;
-        int offset = (int) ((pEntity.tickCount + partialTicks) % 364);
+        float offset = (float) ((pEntity.tickCount + (double) partialTicks) % 364.0D);
         if (percent <= 0.25F) {
-            offset = (int) (((pEntity.tickCount + partialTicks) * 4) % 364);
+            offset = (float) ((pEntity.tickCount + (double) partialTicks) * 4.0D % 364.0D);
         } else if (percent <= 0.5F) {
-            offset = (int) (((pEntity.tickCount + partialTicks) * 2) % 364);
+            offset = (float) ((pEntity.tickCount + (double) partialTicks) * 2.0D % 364.0D);
         }
         int shake = 48;
         int damage = 63;
         if (i > 0) {
-            guiGraphics.blit(GOETY_BOSS_BAR_1, pX2, pY2, offset, 24, i, 8, 364, 80);
+            smoothScroll(GOETY_BOSS_BAR_1);
+            guiGraphics.blit(GOETY_BOSS_BAR_1, pX2, pY2, offset, 24.0F, i, 8, 364, 80);
             if (pEntity.hurtTime >= 5) {
                 shake = pEntity.getRandom().nextInt(pEntity.hurtTime);
                 damage = pEntity.getRandom().nextInt(pEntity.hurtTime);
@@ -83,6 +84,10 @@ public class MushroomBossBarEvent {
         }
 
         guiGraphics.blit(MUSHROOM_TEXTURE, pX, pY, 0, 0, 200, 16, 200, 16);
+    }
+
+    private static void smoothScroll(ResourceLocation texture) {
+        Minecraft.getInstance().getTextureManager().getTexture(texture).setFilter(true, false);
     }
 
     public static void addMushroomBossBar(UUID id, Mob mob) {

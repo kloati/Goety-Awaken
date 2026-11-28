@@ -1,0 +1,17 @@
+{
+  "name": "Commando Servant",
+  "icon": "immersiveengineering:revolver",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:immersiveengineering_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A Commando fights with revolver and shield, slipping from cover to cover and answering every opening with a volley."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:commando_servant",
+      "text": "Bring a Pillager Servant to an Ominous Pyre supplied with a Coke Oven, Metal Press and Engineer's Workbench, and offer a Revolver upon a pedestal to train a Commando Servant.$(br)$(9)Requires the Immersive Engineering mod"
+    }
+  ]
+}

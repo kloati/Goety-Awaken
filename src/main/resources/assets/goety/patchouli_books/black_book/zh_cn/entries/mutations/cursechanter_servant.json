@@ -1,0 +1,16 @@
+{
+  "name": "诅咒师仆从",
+  "icon": "goetyawaken:cursechanter_servant_spawn_egg",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "text",
+      "text": "这些神秘的灾厄村民掌握着诅咒与附魔的奥术技艺，既能用手中的咒术书为附近的友军施加临时附魔增益，也能以恶咒削弱敌人。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:cursechanter_servant",
+      "text": "将附魔师仆从带到满足条件的不祥火炬附近，并先阅读支配卷轴，即可训练为诅咒师仆从。"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:whirlwind_focus"
+  },
+  "craftType": "sky",
+  "soulCost": 32,
+  "duration": 30,
+  "research": "mistral",
+  "ingredients": [
+    {
+      "item": "goety:razor_wind_focus"
+    },
+    {
+      "item": "goety:wind_blast_focus"
+    },
+    {
+      "item": "goety:mystic_core"
+    },
+    {
+      "item": "goetyawaken:taboo_fragment"
+    },
+    {
+      "item": "goetyawaken:taboo_fragment"
+    },
+    {
+      "item": "goety:resonance_crystal"
+    },
+    {
+      "item": "minecraft:phantom_membrane"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:oblivion_gale_focus"
+  }
+}

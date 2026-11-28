@@ -4,6 +4,7 @@ import com.Polarice3.Goety.api.entities.ICustomAttributes;
 import com.Polarice3.Goety.common.entities.ai.ModMeleeAttackGoal;
 import com.Polarice3.Goety.common.entities.ai.path.ModClimberNavigation;
 import com.Polarice3.Goety.common.entities.hostile.illagers.HuntingIllagerEntity;
+import com.Polarice3.Goety.common.entities.projectiles.NecroBolt;
 import com.Polarice3.Goety.common.items.ModItems;
 import com.Polarice3.Goety.common.items.equipment.IceAxeItem;
 import com.Polarice3.Goety.config.AttributesConfig;
@@ -11,6 +12,10 @@ import com.Polarice3.Goety.config.MobsConfig;
 import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.init.ModTags;
 import com.Polarice3.Goety.utils.MobUtil;
+import com.k1sak1.goetyawaken.api.IArmorEnhanceable;
+import com.k1sak1.goetyawaken.common.entities.ModEntityType;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.zombie.ZombieMountaineerServant;
+import com.k1sak1.goetyawaken.utils.ArmorEnhancementHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -43,12 +48,19 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.world.Difficulty;
 
-public class Mountaineer extends HuntingIllagerEntity implements ICustomAttributes {
+public class Mountaineer extends HuntingIllagerEntity implements ICustomAttributes, IArmorEnhanceable {
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Mountaineer.class,
             EntityDataSerializers.BYTE);
+
+    private static final EntityDataAccessor<Boolean> DATA_ARMOR_ENHANCEMENT = SynchedEntityData.defineId(
+            Mountaineer.class, EntityDataSerializers.BOOLEAN);
+
+    private static final UUID ARMOR_ENHANCEMENT_MODIFIER_UUID = UUID.fromString(
+            "079b1e80-d2ff-4a63-96ee-ca4cf10ee614");
 
     private static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = (difficulty) -> {
         return difficulty == Difficulty.HARD;
@@ -56,6 +68,28 @@ public class Mountaineer extends HuntingIllagerEntity implements ICustomAttribut
 
     public Mountaineer(EntityType<? extends HuntingIllagerEntity> type, Level worldIn) {
         super(type, worldIn);
+        this.xpReward = 10;
+    }
+
+    @Override
+    public void die(DamageSource pCause) {
+        if (!this.level().isClientSide) {
+            if (pCause.getDirectEntity() instanceof NecroBolt necroBolt) {
+                Entity owner = necroBolt.getOwner();
+                ZombieMountaineerServant servant = this.convertTo(ModEntityType.ZOMBIE_MOUNTAINEER_SERVANT.get(),
+                        true);
+                if (servant != null) {
+                    if (owner instanceof LivingEntity livingOwner) {
+                        servant.setTrueOwner(livingOwner);
+                    }
+                    net.minecraftforge.event.ForgeEventFactory.onLivingConvert(this, servant);
+                    if (!this.isSilent()) {
+                        this.level().levelEvent(null, 1026, this.blockPosition(), 0);
+                    }
+                }
+            }
+        }
+        super.die(pCause);
     }
 
     protected void registerGoals() {
@@ -103,6 +137,30 @@ public class Mountaineer extends HuntingIllagerEntity implements ICustomAttribut
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_FLAGS_ID, (byte) 0);
+        this.entityData.define(DATA_ARMOR_ENHANCEMENT, false);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        ArmorEnhancementHelper.writeToNbt(tag, this);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        ArmorEnhancementHelper.readFromNbt(tag, this);
+    }
+
+    @Override
+    public boolean hasArmorEnhancement() {
+        return this.entityData.get(DATA_ARMOR_ENHANCEMENT);
+    }
+
+    @Override
+    public void setArmorEnhancement(boolean hasArmorEnhancement) {
+        ArmorEnhancementHelper.setArmorEnhancement(this, DATA_ARMOR_ENHANCEMENT, ARMOR_ENHANCEMENT_MODIFIER_UUID,
+                hasArmorEnhancement);
     }
 
     protected PathNavigation createNavigation(Level level) {
@@ -131,6 +189,7 @@ public class Mountaineer extends HuntingIllagerEntity implements ICustomAttribut
         RandomSource randomsource = p_34088_.getRandom();
         this.populateDefaultEquipmentSlots(randomsource, p_34089_);
         this.populateDefaultEquipmentEnchantments(randomsource, p_34089_);
+        ArmorEnhancementHelper.tryEnhanceOnSpawn(this, p_34089_);
         return spawngroupdata;
     }
 

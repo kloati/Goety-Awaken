@@ -20,20 +20,19 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class MasqueraderServantRenderer
         extends MobRenderer<MasqueraderServant, MasqueraderServantModel<MasqueraderServant>> {
     private static final ResourceLocation NO_MASK = new ResourceLocation("goetyawaken",
-            "textures/entity/illager/masquerader/masquerader.png");
+            "textures/entity/mob/illager/masquerader/masquerader.png");
     private static final ResourceLocation EVOKER_MASK = new ResourceLocation("goetyawaken",
-            "textures/entity/illager/masquerader/masquerader_evoker.png");
+            "textures/entity/mob/illager/masquerader/masquerader_evoker.png");
     private static final ResourceLocation ILLUSIONER_MASK = new ResourceLocation("goetyawaken",
-            "textures/entity/illager/masquerader/masquerader_illusioner.png");
+            "textures/entity/mob/illager/masquerader/masquerader_illusioner.png");
     private static final ResourceLocation RAVAGER_MASK = new ResourceLocation("goetyawaken",
-            "textures/entity/illager/masquerader/masquerader_ravager.png");
+            "textures/entity/mob/illager/masquerader/masquerader_ravager.png");
     private static final ResourceLocation WITCH_MASK = new ResourceLocation("goetyawaken",
-            "textures/entity/illager/masquerader/masquerader_witch.png");
+            "textures/entity/mob/illager/masquerader/masquerader_witch.png");
 
     public MasqueraderServantRenderer(EntityRendererProvider.Context context) {
         super(context, new MasqueraderServantModel<>(context.bakeLayer(
                 com.k1sak1.goetyawaken.client.model.ally.Integration.MasqueraderServantModel.LAYER_LOCATION)), 0.5f);
-        this.addLayer(new MasqueraderServantArmorLayer<>(this));
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()) {
             public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int p_116354_,
                     MasqueraderServant masquerader,

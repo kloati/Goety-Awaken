@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class HostileDrownedNecromancerRenderer extends DrownedNecromancerRenderer {
     private static final ResourceLocation DROWNED_NECROMANCER_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/drowned_necromancer.png");
+            "textures/entity/mob/undead/necromancer/drowned_necromancer.png");
 
     public HostileDrownedNecromancerRenderer(EntityRendererProvider.Context context) {
         super(context);

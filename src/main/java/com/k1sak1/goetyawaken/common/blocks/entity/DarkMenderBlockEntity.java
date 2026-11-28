@@ -7,6 +7,7 @@ import com.Polarice3.Goety.common.blocks.entities.CursedCageBlockEntity;
 import com.Polarice3.Goety.common.blocks.entities.ModBlockEntity;
 import com.Polarice3.Goety.common.crafting.CursedInfuserRecipes;
 import com.Polarice3.Goety.common.crafting.ModRecipeSerializer;
+import com.k1sak1.goetyawaken.utils.ExtraDurabilityHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -90,15 +91,24 @@ public class DarkMenderBlockEntity extends ModBlockEntity implements Clearable, 
                         this.finishParticles();
                         this.markUpdated();
                     }
-                } else if (this.itemStack.isDamaged()) {
-                    int repairAmount = Math.max(this.itemStack.getMaxDamage() / 50, 5);
-                    this.itemStack.setDamageValue(Math.max(0, this.itemStack.getDamageValue() - repairAmount));
-                    this.cursedCageTile.decreaseSouls(soulCost);
-                    if (this.level.random.nextInt(24) == 0) {
+                } else if (this.itemStack.isDamageableItem()) {
+                    int repairAmount = ExtraDurabilityHelper.getRepairAmount(this.itemStack);
+                    boolean worked = false;
+                    if (this.itemStack.isDamaged()) {
+                        this.itemStack.setDamageValue(Math.max(0, this.itemStack.getDamageValue() - repairAmount));
+                        this.cursedCageTile.decreaseSouls(soulCost);
+                        worked = true;
+                    } else if (ExtraDurabilityHelper.addExtra(this.itemStack, repairAmount) > 0) {
+                        this.cursedCageTile.decreaseSouls(soulCost);
+                        worked = true;
+                    }
+                    if (worked && this.level.random.nextInt(24) == 0) {
                         this.level.playSound(null, this.getBlockPos(), SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS,
                                 1.0F + this.level.random.nextFloat(), this.level.random.nextFloat() * 0.7F + 0.3F);
                     }
-                    if (!this.itemStack.isDamaged()) {
+                    int maxExtra = ExtraDurabilityHelper.getMaxExtra(this.itemStack);
+                    if (maxExtra > 0 && !this.itemStack.isDamaged()
+                            && ExtraDurabilityHelper.getExtra(this.itemStack) >= maxExtra) {
                         BlockPos blockpos = this.getBlockPos();
                         Containers.dropItemStack(this.level, blockpos.getX(), blockpos.getY(), blockpos.getZ(),
                                 this.itemStack);
@@ -258,10 +268,10 @@ public class DarkMenderBlockEntity extends ModBlockEntity implements Clearable, 
         }
 
         boolean isRepairMode = !this.itemStack.isEmpty()
-                || ((pStack.isDamaged() && pStack.isRepairable()) || pStack.getItem() instanceof ITotem);
+                || ExtraDurabilityHelper.isRepairModeItem(pStack) || pStack.getItem() instanceof ITotem;
 
         if (isRepairMode) {
-            if ((pStack.isDamaged() && pStack.isRepairable()) || pStack.getItem() instanceof ITotem) {
+            if (ExtraDurabilityHelper.isRepairModeItem(pStack) || pStack.getItem() instanceof ITotem) {
                 this.placeItem(pStack);
             }
         } else {
@@ -399,10 +409,10 @@ public class DarkMenderBlockEntity extends ModBlockEntity implements Clearable, 
             return false;
         }
         boolean isRepairMode = !this.itemStack.isEmpty()
-                || ((pItemStack.isDamaged() && pItemStack.isRepairable()) || pItemStack.getItem() instanceof ITotem);
+                || ExtraDurabilityHelper.isRepairModeItem(pItemStack) || pItemStack.getItem() instanceof ITotem;
 
         if (isRepairMode) {
-            if ((pItemStack.isDamaged() && pItemStack.isRepairable()) || pItemStack.getItem() instanceof ITotem) {
+            if (ExtraDurabilityHelper.isRepairModeItem(pItemStack) || pItemStack.getItem() instanceof ITotem) {
                 if (this.cursedCageTile == null) {
                     return false;
                 }

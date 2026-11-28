@@ -1,5 +1,5 @@
 {
-  "parent": "goety:goety/craft_empty_focus",
+  "parent": "goety:goety/craft_dark_wand",
   "criteria": {
     "creeper_focus": {
       "trigger": "minecraft:inventory_changed",

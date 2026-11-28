@@ -27,6 +27,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -52,9 +53,6 @@ public class MushroomMissile extends SpellHurtingProjectile {
     private static final EntityDataAccessor<Integer> DATA_LASTING_LEVEL = SynchedEntityData.defineId(
             MushroomMissile.class,
             EntityDataSerializers.INT);
-    private double xd;
-    private double yd;
-    private double zd;
     private final Vec3[] trailPositions = new Vec3[64];
     private int trailPointer = -1;
 
@@ -104,28 +102,6 @@ public class MushroomMissile extends SpellHurtingProjectile {
             compound.putInt("EffectDuration", this.getEffectDuration());
             compound.putInt("EffectAmplifier", this.getEffectAmplifier());
             compound.putInt("LastingLevel", this.getLastingLevel());
-        }
-    }
-
-    protected static float lerpRotation(float pCurrentRotation, float pTargetRotation) {
-        while (pTargetRotation - pCurrentRotation < -180.0F) {
-            pCurrentRotation -= 360.0F;
-        }
-
-        while (pTargetRotation - pCurrentRotation >= 180.0F) {
-            pCurrentRotation += 360.0F;
-        }
-
-        return Mth.lerp(0.5F, pCurrentRotation, pTargetRotation);
-    }
-
-    public void rotateToMatchMovement() {
-        Vec3 movement = this.getDeltaMovement();
-        if (movement.lengthSqr() > 0.001D) {
-            double horizontalDistance = Mth.sqrt((float) (movement.x * movement.x + movement.z * movement.z));
-            this.setXRot(
-                    lerpRotation(this.xRotO, (float) (Mth.atan2(movement.y, horizontalDistance) * (180D / Math.PI))));
-            this.setYRot(lerpRotation(this.yRotO, (float) (Mth.atan2(movement.x, movement.z) * (180D / Math.PI))));
         }
     }
 
@@ -293,21 +269,15 @@ public class MushroomMissile extends SpellHurtingProjectile {
 
     public void tick() {
         super.tick();
-
         if (this.tickCount >= MathHelper.secondsToTicks(10)) {
             this.discard();
         }
-
         if (this.level().isClientSide) {
-            Vec3 vec3 = this.getDeltaMovement();
-            double d0 = this.getX() - vec3.x;
-            double d1 = this.getY() - vec3.y;
-            double d2 = this.getZ() - vec3.z;
             this.level().addParticle(ModParticleTypes.BIG_FIRE.get(),
-                    d0 + ((this.level().random.nextDouble() / 4)
+                    this.getX() + ((this.level().random.nextDouble() / 4)
                             * (this.level().random.nextIntBetweenInclusive(-1, 1))),
-                    d1 + 0.15D,
-                    d2 + ((this.level().random.nextDouble() / 4)
+                    this.getY() + this.getBbHeight() / 2F,
+                    this.getZ() + ((this.level().random.nextDouble() / 4)
                             * (this.level().random.nextIntBetweenInclusive(-1, 1))),
                     0.0D, 0.0D, 0.0D);
         }
@@ -320,9 +290,6 @@ public class MushroomMissile extends SpellHurtingProjectile {
             this.trailPointer = 0;
         }
         this.trailPositions[this.trailPointer] = trailAt;
-        if (!this.level().isClientSide && this.tickCount > 1) {
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.98D));
-        }
     }
 
     public Vec3 getTrailPosition(int pointer, float partialTick) {
@@ -340,12 +307,17 @@ public class MushroomMissile extends SpellHurtingProjectile {
         return this.trailPointer != -1;
     }
 
-    public float getGravity() {
-        return 0.0F;
+    public void travel() {
+        Vec3 vec3 = this.getDeltaMovement();
+        double d0 = this.getX() + vec3.x;
+        double d1 = this.getY() + vec3.y;
+        double d2 = this.getZ() + vec3.z;
+        ProjectileUtil.rotateTowardsMovement(this, 0.2F);
+        this.setPos(d0, d1, d2);
     }
 
-    protected float getInertia() {
-        return 0.82F;
+    public float getGravity() {
+        return 0.0F;
     }
 
     protected boolean canHitEntity(Entity pEntity) {

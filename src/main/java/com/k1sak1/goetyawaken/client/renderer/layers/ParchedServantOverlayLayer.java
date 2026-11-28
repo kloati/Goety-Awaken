@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class ParchedServantOverlayLayer extends RenderLayer<ParchedServant, ParchedModel<ParchedServant>> {
     private static final ResourceLocation OVERLAY_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/parched_servant_overlay.png");
+            "textures/entity/mob/undead/parched/parched_servant_overlay.png");
 
     public ParchedServantOverlayLayer(ParchedServantRenderer renderer) {
         super(renderer);

@@ -1,0 +1,21 @@
+{
+  "name": "被绑定的诅咒师",
+  "icon": "goetyawaken:bound_cursechanter_spawn_egg",
+  "category": "goety:goetyawaken_summons",
+  "pages": [
+    {
+      "type": "text",
+      "text": "死去的诅咒师还能够施咒吗？只要在穿着无名套装时让它因意外丧命，你就能再起一位被绑定的诅咒师。它还能继续以亡灵之姿挥舞手中的咒术书。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_bound_cursechanter",
+      "text": "当然，你也可以用仪式直接唤来一位被绑定的诅咒师。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:bound_cursechanter",
+      "text": "被绑定的诅咒师保留着生前的技艺，依旧会为友军施加临时的附魔增益，并向敌人降下诅咒。"
+    }
+  ]
+}

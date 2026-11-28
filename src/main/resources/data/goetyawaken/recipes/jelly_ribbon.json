@@ -1,0 +1,33 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "minecraft:string"
+  },
+  "craftType": "geoturgy",
+  "soulCost": 5,
+  "duration": 15,
+  "ingredients": [
+    {
+      "item": "minecraft:slime_block"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    },
+    {
+      "item": "goety:magic_fabric"
+    },
+    {
+      "item": "minecraft:shears"
+    },
+    {
+      "item": "goety:gale_fabric"
+    },
+    {
+      "item": "goety:soul_emerald"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:jelly_ribbon"
+  }
+}

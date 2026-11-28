@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "goetyawaken:bound_sorcerer",
+    "goetyawaken:bound_preacher",
+    "goetyawaken:bound_cursechanter",
+    "goetyawaken:bound_envioker",
+    "goetyawaken:bound_fang_master",
+    "goetyawaken:bound_minister"
+  ]
+}

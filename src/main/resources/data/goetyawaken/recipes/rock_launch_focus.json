@@ -1,0 +1,33 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:telekinesis_focus"
+  },
+  "craftType": "geoturgy",
+  "soulCost": 4,
+  "duration": 25,
+  "ingredients": [
+    {
+      "item": "minecraft:obsidian"
+    },
+    {
+      "item": "minecraft:amethyst_cluster"
+    },
+    {
+      "item": "goety:animation_core"
+    },
+    {
+      "item": "goety:smack_stone_focus"
+    },
+    {
+      "item": "goety:earth_punch_focus"
+    },
+    {
+      "item": "goety:mystic_core"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:rock_launch_focus"
+  }
+}

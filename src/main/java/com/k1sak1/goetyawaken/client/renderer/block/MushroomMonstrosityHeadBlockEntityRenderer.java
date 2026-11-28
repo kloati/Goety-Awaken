@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
 
 public class MushroomMonstrosityHeadBlockEntityRenderer implements BlockEntityRenderer<MushroomMonstrosityHeadBlockEntity> {
     protected static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID, 
-            "textures/entity/servants/mushroom_monstrosity/mushroom_monstrosity.png");
+            "textures/entity/mob/golem/mushroom_monstrosity/mushroom_monstrosity.png");
 
     public MushroomMonstrosityHeadBlockEntityRenderer(BlockEntityRendererProvider.Context pContext) {
     }

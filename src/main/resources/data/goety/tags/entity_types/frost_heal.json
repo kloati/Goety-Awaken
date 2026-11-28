@@ -2,6 +2,7 @@
   "replace": false,
   "__comment": "servants that heals and lose limited lifespan through Frost set.",
   "values": [
-    "goetyawaken:ice_creeper_servant"
+    "goetyawaken:ice_creeper_servant",
+    "goetyawaken:snow_golem_servant"
   ]
 }

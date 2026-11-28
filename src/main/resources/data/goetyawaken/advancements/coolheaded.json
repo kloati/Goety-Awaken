@@ -1,0 +1,28 @@
+{
+  "parent": "goety:goety/craft_animation_core",
+  "criteria": {
+    "coolheaded": {
+      "trigger": "goetyawaken:coolheaded"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.goetyawaken.coolheaded.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:ice"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.goetyawaken.coolheaded.title"
+    }
+  },
+  "requirements": [
+    [
+      "coolheaded"
+    ]
+  ]
+}

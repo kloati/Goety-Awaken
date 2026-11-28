@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "#minecraft:is_mountain",
-    "twilightforest:twilight_highlands"
+    {
+      "id": "twilightforest:twilight_highlands",
+      "required": false
+    }
   ]
 }

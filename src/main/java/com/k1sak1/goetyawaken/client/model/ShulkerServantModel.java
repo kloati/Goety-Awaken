@@ -1,7 +1,10 @@
 package com.k1sak1.goetyawaken.client.model;
 
 import com.google.common.collect.ImmutableList;
+import com.k1sak1.goetyawaken.client.renderer.ShulkerServantRenderer;
 import com.k1sak1.goetyawaken.common.entities.ally.ShulkerServant;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.ListModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -21,6 +24,9 @@ public class ShulkerServantModel extends ListModel<ShulkerServant> {
     private final ModelPart base;
     private final ModelPart lid;
     private final ModelPart head;
+    private float tintRed = 1.0F;
+    private float tintGreen = 1.0F;
+    private float tintBlue = 1.0F;
 
     public ShulkerServantModel(ModelPart pRoot) {
         super(RenderType::entityCutoutNoCullZOffset);
@@ -45,9 +51,26 @@ public class ShulkerServantModel extends ListModel<ShulkerServant> {
     }
 
     @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay,
+            float red, float green, float blue, float alpha) {
+        super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, red * this.tintRed, green * this.tintGreen,
+                blue * this.tintBlue, alpha);
+    }
+
+    @Override
     public void setupAnim(ShulkerServant entity, float limbSwing, float limbSwingAmount, float ageInTicks,
             float netHeadYaw, float headPitch) {
         if (entity != null) {
+            if (entity.isRainbow()) {
+                float[] tint = ShulkerServantRenderer.rainbowColor(entity, ageInTicks);
+                this.tintRed = tint[0];
+                this.tintGreen = tint[1];
+                this.tintBlue = tint[2];
+            } else {
+                this.tintRed = 1.0F;
+                this.tintGreen = 1.0F;
+                this.tintBlue = 1.0F;
+            }
             float f = ageInTicks - (float) entity.tickCount;
             float f1 = (0.5F + entity.getClientPeekAmount(f)) * (float) Math.PI;
             float f2 = -1.0F + Mth.sin(f1);

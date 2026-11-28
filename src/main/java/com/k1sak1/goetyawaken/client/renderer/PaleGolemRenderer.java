@@ -7,6 +7,7 @@ import com.k1sak1.goetyawaken.client.ClientEventHandler;
 import com.k1sak1.goetyawaken.common.entities.ally.PaleGolemServant;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -20,9 +21,9 @@ import java.util.Map;
 
 public class PaleGolemRenderer extends MobRenderer<PaleGolemServant, PaleGolemModel> {
     private static final ResourceLocation PALE_GOLEM_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/pale_golem.png");
+            "textures/entity/mob/golem/pale_golem/pale_golem.png");
     private static final ResourceLocation PALE_GOLEM_EMISSIVE_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/pale_golem_glow.png");
+            "textures/entity/mob/golem/pale_golem/pale_golem_glow.png");
     private static final Map<IronGolem.Crackiness, ResourceLocation> CRACK_TEXTURES = ImmutableMap.of(
             IronGolem.Crackiness.LOW, new ResourceLocation("textures/entity/iron_golem/iron_golem_crackiness_low.png"),
             IronGolem.Crackiness.MEDIUM,
@@ -41,12 +42,20 @@ public class PaleGolemRenderer extends MobRenderer<PaleGolemServant, PaleGolemMo
         return PALE_GOLEM_TEXTURE;
     }
 
-    class PaleGolemEmissiveLayer extends RenderLayer<PaleGolemServant, PaleGolemModel> {
-        private final PaleGolemRenderer renderer;
+    @Override
+    protected void setupRotations(PaleGolemServant entity, PoseStack poseStack, float ageInTicks, float rotationYaw,
+            float partialTicks) {
+        super.setupRotations(entity, poseStack, ageInTicks, rotationYaw, partialTicks);
+        if (!((double) entity.walkAnimation.speed() < 0.01D)) {
+            float f1 = entity.walkAnimation.position(partialTicks) + 6.0F;
+            float f2 = (Math.abs(f1 % 13.0F - 6.5F) - 3.25F) / 3.25F;
+            poseStack.mulPose(Axis.ZP.rotationDegrees(6.5F * f2));
+        }
+    }
 
+    class PaleGolemEmissiveLayer extends RenderLayer<PaleGolemServant, PaleGolemModel> {
         public PaleGolemEmissiveLayer(PaleGolemRenderer renderer) {
             super(renderer);
-            this.renderer = renderer;
         }
 
         @Override

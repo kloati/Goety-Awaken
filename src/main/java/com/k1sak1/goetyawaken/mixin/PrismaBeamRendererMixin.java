@@ -18,7 +18,7 @@ public class PrismaBeamRendererMixin {
 
     @Unique
     private static final ResourceLocation TOXIFIN_BEAM_LOCATION = GoetyAwaken
-            .location("textures/entity/toxifin_beam.png");
+            .location("textures/entity/mob/aquatic/toxifin/toxifin_beam.png");
 
     @Unique
     private static boolean isCastingWithPotatoStaff() {

@@ -1,0 +1,37 @@
+{
+  "parent": "goety:goety/root",
+  "criteria": {
+    "invincible": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "goetyawaken:jelly_ribbon"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.goetyawaken.invincible.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "goetyawaken:jelly_ribbon"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.goetyawaken.invincible.title"
+    }
+  },
+  "requirements": [
+    [
+      "invincible"
+    ]
+  ]
+}

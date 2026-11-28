@@ -26,7 +26,7 @@ import java.util.Map;
 
 public class TowerGuardServantRenderer extends MobRenderer<TowerGuardServant, TowerGuardModel<TowerGuardServant>> {
     private static final ResourceLocation TEXTURE = GoetyAwaken
-            .location("textures/entity/illager/tower_guard_servant.png");
+            .location("textures/entity/mob/illager/tower_guard/tower_guard_servant.png");
     private static final RenderType TRAIL_RENDER_TYPE = ModRenderTypes.entityTranslucentNoDepth(TEXTURE);
     private static final float SNAPSHOT_INTERVAL = 2.0F;
     private static final float SNAPSHOT_LIFESPAN = 10;

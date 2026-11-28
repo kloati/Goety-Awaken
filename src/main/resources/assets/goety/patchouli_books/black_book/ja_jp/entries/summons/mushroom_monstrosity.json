@@ -1,5 +1,5 @@
 {
-  "name": "ムーシュルーム・モンスターズ",
+  "name": "ムーシュルーム・モンストロシティ",
   "icon": "goetyawaken:mushroom_monstrosity_spawn_egg",
   "category": "goety:goetyawaken_summons",
   "pages": [
@@ -12,23 +12,85 @@
       "text": "あの怪物から剥ぎ取った回路を手に入れ、三つの次元の力を掌握した汝は、各次元の素材と……いくらかのキノコを融合させた奇怪な鋳型を造り上げた。この構造を前にして、次に何をなすべきか、汝は既に理解しているはずだ。"
     },
     {
-      "type": "image",
-      "images": ["goetyawaken:textures/gui/mushroom_monstrosity_1.png"],
-      "border": true,
-      "title": "鋳型の第一層を構築する",
-      "text": "言うまでもなく、ガラスを配置する必要はない。"
-    },
-    {
-      "type": "image",
-      "images": ["goetyawaken:textures/gui/mushroom_monstrosity_2.png"],
-      "border": true,
-      "title": "鋳型の第二層を構築する",
-      "text": "言うまでもなく、ガラスを配置する必要はない。"
+      "type": "patchouli:multiblock",
+      "name": "鋳型の構築",
+      "multiblock": {
+        "pattern": [
+          [
+            "     LLLLL     ",
+            "    LMBMBML    ",
+            "   LBRRRRRBL   ",
+            "  LMRRRRRRRML  ",
+            " LBRRMMMMMRRBL ",
+            "LMRRMCAAACMRRML",
+            "LBRRMADDDAMRRBL",
+            "LMRRMAD0DAMRRML",
+            "LBRRMADDDAMRRBL",
+            "LMRRMCAAACMRRML",
+            " LBRRMMMMMRRBL ",
+            "  LMRRRRRRRML  ",
+            "   LBRRRRRBL   ",
+            "    LMBMBML    ",
+            "     LLLLL     "
+          ],
+          [
+            "               ",
+            "     LLLLL     ",
+            "    LMBMBML    ",
+            "   LBBMBMBBL   ",
+            "  LBBBBBBBBBL  ",
+            " LMBBBBBBBBBML ",
+            " LBMBBBMBBBMBL ",
+            " LMBBBMBMBBBML ",
+            " LBMBBBMBBBMBL ",
+            " LMBBBBBBBBBML ",
+            "  LBBBBBBBBBL  ",
+            "   LBBMBMBBL   ",
+            "    LMBMBML    ",
+            "     LLLLL     ",
+            "               "
+          ]
+        ],
+        "mapping": {
+          "0": "goety:monstrous_core",
+          "B": "minecraft:stone_bricks",
+          "D": "minecraft:diamond_block",
+          "A": "goety:dark_metal_block",
+          "C": "goety:monstrous_core",
+          "R": "minecraft:redstone_block",
+          "M": "goetyawaken:mushroom_coated_alloy_block",
+          "L": "minecraft:lava"
+        }
+      },
+      "text": "レンガ系ブロックは、深層岩レンガなどの類似ブロックで代用できる。"
     },
     {
       "type": "patchouli:entity",
       "entity": "goetyawaken:mushroom_monstrosity",
       "text": "汝自身の「試作機」を構築せよ！"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "復活",
+      "multiblock": {
+        "pattern": [
+          [ " ", " ", " ", "^", " ", " ", " " ],
+          [ "D", "#", "G", "G", "G", "#", "D" ],
+          [ "J", "#", "D", "H", "D", "#", "J" ],
+          [ " ", "#", "G", "G", "G", "#", " " ],
+          [ " ", "#", "#", "0", "#", "#", " " ]
+        ],
+        "mapping": {
+          "0": "goetyawaken:mushroom_coated_alloy_block",
+          "^": "goetyawaken:mooshroom_monstrosity_head",
+          "#": "minecraft:redstone_block",
+          "G": "goety:dark_metal_block",
+          "H": "goety:monstrous_core",
+          "D": "goetyawaken:mushroom_coated_alloy_block",
+          "J": "goety:monstrous_core"
+        }
+      },
+      "text": "汝の巨獣が倒れた？ それは大した功績だ。相手にとっては、だが。"
     }
   ],
   "advancement": "goetyawaken:royal_research_completed"

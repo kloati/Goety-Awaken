@@ -1,0 +1,27 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:ghost_fire_focus"
+  },
+  "craftType": "necroturgy",
+  "soulCost": 4,
+  "duration": 25,
+  "ingredients": [
+    {
+      "item": "goety:skull_focus"
+    },
+    {
+      "item": "goety:spirit_fabric"
+    },
+    {
+      "item": "goety:mystic_core"
+    },
+    {
+      "item": "minecraft:quartz"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:ghost_havoc_focus"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Angler Servant",
+  "icon": "minecraft:fishing_rod",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "text",
+      "text": "These illagers, trained as fishermen, will work for you around bodies of water: they will find suitable fishing spots on their own and cast their rods to fish, and when the water is open enough, they can even row boats out to sea."
+    },
+    {
+      "type": "text",
+      "text": "If you use a Waystone to bind a chest to them as a tool storage and place spare tools such as fishing rods and transport boats inside, the Angler will take and use suitable tools on their own when they lack tools. If you bind a Raider Chest to them as a catch storage, the Angler will store their work results in the catch storage."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:angler_servant",
+      "text": ""
+    }
+  ]
+}

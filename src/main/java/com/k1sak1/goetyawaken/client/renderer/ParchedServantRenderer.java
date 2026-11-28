@@ -15,7 +15,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class ParchedServantRenderer extends HumanoidMobRenderer<ParchedServant, ParchedModel<ParchedServant>> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/parched_servant.png");
+            "textures/entity/mob/undead/parched/parched_servant.png");
 
     public ParchedServantRenderer(EntityRendererProvider.Context context) {
         super(context, new ParchedModel<>(context.bakeLayer(ParchedModel.LAYER_LOCATION)), 0.5F);

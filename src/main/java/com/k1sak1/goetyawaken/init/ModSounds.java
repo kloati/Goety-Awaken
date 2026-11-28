@@ -101,6 +101,7 @@ public class ModSounds {
         public static final RegistryObject<SoundEvent> ANCIENT_HUNT_LOOP = create("ancient_hunt_loop");
         public static final RegistryObject<SoundEvent> ANCIENT_HUNT_POST = create("ancient_hunt_post");
         public static final RegistryObject<SoundEvent> MUSIC_DISC_ANCIENT = create("music_disc_ancient");
+        public static final RegistryObject<SoundEvent> MUSIC_DISC_METALUNA = create("music_disc_metaluna");
         public static final RegistryObject<SoundEvent> GIANT_GHAST_IDLE = create("giant_ghast_idle");
         public static final RegistryObject<SoundEvent> GIANT_GHAST_HURT = create("giant_ghast_hurt");
         public static final RegistryObject<SoundEvent> GIANT_GHAST_DEATH = create("giant_ghast_death");
@@ -121,6 +122,8 @@ public class ModSounds {
         public static final RegistryObject<SoundEvent> DROWNED_NECROMANCER_POST = create("drowned_necromancer_post");
         public static final RegistryObject<SoundEvent> ARCH_ILLUSIONER_FIGHT = create("arch_illusioner_fight");
         public static final RegistryObject<SoundEvent> ARCH_ILLUSIONER_POST = create("arch_illusioner_post");
+        public static final RegistryObject<SoundEvent> FANG_MASTER_FIGHT = create("fang_master_music");
+        public static final RegistryObject<SoundEvent> FANG_MASTER_POST = create("fang_master_post");
 
         public static final RegistryObject<SoundEvent> POISONOUS_POTATO_ZOMBIE_AMBIENT = create(
                         "poisonous_potato_zombie_ambient");
@@ -167,6 +170,34 @@ public class ModSounds {
         public static final RegistryObject<SoundEvent> TOWER_GUARD_HURT = create("tower_guard_hurt");
         public static final RegistryObject<SoundEvent> TOWER_GUARD_DEATH = create("tower_guard_death");
         public static final RegistryObject<SoundEvent> TOWER_GUARD_STEP = create("tower_guard_step");
+        public static final RegistryObject<SoundEvent> DEATH_BURST_LARGE = create("death_burst_large");
+        public static final RegistryObject<SoundEvent> CURSECHANTER_BOOK_FLOAT = create("cursechanter_book_float");
+        public static final RegistryObject<SoundEvent> CURSECHANTER_BEAM_SPAWN = create("cursechanter_beam_spawn");
+        public static final RegistryObject<SoundEvent> CURSECHANTER_CAST = create("cursechanter_cast");
+        public static final RegistryObject<SoundEvent> CURSECHANTER_THROW_BOOK = create("cursechanter_throw_book");
+        public static final RegistryObject<SoundEvent> CURSECHANTER_CLOSE_BOOK = create("cursechanter_close_book");
+
+        public static final RegistryObject<SoundEvent> PROPHET_IDLE = create("prophet_idle");
+        public static final RegistryObject<SoundEvent> PROPHET_HURT = create("prophet_hurt");
+        public static final RegistryObject<SoundEvent> PROPHET_DEATH = create("prophet_death");
+        public static final RegistryObject<SoundEvent> PROPHET_THEME = create("prophet_theme");
+        public static final RegistryObject<SoundEvent> PROPHET_END = create("prophet_end");
+
+        public static final RegistryObject<SoundEvent> RIFT_EYE_BEAM = create("rift_eye_beam");
+        public static final RegistryObject<SoundEvent> HAIL = create("hail");
+
+        public static final RegistryObject<SoundEvent> TOWER_WITCH_IDLE = create("tower_witch_idle");
+        public static final RegistryObject<SoundEvent> TOWER_WITCH_HURT = create("tower_witch_hurt");
+        public static final RegistryObject<SoundEvent> TOWER_WITCH_DEATH = create("tower_witch_death");
+        public static final RegistryObject<SoundEvent> TOWER_WITCH_CELEBRATE = create("tower_witch_celebrate");
+        public static final RegistryObject<SoundEvent> TOWER_WITCH_ATTACK = create("tower_witch_attack");
+        public static final RegistryObject<SoundEvent> TOWER_WITCH_RAGE = create("tower_witch_rage");
+        public static final RegistryObject<SoundEvent> TOWER_WITCH_THROW = create("tower_witch_throw");
+        public static final RegistryObject<SoundEvent> TOWER_WITCH_DRINK = create("tower_witch_drink");
+        public static final RegistryObject<SoundEvent> TOWER_WITCH_SUMMON = create("tower_witch_summon");
+        public static final RegistryObject<SoundEvent> BREW_POOL_ACID = create("brew_pool_acid");
+        public static final RegistryObject<SoundEvent> BREW_POOL_FIRE = create("brew_pool_fire");
+        public static final RegistryObject<SoundEvent> BREW_POOL_FROST = create("brew_pool_frost");
 
         private static RegistryObject<SoundEvent> create(String name) {
                 return SOUNDS.register(name,

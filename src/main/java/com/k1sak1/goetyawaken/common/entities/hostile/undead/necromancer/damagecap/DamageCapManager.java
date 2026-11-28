@@ -1,6 +1,6 @@
 package com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.damagecap;
 
-import com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.AbstractNamelessOne;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractNamelessOne;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -124,6 +124,8 @@ public class DamageCapManager {
         if (data == null || !Float.isFinite(amount)) {
             return;
         }
+        float maxHealth = controlledEntity.getMaxHealth();
+        amount = Math.min(amount, maxHealth);
         float current = getCurrentCombatHealth();
         if (amount > current) {
             data.set(DataAccessors.CURRENT_COMBAT_HEALTH, Math.max(0.0F, amount));
@@ -146,7 +148,7 @@ public class DamageCapManager {
         if (data == null || !Float.isFinite(max)) {
             return;
         }
-        data.set(DataAccessors.PEAK_COMBAT_HEALTH, Math.max(0.0F, max));
+        data.set(DataAccessors.PEAK_COMBAT_HEALTH, Math.max(0.0F, Math.min(max, controlledEntity.getMaxHealth())));
     }
 
     @Deprecated

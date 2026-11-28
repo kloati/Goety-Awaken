@@ -1,7 +1,7 @@
 package com.k1sak1.goetyawaken.common.entities.ally.undead.necromancer;
 
 import com.Polarice3.Goety.common.entities.neutral.AbstractNecromancer;
-import com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.AbstractParchedNecromancer;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractParchedNecromancer;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;

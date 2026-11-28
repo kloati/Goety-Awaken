@@ -5,7 +5,6 @@ import com.k1sak1.goetyawaken.init.ModEffects;
 import com.k1sak1.goetyawaken.init.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -16,8 +15,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.Random;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -74,7 +71,7 @@ public class DeathCapMushroomItem extends Item {
         tooltip.add(Component.translatable("item.goetyawaken.death_cap_mushroom.uses", usages)
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(
-                Component.translatable("item.goetyawaken.death_cap_mushroom.tooltip").withStyle(ChatFormatting.WHITE));
+                Component.translatable("item.goetyawaken.death_cap_mushroom.tooltip").withStyle(ChatFormatting.BLUE));
     }
 
     public static int getUsages(ItemStack stack) {

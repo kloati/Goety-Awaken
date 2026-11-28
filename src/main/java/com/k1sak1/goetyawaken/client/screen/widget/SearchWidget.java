@@ -1,7 +1,7 @@
 package com.k1sak1.goetyawaken.client.screen.widget;
 
-import com.k1sak1.goetyawaken.integration.jei.GoetyAwakenJeiPlugin;
-import com.k1sak1.goetyawaken.integration.jei.JeiIntegration;
+import com.k1sak1.goetyawaken.common.compat.jei.GoetyAwakenJeiPlugin;
+import com.k1sak1.goetyawaken.common.compat.jei.JeiIntegration;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;

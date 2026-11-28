@@ -155,8 +155,8 @@ public class BoundSorcererModel<T extends BoundSorcerer> extends HumanoidModel<T
         AbstractBoundIllager.BoundArmPose armPose = entity.getArmPose();
         switch (armPose) {
             case CROSSED:
-                this.rightArm.xRot = 0;
-                this.leftArm.xRot = 0;
+                this.rightArm.xRot = -0.75F;
+                this.leftArm.xRot = -0.75F;
                 break;
             case ATTACKING:
                 AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, false, this.attackTime, ageInTicks);

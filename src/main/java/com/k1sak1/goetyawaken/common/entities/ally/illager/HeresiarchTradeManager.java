@@ -169,6 +169,10 @@ public class HeresiarchTradeManager {
     }
 
     public static MerchantOffers generateOffers(RandomSource random, int tradeCount) {
+        return generateOffers(random, tradeCount, Config.heresiarchServantTradeMaxUses);
+    }
+
+    public static MerchantOffers generateOffers(RandomSource random, int tradeCount, int maxUses) {
         MerchantOffers offers = new MerchantOffers();
         List<HeresiarchTrade> availableTrades = getAllTrades();
 
@@ -211,7 +215,7 @@ public class HeresiarchTradeManager {
             if (selectedIndex >= 0 && !usedIndices.contains(selectedIndex)) {
                 usedIndices.add(selectedIndex);
                 HeresiarchTrade selectedTrade = availableTrades.get(selectedIndex);
-                offers.add(selectedTrade.createMerchantOffer(random));
+                offers.add(selectedTrade.createMerchantOffer(random, maxUses));
             }
         }
 
@@ -260,6 +264,10 @@ public class HeresiarchTradeManager {
         }
 
         public MerchantOffer createMerchantOffer(RandomSource random) {
+            return createMerchantOffer(random, Config.heresiarchServantTradeMaxUses);
+        }
+
+        public MerchantOffer createMerchantOffer(RandomSource random, int maxUses) {
             int fullPrice = this.price;
             ItemStack firstItemStack = new ItemStack(Items.EMERALD, fullPrice);
             ItemStack resultStack = this.getItemStack(random);
@@ -270,13 +278,11 @@ public class HeresiarchTradeManager {
                 if (secondItem != null) {
                     ItemStack secondItemStack = new ItemStack(secondItem, this.secondPrice);
                     return new MerchantOffer(firstItemStack, secondItemStack, resultStack,
-                            Config.heresiarchServantTradeMaxUses, Config.heresiarchServantTradeMaxUses,
-                            0.0F);
+                            maxUses, maxUses, 0.0F);
                 }
             }
 
-            return new MerchantOffer(firstItemStack, resultStack, Config.heresiarchServantTradeMaxUses,
-                    Config.heresiarchServantTradeMaxUses, 0.0F);
+            return new MerchantOffer(firstItemStack, resultStack, maxUses, maxUses, 0.0F);
         }
 
         public ItemStack getItemStack(RandomSource random) {

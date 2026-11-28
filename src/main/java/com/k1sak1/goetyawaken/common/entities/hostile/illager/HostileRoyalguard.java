@@ -48,6 +48,7 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
     public AnimationState attackAnimationState = new AnimationState();
     public AnimationState walkAnimationState = new AnimationState();
     public AnimationState patrolWalkAnimationState = new AnimationState();
+    public AnimationState celebrationAnimationState = new AnimationState();
 
     public int baseAnimTransitionTick = 0;
     public static final int BASE_ANIM_TRANSITION_DURATION = 5;
@@ -88,6 +89,7 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
     public int attackTick;
     public float shieldHealth = 0;
     private int shieldInvulnTime = 0;
+    public int shieldRegenTimer = 0;
 
     public HostileRoyalguard(EntityType<? extends HuntingIllagerEntity> type, Level worldIn) {
         super(type, worldIn);
@@ -149,6 +151,10 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         pSpawnData = super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
         this.setConfigurableAttributes();
         this.setHealth(this.getMaxHealth());
+        this.setShield(true);
+        this.setShieldHidden(false);
+        this.setShieldHealth(this.getShieldCapacity());
+        this.shieldRegenTimer = 0;
         return pSpawnData;
     }
 
@@ -169,6 +175,9 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         if (pCompound.contains("ShieldInvulnTime")) {
             this.shieldInvulnTime = pCompound.getInt("ShieldInvulnTime");
         }
+        if (pCompound.contains("ShieldRegenTimer")) {
+            this.shieldRegenTimer = pCompound.getInt("ShieldRegenTimer");
+        }
     }
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
@@ -177,6 +186,7 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         pCompound.putFloat("ShieldHeath", this.getShieldHealth());
         pCompound.putBoolean("ShieldHidden", this.isShieldHidden());
         pCompound.putInt("ShieldInvulnTime", this.shieldInvulnTime);
+        pCompound.putInt("ShieldRegenTimer", this.shieldRegenTimer);
     }
 
     private boolean getFlag(int mask) {
@@ -193,6 +203,10 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         }
 
         this.entityData.set(DATA_FLAGS_ID, (byte) (i & 255));
+    }
+
+    public boolean canPickUpLoot() {
+        return false;
     }
 
     public boolean hasShield() {
@@ -219,6 +233,10 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         this.shieldHealth = shieldHealth;
     }
 
+    public float getShieldCapacity() {
+        return AttributesConfig.RoyalguardServantShieldCapacity.get().floatValue();
+    }
+
     public void destroyShield() {
         if (this.hasShield()) {
             this.setShieldHealth(0);
@@ -234,6 +252,16 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         }
     }
 
+    public void regenerateShield() {
+        if (!this.hasShield()) {
+            this.setShield(true);
+            this.setShieldHealth(this.getShieldCapacity());
+            this.setShieldHidden(false);
+            this.shieldRegenTimer = 0;
+            this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC, 1.0F, 1.0F);
+        }
+    }
+
     protected float getDamageAfterArmorReduce(DamageSource source, float amount) {
         if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
             amount = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(amount,
@@ -244,10 +272,8 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
     }
 
     public void absorbDamageWithShield(float amount) {
-        float currentShieldHealth = this.getShieldHealth();
-        float shieldCapacity = AttributesConfig.RoyalguardServantShieldCapacity.get().floatValue();
-        float newShieldHealth = currentShieldHealth + amount;
-        if (newShieldHealth >= shieldCapacity) {
+        float newShieldHealth = this.getShieldHealth() - amount;
+        if (newShieldHealth <= 0.0F) {
             this.destroyShield();
         } else {
             this.setShieldHealth(newShieldHealth);
@@ -321,6 +347,16 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         if (this.shieldInvulnTime > 0) {
             this.shieldInvulnTime--;
         }
+        if (!this.level().isClientSide) {
+            if (!this.hasShield()) {
+                this.shieldRegenTimer++;
+                if (this.shieldRegenTimer >= 2400) {
+                    this.regenerateShield();
+                }
+            } else {
+                this.shieldRegenTimer = 0;
+            }
+        }
         if (this.level().isClientSide && this.isAlive()) {
             if (this.baseAnimTransitionTick > 0) {
                 this.baseAnimTransitionTick--;
@@ -371,6 +407,8 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         if (this.isMeleeAttacking())
             return "action_attack";
 
+        if (this.isCelebrating())
+            return "base_celebration";
         if (this.isStaying() && !this.isMoving())
             return "base_stand";
         if (!this.isStaying() && this.isMoving()) {
@@ -398,6 +436,9 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
             case "action_attack":
                 this.attackAnimationState.startIfStopped(this.tickCount);
                 break;
+            case "base_celebration":
+                this.celebrationAnimationState.startIfStopped(this.tickCount);
+                break;
         }
     }
 
@@ -412,6 +453,8 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
             this.patrolWalkAnimationState.stop();
         if (!key.equals("action_attack"))
             this.attackAnimationState.stop();
+        if (!key.equals("base_celebration"))
+            this.celebrationAnimationState.stop();
     }
 
     @Override
@@ -428,7 +471,8 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
             if (this.hasShield() && this.shieldInvulnTime > 0) {
                 return false;
             }
-            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_SHIELD)
+                    && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 float finalDamage = this.getDamageAfterArmorReduce(source, amount);
                 this.absorbDamageWithShield(finalDamage);
                 this.shieldInvulnTime = 10;
@@ -456,7 +500,7 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
             this.attackTick = 0;
         } else if (p_21375_ == 6) {
             this.setShield(true);
-            this.setShieldHealth(0);
+            this.setShieldHealth(this.getShieldCapacity());
             this.setShieldHidden(false);
         } else {
             super.handleEntityEvent(p_21375_);
@@ -502,6 +546,7 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         this.entityData.define(HAS_SHIELD, true);
         this.entityData.define(SHIELD_HIDDEN, false);
         this.entityData.define(DATA_FLAGS_ID, (byte) 0);
+        this.shieldHealth = AttributesConfig.RoyalguardServantShieldCapacity.get().floatValue();
     }
 
     public boolean isMoving() {
@@ -519,6 +564,7 @@ public class HostileRoyalguard extends HuntingIllagerEntity implements ICustomAt
         animationStates.add(this.attackAnimationState);
         animationStates.add(this.walkAnimationState);
         animationStates.add(this.patrolWalkAnimationState);
+        animationStates.add(this.celebrationAnimationState);
         return animationStates;
     }
 

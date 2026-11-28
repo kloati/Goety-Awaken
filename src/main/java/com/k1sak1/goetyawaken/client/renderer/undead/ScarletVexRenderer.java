@@ -19,11 +19,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 public class ScarletVexRenderer extends MobRenderer<ScarletVex, ScarletVexModel<ScarletVex>> {
     private static final ResourceLocation VEX_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/undead/scarletvex.png");
+            "textures/entity/mob/undead/scarlet_vex/scarletvex.png");
     private static final ResourceLocation VEX_CHARGING_LOCATION = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/undead/scarletvex.png");
+            "textures/entity/mob/undead/scarlet_vex/scarletvex.png");
     private static final ResourceLocation CHAIN_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/undead/scarlet_vex_chain.png");
+            "textures/entity/mob/undead/scarlet_vex/scarlet_vex_chain.png");
     private static final RenderType CHAIN_RENDER_TYPE = RenderType.entityCutoutNoCull(CHAIN_TEXTURE);
 
     public ScarletVexRenderer(EntityRendererProvider.Context renderManagerIn) {

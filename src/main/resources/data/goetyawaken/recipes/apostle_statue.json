@@ -1,0 +1,46 @@
+{
+  "type": "goetyawaken:catalyst_shaped",
+  "category": "building",
+  "pattern": [
+    "sts",
+    "aca",
+    "bdb"
+  ],
+  "key": {
+    "s": {
+      "item": "minecraft:polished_blackstone_bricks"
+    },
+    "t": {
+      "item": "goety:tall_skull"
+    },
+    "a": {
+      "item": "minecraft:calcite"
+    },
+    "c": [
+      {
+        "item": "goetyawaken:unholy_shard"
+      },
+      {
+        "item": "goety:unholy_blood"
+      }
+    ],
+    "b": {
+      "item": "minecraft:redstone"
+    },
+    "d": {
+      "item": "goety:dark_fabric"
+    }
+  },
+  "catalyst": [
+    {
+      "item": "goetyawaken:unholy_shard"
+    },
+    {
+      "item": "goety:unholy_blood"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:apostle_statue",
+    "count": 1
+  }
+}

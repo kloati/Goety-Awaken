@@ -1,7 +1,7 @@
 package com.k1sak1.goetyawaken.client.screen.grid.filtering;
 
 import com.k1sak1.goetyawaken.client.screen.grid.stack.IGridStack;
-import com.k1sak1.goetyawaken.integration.pinyin.PinyinIntegration;
+import com.k1sak1.goetyawaken.common.compat.pinyin.PinyinIntegration;
 
 import java.util.function.Predicate;
 

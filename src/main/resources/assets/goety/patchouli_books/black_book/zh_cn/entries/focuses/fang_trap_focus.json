@@ -1,0 +1,26 @@
+{
+  "name": "尖牙陷阱聚晶",
+  "icon": "goetyawaken:fang_trap_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "借助此聚晶，你可以在身边布下一圈$(thing)尖牙陷阱$()。陷阱会在敌人靠近时咬合，造成伤害并减缓受害者的行动。使用$(thing)不祥之杖$()施法时，固定布下八颗陷阱。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:fang_trap_focus"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:fang_trap_focus_essence"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "强效魔咒会提高陷阱伤害，燃烧魔咒会让陷阱点燃目标，生命吸收魔咒会让尖牙陷阱在撕咬受害者时回复你的生命，持久魔咒会延长陷阱命中后附加的缓慢效果时长。佩戴$(thing)尖牙艺术$()时，外侧还会多布下一圈陷阱。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:fang_trap_focus": 1
+  }
+}

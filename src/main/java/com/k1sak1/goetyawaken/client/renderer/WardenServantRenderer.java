@@ -16,7 +16,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class WardenServantRenderer extends MobRenderer<WardenServant, WardenServantModel> {
         private static final ResourceLocation TEXTURE = new ResourceLocation("goetyawaken",
-                        "textures/entity/warden_servant.png");
+                        "textures/entity/mob/other/warden/warden_servant.png");
         private static final ResourceLocation BIOLUMINESCENT_LAYER_TEXTURE = new ResourceLocation("minecraft",
                         "textures/entity/warden/warden_bioluminescent_layer.png");
         private static final ResourceLocation HEART_TEXTURE = new ResourceLocation("minecraft",

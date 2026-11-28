@@ -9,6 +9,7 @@ import com.Polarice3.Goety.utils.ColorUtil;
 import com.Polarice3.Goety.utils.MathHelper;
 import com.Polarice3.Goety.utils.MobUtil;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractCreeperServant;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;

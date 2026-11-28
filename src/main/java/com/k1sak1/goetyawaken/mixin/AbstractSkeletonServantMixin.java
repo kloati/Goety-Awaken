@@ -1,8 +1,13 @@
 package com.k1sak1.goetyawaken.mixin;
 
-import com.k1sak1.goetyawaken.common.entities.ModEntityType;
 import com.Polarice3.Goety.common.entities.ally.undead.skeleton.AbstractSkeletonServant;
+import com.Polarice3.Goety.common.entities.neutral.AbstractSkeletonPillager;
+import com.k1sak1.goetyawaken.Config;
+import com.k1sak1.goetyawaken.api.IArmorEnhanceable;
+import com.k1sak1.goetyawaken.common.entities.ModEntityType;
+import com.k1sak1.goetyawaken.utils.ArmorEnhancementHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -11,6 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractSkeletonServant.class)
@@ -25,6 +31,27 @@ public abstract class AbstractSkeletonServantMixin {
         boolean isDesert = level.getBiome(blockPos).is(Tags.Biomes.IS_DESERT);
         if (isDesert) {
             cir.setReturnValue(ModEntityType.PARCHED_SERVANT.get());
+        }
+    }
+
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"), remap = true)
+    private void writeArmorEnhancementData(CompoundTag tag, CallbackInfo ci) {
+        if ((Object) this instanceof AbstractSkeletonPillager pillager) {
+            ArmorEnhancementHelper.writeToNbt(tag, (IArmorEnhanceable) (Object) pillager);
+        }
+    }
+
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"), remap = true)
+    private void readArmorEnhancementData(CompoundTag tag, CallbackInfo ci) {
+        if ((Object) this instanceof AbstractSkeletonPillager pillager) {
+            ArmorEnhancementHelper.readFromNbt(tag, (IArmorEnhanceable) (Object) pillager);
+        }
+    }
+
+    @Inject(method = "canWearArmor", at = @At("HEAD"), cancellable = true, remap = false)
+    private void blockEnhancedServantArmor(CallbackInfoReturnable<Boolean> cir) {
+        if (Config.enableArmorEnhancement && this instanceof IArmorEnhanceable enhanced && enhanced.hasArmorEnhancement()) {
+            cir.setReturnValue(false);
         }
     }
 }

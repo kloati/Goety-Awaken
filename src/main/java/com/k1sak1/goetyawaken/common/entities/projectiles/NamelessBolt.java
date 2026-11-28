@@ -7,7 +7,7 @@ import com.Polarice3.Goety.utils.ServantUtil;
 import com.Polarice3.Goety.utils.WandUtil;
 import com.k1sak1.goetyawaken.client.renderer.trail.TrailPosition;
 import com.k1sak1.goetyawaken.common.entities.ModEntityType;
-import com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.AbstractNamelessOne;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractNamelessOne;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;

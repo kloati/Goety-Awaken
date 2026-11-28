@@ -1,0 +1,16 @@
+{
+  "name": "被绑定的尖牙主宰",
+  "icon": "goetyawaken:bound_fang_master_spawn_egg",
+  "category": "goety:goetyawaken_summons",
+  "pages": [
+    {
+      "type": "text",
+      "text": "尖牙主宰对尖牙的钻研不会因死亡而中断。穿着无名套装，让你的尖牙主宰仆从在无法复活的情况下倒下，它便会以被绑定的尖牙主宰之姿重新站起。它以亡灵之身悬浮，仍旧施展生前的全部尖牙法术。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:bound_fang_master",
+      "text": "被绑定的尖牙主宰悬浮于战场之上，依旧听命于你。"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "恶鬼横行聚晶",
+  "icon": "goetyawaken:ghost_havoc_focus",
+  "category": "goety:focuses/necromancy",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "凭借此聚晶，你可以源源不断召唤出怀抱着满溢而出的怨恨的恶鬼，冲向受害者并在命中时爆炸。它的怒火会根据你所持的魔杖与所处的环境而改变形态。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:ghost_havoc_focus"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "手持$(l:crafts/staff/wild_staff)荒野魔杖$()或身处沼泽时，恶鬼体内将充满酸液；手持$(l:crafts/staff/void_staff)虚空魔杖$()或身处末地时，魔焰会取代冰之火燃烧；$(l:crafts/staff/nameless_staff)无名魔杖$()则会让恶鬼的冰之火升级为死焰；而身着不洁套装，并且在下界或手持$(l:crafts/staff/nether_staff)下界魔杖$()施法时，恶鬼在本质上将更接近狱魂。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:ghost_havoc_focus": 1
+  }
+}

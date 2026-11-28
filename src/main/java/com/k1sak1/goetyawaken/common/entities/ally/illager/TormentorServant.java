@@ -42,7 +42,6 @@ import java.util.EnumSet;
 public class TormentorServant extends Summoned {
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(TormentorServant.class,
             EntityDataSerializers.BYTE);
-    private Mob owner;
     @Nullable
     private BlockPos boundOrigin;
     private boolean hasLimitedLife;
@@ -147,10 +146,6 @@ public class TormentorServant extends Summoned {
 
     }
 
-    public Mob getOwner() {
-        return this.owner;
-    }
-
     @Nullable
     public BlockPos getBoundOrigin() {
         return this.boundOrigin;
@@ -166,10 +161,6 @@ public class TormentorServant extends Summoned {
 
     public void setIsCharging(boolean charging) {
         this.setVexFlag(1, charging);
-    }
-
-    public void setOwner(Mob pOwner) {
-        this.owner = pOwner;
     }
 
     public void setLimitedLife(int pLimitedLifeTicks) {
@@ -271,12 +262,14 @@ public class TormentorServant extends Summoned {
         }
 
         public boolean canUse() {
-            return TormentorServant.this.owner != null && TormentorServant.this.owner.getTarget() != null
-                    && this.canAttack(TormentorServant.this.owner.getTarget(), this.copyOwnerTargeting);
+            return TormentorServant.this.getTrueOwner() instanceof Mob owner && owner.getTarget() != null
+                    && this.canAttack(owner.getTarget(), this.copyOwnerTargeting);
         }
 
         public void start() {
-            TormentorServant.this.setTarget(TormentorServant.this.owner.getTarget());
+            if (TormentorServant.this.getTrueOwner() instanceof Mob owner) {
+                TormentorServant.this.setTarget(owner.getTarget());
+            }
             super.start();
         }
     }

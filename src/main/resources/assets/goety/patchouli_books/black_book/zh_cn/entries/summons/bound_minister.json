@@ -1,0 +1,21 @@
+{
+  "name": "被绑定的灾厄教父",
+  "icon": "goety:ominous_orb",
+  "category": "goety:goetyawaken_summons",
+  "pages": [
+    {
+      "type": "text",
+      "text": "灾厄教父的威严不该被死亡终结。穿着无名套装让灾厄教父仆从倒下，它将化作被绑定的灾厄教父继续统御你的仆从大军。它依旧挥舞法杖、号令群魔。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_bound_minister",
+      "text": "当然，你也可以用仪式直接唤来一位被绑定的灾厄教父。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:bound_minister",
+      "text": "被绑定的灾厄教父会用指挥与魔法为你而战。"
+    }
+  ]
+}

@@ -277,8 +277,13 @@ public class HeresiarchServant extends CultistServant implements Merchant {
     }
 
     public List<CultistServant> getList() {
+        if (!com.k1sak1.goetyawaken.Config.heresiarchServantAllowHysteria) {
+            return List.of();
+        }
         List<CultistServant> list = this.level().getEntitiesOfClass(CultistServant.class,
                 this.getBoundingBox().inflate(16.0D));
+        list.removeIf(cultist -> !(cultist instanceof MaverickServant) && !(cultist instanceof HereticServant));
+        list.removeIf(cultist -> !MobUtil.areAllies(this, cultist));
         list.removeIf(cultist -> cultist.getType().is(Tags.EntityTypes.BOSSES)
                 || cultist.getType().is(ModTags.EntityTypes.MINI_BOSSES));
         list.removeIf(cultist -> !cultist.hasLineOfSight(this) && MobUtil.areAllies(cultist, this.getTarget()));
@@ -633,6 +638,9 @@ public class HeresiarchServant extends CultistServant implements Merchant {
     @Nullable
     @Override
     public Player getTradingPlayer() {
+        if (this.tradingPlayer != null && this.tradingPlayer.isRemoved()) {
+            this.tradingPlayer = null;
+        }
         return this.tradingPlayer;
     }
 

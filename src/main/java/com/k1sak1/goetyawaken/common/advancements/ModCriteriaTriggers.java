@@ -22,6 +22,7 @@ public class ModCriteriaTriggers {
     public static final ApostleActsTrigger APOSTLE_ACTS = new ApostleActsTrigger();
     public static final LongWatchTrigger LONG_WATCH = new LongWatchTrigger();
     public static final WalkLikeNamelessTrigger WALK_LIKE_NAMELESS = new WalkLikeNamelessTrigger();
+    public static final CoolheadedTrigger COOLHEADED = new CoolheadedTrigger();
 
     public static void init() {
         CriteriaTriggers.register(SUMMON_PALE_GOLEM);
@@ -42,5 +43,6 @@ public class ModCriteriaTriggers {
         CriteriaTriggers.register(APOSTLE_ACTS);
         CriteriaTriggers.register(LONG_WATCH);
         CriteriaTriggers.register(WALK_LIKE_NAMELESS);
+        CriteriaTriggers.register(COOLHEADED);
     }
 }

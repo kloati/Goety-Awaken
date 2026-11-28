@@ -3,6 +3,8 @@ package com.k1sak1.goetyawaken.common.network;
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.namelessquotes.SNamelessOneQuotePacket;
 import com.k1sak1.goetyawaken.common.network.server.SMobEnchantSyncPacket;
+import com.k1sak1.goetyawaken.common.network.server.SEnchantLinkPacket;
+import com.k1sak1.goetyawaken.common.network.server.SProjectileMotionSyncPacket;
 import com.k1sak1.goetyawaken.common.network.server.SOpenAccessFocusMessage;
 import com.k1sak1.goetyawaken.common.network.client.CWardenRoarPacket;
 import com.k1sak1.goetyawaken.common.network.client.CAutoRideablePacket;
@@ -15,6 +17,7 @@ import com.k1sak1.goetyawaken.common.network.client.CFrostScytheStrikePacket;
 import com.k1sak1.goetyawaken.common.network.client.CStarlessNightSlashPacket;
 // import com.k1sak1.goetyawaken.common.network.client.CBlueMoonSlashPacket;
 import com.k1sak1.goetyawaken.common.network.client.CClaymoreSweepPacket;
+import com.k1sak1.goetyawaken.common.network.client.CTransfigurationSelectPacket;
 import com.k1sak1.goetyawaken.common.storage.network.message.GridItemExtractMessage;
 import com.k1sak1.goetyawaken.common.storage.network.message.GridItemInsertMessage;
 import com.k1sak1.goetyawaken.common.storage.network.message.GridItemUpdateMessage;
@@ -82,6 +85,12 @@ public class ModNetwork {
                                 CClaymoreSweepPacket::decode,
                                 CClaymoreSweepPacket::consume);
 
+                channel.registerMessage(nextID(), CTransfigurationSelectPacket.class,
+                                CTransfigurationSelectPacket::encode,
+                                CTransfigurationSelectPacket::decode,
+                                CTransfigurationSelectPacket::handle,
+                                java.util.Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
                 channel.registerMessage(nextID(), CCombatHealthSyncPacket.class, CCombatHealthSyncPacket::encode,
                                 CCombatHealthSyncPacket::decode,
                                 CCombatHealthSyncPacket::handle,
@@ -145,6 +154,17 @@ public class ModNetwork {
                                 SMobEnchantSyncPacket::handle,
                                 java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
+                channel.registerMessage(nextID(), SEnchantLinkPacket.class, SEnchantLinkPacket::encode,
+                                SEnchantLinkPacket::decode,
+                                SEnchantLinkPacket::handle,
+                                java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+                channel.registerMessage(nextID(), SProjectileMotionSyncPacket.class,
+                                SProjectileMotionSyncPacket::encode,
+                                SProjectileMotionSyncPacket::decode,
+                                SProjectileMotionSyncPacket::handle,
+                                java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
                 channel.registerMessage(nextID(), SOpenAccessFocusMessage.class,
                                 SOpenAccessFocusMessage::encode,
                                 SOpenAccessFocusMessage::decode,
@@ -176,6 +196,13 @@ public class ModNetwork {
                                 com.k1sak1.goetyawaken.common.network.client.SApostleProgressSyncPacket::decode,
                                 com.k1sak1.goetyawaken.common.network.client.SApostleProgressSyncPacket::handle,
                                 java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+                channel.registerMessage(nextID(),
+                                com.k1sak1.goetyawaken.common.network.server.CApostleUpgradeSelectPacket.class,
+                                com.k1sak1.goetyawaken.common.network.server.CApostleUpgradeSelectPacket::encode,
+                                com.k1sak1.goetyawaken.common.network.server.CApostleUpgradeSelectPacket::decode,
+                                com.k1sak1.goetyawaken.common.network.server.CApostleUpgradeSelectPacket::handle,
+                                java.util.Optional.of(NetworkDirection.PLAY_TO_SERVER));
         }
 
         public static <MSG> void sendTo(Player player, MSG msg) {

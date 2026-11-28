@@ -1,0 +1,26 @@
+{
+  "name": "Fang Trap Focus",
+  "icon": "goetyawaken:fang_trap_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "With this focus, you can lay a ring of $(thing)Fang Traps$() around yourself. The traps snap shut when enemies approach, dealing damage and slowing the victim's movement. When cast using the $(thing)Ominous Staff$(), exactly eight traps are placed."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:fang_trap_focus"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:fang_trap_focus_essence"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The Potency enchantment increases trap damage, the Burning enchantment causes traps to set targets on fire, the Absorb enchantment causes Fang Traps to heal you when they bite victims, and the Duration enchantment extends the duration of the Slow effect applied when a trap hits. While wearing $(thing)Fang's Art$(), an additional outer ring of traps is laid."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:fang_trap_focus": 1
+  }
+}

@@ -17,13 +17,13 @@ import net.minecraft.util.Mth;
 
 public class SpiderCreederRenderer extends MobRenderer<SpiderCreeder, SpiderCreederModel<SpiderCreeder>> {
     private static final ResourceLocation CREEDER_TEXTURE = new ResourceLocation(
-            GoetyAwaken.MODID, "textures/entity/creeder.png");
+            GoetyAwaken.MODID, "textures/entity/mob/nether/creeder/creeder.png");
     private static final ResourceLocation CREEDER_SERVANT_TEXTURE = new ResourceLocation(
-            GoetyAwaken.MODID, "textures/entity/creeder_servant.png");
+            GoetyAwaken.MODID, "textures/entity/mob/nether/creeder/creeder_servant.png");
     private static final ResourceLocation CREEDER_GLOW_TEXTURE = new ResourceLocation(
-            GoetyAwaken.MODID, "textures/entity/creeder_e.png");
+            GoetyAwaken.MODID, "textures/entity/mob/nether/creeder/creeder_e.png");
     private static final ResourceLocation CREEDER_SERVANT_GLOW_TEXTURE = new ResourceLocation(
-            GoetyAwaken.MODID, "textures/entity/creeder_servan_e.png");
+            GoetyAwaken.MODID, "textures/entity/mob/nether/creeder/creeder_servan_e.png");
     private static final ResourceLocation POWERED_TEXTURE = new ResourceLocation(
             "textures/entity/creeper/creeper_armor.png");
 

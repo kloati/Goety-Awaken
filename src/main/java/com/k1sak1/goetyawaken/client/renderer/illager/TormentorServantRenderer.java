@@ -14,9 +14,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 
 public class TormentorServantRenderer extends MobRenderer<TormentorServant, TormentorServantModel> {
-    private static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/illager/ally_tormentor.png");
+    private static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/mob/illager/tormentor/ally_tormentor.png");
     private static final ResourceLocation TEXTURE_CHARGE = GoetyAwaken
-            .location("textures/entity/illager/ally_tormentor_charge.png");
+            .location("textures/entity/mob/illager/tormentor/ally_tormentor_charge.png");
 
     public TormentorServantRenderer(EntityRendererProvider.Context p_i47190_1_) {
         super(p_i47190_1_, new TormentorServantModel(p_i47190_1_.bakeLayer(ClientEventHandler.TORMENTOR_SERVANT_LAYER)),

@@ -14,7 +14,10 @@ public class PatchouliCompatFlags {
         registerFlag(ModLoadedUtil.MASQUERADER, "masquerader_mod_loaded");
         registerFlag(ModLoadedUtil.MEET_YOUR_FIGHT, "meetyourfight_loaded");
         registerFlag(ModLoadedUtil.TAKES_A_PILLAGE, "takesapillage_loaded");
+        registerFlag(ModLoadedUtil.IMMERSIVE_ENGINEERING, "immersiveengineering_loaded");
         registerFlag(ModLoadedUtil.DEEPER_DARKER, "deeperdarker_loaded");
+        registerFlag(ModLoadedUtil.IMITATOR, "imitator_loaded");
+        registerFlag(ModLoadedUtil.HUNTERS_RETURN, "hunters_return_loaded");
     }
 
     private static void registerFlag(String modId, String flagKey) {

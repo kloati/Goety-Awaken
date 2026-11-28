@@ -11,9 +11,9 @@ import net.minecraft.resources.ResourceLocation;
 
 public class MiniGhastHostileRenderer extends MobRenderer<MiniGhastHostile, MiniGhastModel<MiniGhastHostile>> {
     private static final ResourceLocation GHAST_LOCATION = GoetyAwaken
-            .location("textures/entity/mini_ghast.png");
+            .location("textures/entity/mob/nether/mini_ghast/mini_ghast.png");
     private static final ResourceLocation GHAST_SHOOTING_LOCATION = GoetyAwaken
-            .location("textures/entity/mini_ghast_shooting.png");
+            .location("textures/entity/mob/nether/mini_ghast/mini_ghast_shooting.png");
 
     public MiniGhastHostileRenderer(EntityRendererProvider.Context context) {
         super(context, new MiniGhastModel<>(context.bakeLayer(ClientEventHandler.MINI_GHAST_HOSTILE)), 0.5F);

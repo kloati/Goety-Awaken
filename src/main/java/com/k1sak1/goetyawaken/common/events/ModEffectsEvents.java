@@ -1,6 +1,9 @@
 package com.k1sak1.goetyawaken.common.events;
 
 import com.k1sak1.goetyawaken.init.ModEffects;
+import com.k1sak1.goetyawaken.common.items.ModItems;
+import com.k1sak1.goetyawaken.common.mobenchant.MobEnchantEventHandler;
+import com.k1sak1.goetyawaken.common.mobenchant.MobEnchantType;
 import com.k1sak1.goetyawaken.utils.AttributeModifierManager;
 import com.Polarice3.Goety.common.entities.projectiles.RazorWind;
 import com.Polarice3.Goety.common.entities.util.MagicLightningTrap;
@@ -12,8 +15,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -34,6 +39,8 @@ public class ModEffectsEvents {
 
     private static final String TAG_POTENT_VENOM_DOWNGRADE = "ga:potent_venom_downgrade";
     private static final String TAG_POTENT_VENOM_DOWNGRADE_LEVEL = "ga:potent_venom_downgrade_level";
+    private static final String TAG_BERSERK_WITHDRAW = "ga:berserk_withdraw";
+    private static final String TAG_BERSERK_WITHDRAW_LEVEL = "ga:berserk_withdraw_level";
 
     public static final String ECHO_DAMAGE_MARKER = "echo_damage";
 
@@ -52,7 +59,8 @@ public class ModEffectsEvents {
         }
 
         if (source.getEntity() instanceof LivingEntity attacker &&
-                attacker.hasEffect(ModEffects.CRITICAL_HIT.get())) {
+                attacker.hasEffect(ModEffects.CRITICAL_HIT.get()) &&
+                !MobEnchantEventHandler.hasMobEnchant(attacker, MobEnchantType.CRITICAL_HIT)) {
             handleCriticalHitEffect(attacker, event);
         }
 
@@ -73,10 +81,6 @@ public class ModEffectsEvents {
         Entity target = event.getTarget();
 
         if (target instanceof LivingEntity livingTarget) {
-
-            if (attacker.hasEffect(ModEffects.CRITICAL_HIT.get())) {
-                handleCriticalHit(attacker, livingTarget);
-            }
 
             if (attacker.hasEffect(ModEffects.WEAKENING_HANDS.get())) {
                 handleWeakeningHands(attacker, livingTarget);
@@ -99,31 +103,32 @@ public class ModEffectsEvents {
     @SubscribeEvent
     public static void onLivingAttack(LivingAttackEvent event) {
         LivingEntity victim = event.getEntity();
-        Entity target = event.getSource().getEntity();
         Entity directEntity = event.getSource().getDirectEntity();
         if (directEntity instanceof LivingEntity attacker) {
             if (attacker.hasEffect(ModEffects.COMMITTED.get())) {
                 handleCommittedEffect(attacker, victim);
             }
 
-            if (attacker.hasEffect(ModEffects.WEAKENING_HANDS.get()) && victim instanceof LivingEntity) {
-                LivingEntity livingTarget = (LivingEntity) victim;
-                handleWeakeningHands(attacker, livingTarget);
-            }
+            if (!(attacker instanceof Player)) {
+                if (attacker.hasEffect(ModEffects.WEAKENING_HANDS.get()) && victim instanceof LivingEntity) {
+                    LivingEntity livingTarget = (LivingEntity) victim;
+                    handleWeakeningHands(attacker, livingTarget);
+                }
 
-            if (victim instanceof LivingEntity && attacker.hasEffect(ModEffects.CHAINS.get())) {
-                LivingEntity livingTarget = (LivingEntity) victim;
-                handleChainsEffect(attacker, livingTarget);
-            }
+                if (victim instanceof LivingEntity && attacker.hasEffect(ModEffects.CHAINS.get())) {
+                    LivingEntity livingTarget = (LivingEntity) victim;
+                    handleChainsEffect(attacker, livingTarget);
+                }
 
-            if (victim instanceof LivingEntity && attacker.hasEffect(ModEffects.SHOCKWAVE.get())) {
-                LivingEntity livingTarget = (LivingEntity) victim;
-                handleShockwaveEffect(attacker, livingTarget);
-            }
+                if (victim instanceof LivingEntity && attacker.hasEffect(ModEffects.SHOCKWAVE.get())) {
+                    LivingEntity livingTarget = (LivingEntity) victim;
+                    handleShockwaveEffect(attacker, livingTarget);
+                }
 
-            if (victim instanceof LivingEntity && attacker.hasEffect(ModEffects.ENCHANTMENT_THUNDERING.get())) {
-                LivingEntity livingTarget = (LivingEntity) victim;
-                handleThunderingEffect(attacker, livingTarget);
+                if (victim instanceof LivingEntity && attacker.hasEffect(ModEffects.ENCHANTMENT_THUNDERING.get())) {
+                    LivingEntity livingTarget = (LivingEntity) victim;
+                    handleThunderingEffect(attacker, livingTarget);
+                }
             }
         }
     }
@@ -157,6 +162,7 @@ public class ModEffectsEvents {
         AttributeModifierManager.checkAndRemoveExpiredRampagingModifiers(entity);
 
         handlePotentVenomDowngrade(entity);
+        handleBerserkWithdrawal(entity);
     }
 
     @SubscribeEvent
@@ -221,6 +227,22 @@ public class ModEffectsEvents {
     }
 
     @SubscribeEvent
+    public static void onBerserkRemoved(MobEffectEvent.Remove event) {
+        if (event.getEffect() == ModEffects.BERSERK.get()) {
+            MobEffectInstance instance = event.getEffectInstance();
+            markBerserkWithdrawal(event.getEntity(), instance != null ? instance.getAmplifier() : 0);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBerserkExpired(MobEffectEvent.Expired event) {
+        MobEffectInstance instance = event.getEffectInstance();
+        if (instance != null && instance.getEffect() == ModEffects.BERSERK.get()) {
+            markBerserkWithdrawal(event.getEntity(), instance.getAmplifier());
+        }
+    }
+
+    @SubscribeEvent
     public static void onEchoHurt(LivingHurtEvent event) {
         if (event.getSource().getMsgId().equals(ECHO_DAMAGE_MARKER)) {
             return;
@@ -264,16 +286,6 @@ public class ModEffectsEvents {
         }
     }
 
-    private static void handleCriticalHit(LivingEntity attacker, LivingEntity target) {
-        MobEffectInstance criticalHitEffect = attacker.getEffect(ModEffects.CRITICAL_HIT.get());
-        if (criticalHitEffect != null) {
-            int amplifier = criticalHitEffect.getAmplifier();
-            float critChance = (5 + amplifier * 5) / 100.0f;
-            if (attacker.getRandom().nextFloat() < critChance) {
-            }
-        }
-    }
-
     private static void handleCriticalHitEffect(LivingEntity attacker, LivingHurtEvent event) {
         MobEffectInstance criticalHitEffect = attacker.getEffect(ModEffects.CRITICAL_HIT.get());
         if (criticalHitEffect != null) {
@@ -283,6 +295,20 @@ public class ModEffectsEvents {
                 float originalDamage = event.getAmount();
                 float criticalDamage = originalDamage * 3.0f;
                 event.setAmount(criticalDamage);
+            }
+        }
+    }
+
+    public static void handleCriticalHitEnchant(LivingEntity attacker, LivingHurtEvent event, int enchantAmplifier) {
+        int amplifier = enchantAmplifier;
+        MobEffectInstance criticalHitEffect = attacker.getEffect(ModEffects.CRITICAL_HIT.get());
+        if (criticalHitEffect != null) {
+            amplifier = Math.max(amplifier, criticalHitEffect.getAmplifier());
+        }
+        if (amplifier >= 0) {
+            float critChance = (5 + amplifier * 5) / 100.0f;
+            if (attacker.getRandom().nextFloat() < critChance) {
+                event.setAmount(event.getAmount() * 3.0f);
             }
         }
     }
@@ -486,5 +512,36 @@ public class ModEffectsEvents {
                     true,
                     true));
         }
+    }
+
+    private static void markBerserkWithdrawal(LivingEntity entity, int amplifier) {
+        if (entity.level().isClientSide()) {
+            return;
+        }
+        CompoundTag data = entity.getPersistentData();
+        data.putBoolean(TAG_BERSERK_WITHDRAW, true);
+        data.putInt(TAG_BERSERK_WITHDRAW_LEVEL, amplifier);
+    }
+
+    private static void handleBerserkWithdrawal(LivingEntity entity) {
+        if (entity.level().isClientSide()) {
+            return;
+        }
+        CompoundTag data = entity.getPersistentData();
+        if (!data.getBoolean(TAG_BERSERK_WITHDRAW)) {
+            return;
+        }
+        int level = data.getInt(TAG_BERSERK_WITHDRAW_LEVEL);
+        data.remove(TAG_BERSERK_WITHDRAW);
+        data.remove(TAG_BERSERK_WITHDRAW_LEVEL);
+        if (!entity.isAlive() || entity.hasEffect(ModEffects.BERSERK.get())) {
+            return;
+        }
+        if (entity.getItemBySlot(EquipmentSlot.HEAD).getItem() == ModItems.MUSHROOM_HAT.get()) {
+            return;
+        }
+        entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 600, level, false, false));
+        entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, level, false, false));
+        entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 600, level, false, false));
     }
 }

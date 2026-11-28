@@ -1,6 +1,7 @@
 package com.k1sak1.goetyawaken.init;
 
 import com.k1sak1.goetyawaken.GoetyAwaken;
+import com.k1sak1.goetyawaken.common.entities.ModEntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
@@ -138,5 +139,6 @@ public class ModAttributeRegistry {
     public static void modifyEntityAttributes(EntityAttributeModificationEvent event) {
         event.getTypes()
                 .forEach(entity -> ATTRIBUTES.getEntries().forEach(attribute -> event.add(entity, attribute.get())));
+        event.add(ModEntityType.PROPHET.get(), SPELL_BOUNCE.get(), 2.0D);
     }
 }

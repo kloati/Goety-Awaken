@@ -31,9 +31,22 @@ public class MobEnchantResurrectionManager {
 
     private static final Map<ResourceKey<Level>, Map<UUID, ResurrectionInfo>> RESURRECTION_QUEUE = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> RESURRECTION_COOLDOWN = new ConcurrentHashMap<>();
+    private static final Set<LivingEntity> AURA_HOLDERS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final int RESURRECTION_COOLDOWN_TICKS = 500;
     private static final int AURA_RADIUS = 32;
     private static final int COOLDOWN_CLEANUP_INTERVAL = 6000;
+    private static long lastCooldownCleanupGameTime;
+
+    public static void onAuraLevelChanged(LivingEntity entity, boolean active) {
+        if (entity.level().isClientSide) {
+            return;
+        }
+        if (active) {
+            AURA_HOLDERS.add(entity);
+        } else {
+            AURA_HOLDERS.remove(entity);
+        }
+    }
 
     @SubscribeEvent
     public static void onEntityDeath(LivingDeathEvent event) {
@@ -42,6 +55,10 @@ public class MobEnchantResurrectionManager {
         Level level = dyingEntity.level();
 
         if (level.isClientSide) {
+            return;
+        }
+
+        if (AURA_HOLDERS.isEmpty()) {
             return;
         }
 
@@ -73,6 +90,10 @@ public class MobEnchantResurrectionManager {
         Level level = entity.level();
 
         if (level.isClientSide) {
+            return;
+        }
+
+        if (AURA_HOLDERS.isEmpty()) {
             return;
         }
 
@@ -193,12 +214,18 @@ public class MobEnchantResurrectionManager {
     }
 
     public static void processResurrection(ServerLevel serverLevel) {
+        long currentGameTime = serverLevel.getGameTime();
+        if (currentGameTime - lastCooldownCleanupGameTime >= COOLDOWN_CLEANUP_INTERVAL) {
+            lastCooldownCleanupGameTime = currentGameTime;
+            RESURRECTION_COOLDOWN.entrySet()
+                    .removeIf(entry -> currentGameTime - entry.getValue() > RESURRECTION_COOLDOWN_TICKS * 10);
+        }
+
         Map<UUID, ResurrectionInfo> queue = RESURRECTION_QUEUE.get(serverLevel.dimension());
         if (queue == null || queue.isEmpty()) {
             return;
         }
 
-        long currentGameTime = serverLevel.getGameTime();
         List<UUID> toRemove = new ArrayList<>();
 
         for (Map.Entry<UUID, ResurrectionInfo> entry : queue.entrySet()) {
@@ -218,11 +245,6 @@ public class MobEnchantResurrectionManager {
         }
         for (UUID uuid : toRemove) {
             queue.remove(uuid);
-        }
-
-        if (currentGameTime % COOLDOWN_CLEANUP_INTERVAL == 0) {
-            RESURRECTION_COOLDOWN.entrySet()
-                    .removeIf(entry -> currentGameTime - entry.getValue() > RESURRECTION_COOLDOWN_TICKS * 10);
         }
     }
 

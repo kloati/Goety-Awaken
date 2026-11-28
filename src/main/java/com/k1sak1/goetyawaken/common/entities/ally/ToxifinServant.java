@@ -1,13 +1,13 @@
 package com.k1sak1.goetyawaken.common.entities.ally;
 
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Optional;
 import com.k1sak1.goetyawaken.init.ModSounds;
 import com.k1sak1.goetyawaken.init.ModEffects;
 import com.k1sak1.goetyawaken.common.entities.ModEntityType;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import com.Polarice3.Goety.utils.MobUtil;
+import com.Polarice3.Goety.api.entities.IOwned;
 import com.Polarice3.Goety.utils.MathHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -180,18 +180,6 @@ public class ToxifinServant extends Summoned {
             AttributesConfig.ToxifinServantMovementSpeed.get());
       MobUtil.setBaseAttributes(this.getAttribute(Attributes.FOLLOW_RANGE),
             AttributesConfig.ToxifinServantFollowRange.get());
-   }
-
-   protected void actuallyHurt(DamageSource damageSource, float f) {
-      super.actuallyHurt(damageSource, f);
-      List<Entity> list = this.getPassengers();
-      list.forEach(Entity::stopRiding);
-      Entity entity = this.getVehicle();
-      if (entity != null) {
-         this.stopRiding();
-         list.forEach((entity2) -> entity2.startRiding(entity, true));
-      }
-
    }
 
    public int getAmbientSoundInterval() {
@@ -470,51 +458,28 @@ public class ToxifinServant extends Summoned {
    @Override
    public boolean killedEntity(ServerLevel world, LivingEntity killedEntity) {
       boolean flag = super.killedEntity(world, killedEntity);
-      if (killedEntity instanceof Mob mobEntity) {
-         if (this instanceof PlaguewhaleSlabServant) {
-            if (ForgeEventFactory.canLivingConvert(mobEntity,
-                  ModEntityType.PLAGUEWHALE_SLAB_SERVANT.get(), (timer) -> {
-                  })) {
-               PlaguewhaleSlabServant servant = mobEntity.convertTo(
-                     ModEntityType.PLAGUEWHALE_SLAB_SERVANT.get(), true);
-               if (servant != null) {
-                  if (this.getTrueOwner() != null) {
-                     servant.setTrueOwner(this.getTrueOwner());
-                  }
-                  servant.finalizeSpawn(world, world.getCurrentDifficultyAt(servant.blockPosition()),
-                        MobSpawnType.CONVERSION, null, null);
-                  servant.setLimitedLife(10 * (15 + world.random.nextInt(45)));
-                  if (this.isHostile()) {
-                     servant.setHostile(true);
-                  }
-                  ForgeEventFactory.onLivingConvert(mobEntity, servant);
-                  this.playSound(ModSounds.POISONOUS_POTATO_ZOMBIE_INFECT.get(), 1.0F, 1.0F);
-                  if (!servant.isSilent()) {
-                     world.levelEvent(null, 1026, servant.blockPosition(), 0);
-                  }
+      if (killedEntity instanceof Mob mobEntity && !(killedEntity instanceof IOwned)
+            && !MobUtil.areAllies(this, killedEntity)
+            && killedEntity.getMobType() == MobType.WATER) {
+         if (ForgeEventFactory.canLivingConvert(mobEntity,
+               ModEntityType.TOXIFIN_SERVANT.get(), (timer) -> {
+               })) {
+            ToxifinServant servant = mobEntity.convertTo(
+                  ModEntityType.TOXIFIN_SERVANT.get(), true);
+            if (servant != null) {
+               if (this.getTrueOwner() != null) {
+                  servant.setTrueOwner(this.getTrueOwner());
                }
-            }
-         } else {
-            if (ForgeEventFactory.canLivingConvert(mobEntity,
-                  ModEntityType.TOXIFIN_SERVANT.get(), (timer) -> {
-                  })) {
-               ToxifinServant servant = mobEntity.convertTo(
-                     ModEntityType.TOXIFIN_SERVANT.get(), true);
-               if (servant != null) {
-                  if (this.getTrueOwner() != null) {
-                     servant.setTrueOwner(this.getTrueOwner());
-                  }
-                  servant.finalizeSpawn(world, world.getCurrentDifficultyAt(servant.blockPosition()),
-                        MobSpawnType.CONVERSION, null, null);
-                  servant.setLimitedLife(10 * (15 + world.random.nextInt(45)));
-                  if (this.isHostile()) {
-                     servant.setHostile(true);
-                  }
-                  ForgeEventFactory.onLivingConvert(mobEntity, servant);
-                  this.playSound(ModSounds.POISONOUS_POTATO_ZOMBIE_INFECT.get(), 1.0F, 1.0F);
-                  if (!servant.isSilent()) {
-                     world.levelEvent(null, 1026, servant.blockPosition(), 0);
-                  }
+               servant.finalizeSpawn(world, world.getCurrentDifficultyAt(servant.blockPosition()),
+                     MobSpawnType.CONVERSION, null, null);
+               servant.setLimitedLife(10 * (15 + world.random.nextInt(45)));
+               if (this.isHostile()) {
+                  servant.setHostile(true);
+               }
+               ForgeEventFactory.onLivingConvert(mobEntity, servant);
+               this.playSound(ModSounds.POISONOUS_POTATO_ZOMBIE_INFECT.get(), 1.0F, 1.0F);
+               if (!servant.isSilent()) {
+                  world.levelEvent(null, 1026, servant.blockPosition(), 0);
                }
             }
          }

@@ -35,6 +35,7 @@ import com.k1sak1.goetyawaken.client.model.illager.IllusionerServantModel;
 import com.k1sak1.goetyawaken.client.model.undead.skeleton.SunkenSkeletonModel;
 import com.k1sak1.goetyawaken.client.model.RoyalguardModel;
 import com.k1sak1.goetyawaken.client.model.TowerGuardModel;
+import com.k1sak1.goetyawaken.client.model.SkeletonTowerGuardModel;
 import com.k1sak1.goetyawaken.client.model.SkeletonVanguardModel;
 import com.k1sak1.goetyawaken.client.model.SpiderCreederModel;
 import com.k1sak1.goetyawaken.client.model.VizierCloneServantModel;
@@ -124,6 +125,9 @@ public class ClientEventHandler {
         public static final ModelLayerLocation PREACHER_SERVANT_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "preacher_servant"), "main");
 
+        public static final ModelLayerLocation CURSECHANTER_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "cursechanter"), "main");
+
         public static final ModelLayerLocation ENDERSENT_SERVANT_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "endersent_servant"), "main");
 
@@ -154,8 +158,14 @@ public class ClientEventHandler {
         public static final ModelLayerLocation ROYALGUARD_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "royalguard"), "main");
 
+        public static final ModelLayerLocation SOUL_BOUND_ROYALGUARD_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "soul_bound_royalguard"), "main");
+
         public static final ModelLayerLocation TOWER_GUARD_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "tower_guard"), "main");
+
+        public static final ModelLayerLocation SKELETON_TOWER_GUARD_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "skeleton_tower_guard"), "main");
 
         public static final ModelLayerLocation WIGHT_SERVANT_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "wight_servant"), "main");
@@ -253,6 +263,18 @@ public class ClientEventHandler {
         public static final ModelLayerLocation BOUND_SORCERER_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "bound_sorcerer"), "main");
 
+        public static final ModelLayerLocation BOUND_PREACHER_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "bound_preacher"), "main");
+
+        public static final ModelLayerLocation ENVIOKER_SERVANT_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "envioker_servant"), "main");
+
+        public static final ModelLayerLocation BOUND_ENVIOKER_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "bound_envioker"), "main");
+
+        public static final ModelLayerLocation BOUND_MINISTER_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "bound_minister"), "main");
+
         public static final ModelLayerLocation VANGUARD_CHAMPION_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "vanguard_champion"), "main");
 
@@ -271,8 +293,11 @@ public class ClientEventHandler {
         public static final ModelLayerLocation TOWER_WRAITH_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "tower_wraith"), "main");
 
+        public static final ModelLayerLocation BLASTING_WRAITH_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "blasting_wraith"), "main");
+
         public static final ModelLayerLocation TOWER_WITCH_LAYER = new ModelLayerLocation(
-                        new ResourceLocation(GoetyAwaken.MODID, "towerwitchmodel"), "main");
+                        new ResourceLocation(GoetyAwaken.MODID, "tower_witch_miniboss"), "main");
 
         public static final ModelLayerLocation TOWER_WITCH_SERVANT_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "tower_witch_servant"), "main");
@@ -307,6 +332,15 @@ public class ClientEventHandler {
         public static final ModelLayerLocation TOXIFIN_LAYER = new ModelLayerLocation(
                         new ResourceLocation(GoetyAwaken.MODID, "toxifin"), "main");
 
+        public static final ModelLayerLocation PROPHET_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "prophet"), "main");
+
+        public static final ModelLayerLocation RIFT_EYE_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "rift_eye"), "main");
+
+        public static final ModelLayerLocation ANGLER_SERVANT_LAYER = new ModelLayerLocation(
+                        new ResourceLocation(GoetyAwaken.MODID, "angler_servant"), "main");
+
         @SubscribeEvent
         public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
                 event.registerLayerDefinition(SMALL_PAINTING, OminousPaintingModel::createSmallFrameLayer);
@@ -329,6 +363,8 @@ public class ClientEventHandler {
                 event.registerLayerDefinition(SHULKER_SERVANT_LAYER, ShulkerServantModel::createBodyLayer);
                 event.registerLayerDefinition(TORMENTOR_SERVANT_LAYER, TormentorServantModel::createBodyLayer);
                 event.registerLayerDefinition(PREACHER_SERVANT_LAYER, PreacherServantModel::createBodyLayer);
+                event.registerLayerDefinition(CURSECHANTER_LAYER,
+                                com.k1sak1.goetyawaken.client.model.illager.CursechanterModel::createBodyLayer);
                 event.registerLayerDefinition(ENDERSENT_SERVANT_LAYER, EndersentServantModel::createBodyLayer);
                 event.registerLayerDefinition(CRONE_SERVANT_LAYER, CroneServantModel::createBodyLayer);
                 event.registerLayerDefinition(SORCERER_SERVANT_LAYER, SorcererServantModel::createBodyLayer);
@@ -339,7 +375,11 @@ public class ClientEventHandler {
                 event.registerLayerDefinition(BLACKGUARD_LAYER, ZombieDarkguardModel::createBodyLayer);
                 event.registerLayerDefinition(VANGUARD_LAYER, SkeletonVanguardModel::createBodyLayer);
                 event.registerLayerDefinition(ROYALGUARD_LAYER, RoyalguardModel::createBodyLayer);
+                event.registerLayerDefinition(SOUL_BOUND_ROYALGUARD_LAYER,
+                                com.k1sak1.goetyawaken.client.model.SoulBoundRoyalguardModel::createBodyLayer);
                 event.registerLayerDefinition(TOWER_GUARD_LAYER, TowerGuardModel::createBodyLayer);
+                event.registerLayerDefinition(SKELETON_TOWER_GUARD_LAYER,
+                                SkeletonTowerGuardModel::createBodyLayer);
                 event.registerLayerDefinition(WIGHT_SERVANT_LAYER, WightServantModel::createBodyLayer);
                 event.registerLayerDefinition(WRAITH_NECROMANCER_LAYER,
                                 com.k1sak1.goetyawaken.client.model.undead.necromancer.WraithNecromancerModel::createBodyLayer);
@@ -379,6 +419,14 @@ public class ClientEventHandler {
                 event.registerLayerDefinition(SKULL_LORD_SERVANT_LAYER, SkullLordServantModel::createBodyLayer);
                 event.registerLayerDefinition(BOUND_SORCERER_LAYER,
                                 com.k1sak1.goetyawaken.client.model.undead.BoundSorcererModel::createBodyLayer);
+                event.registerLayerDefinition(BOUND_PREACHER_LAYER,
+                                com.k1sak1.goetyawaken.client.model.undead.BoundPreacherModel::createBodyLayer);
+                event.registerLayerDefinition(BOUND_ENVIOKER_LAYER,
+                                com.k1sak1.goetyawaken.client.model.undead.BoundEnviokerModel::createBodyLayer);
+                event.registerLayerDefinition(ENVIOKER_SERVANT_LAYER,
+                                com.k1sak1.goetyawaken.client.model.illager.EnviokerServantModel::createBodyLayer);
+                event.registerLayerDefinition(BOUND_MINISTER_LAYER,
+                                com.k1sak1.goetyawaken.client.model.undead.BoundMinisterModel::createBodyLayer);
                 event.registerLayerDefinition(VANGUARD_CHAMPION_LAYER, VanguardChampionModel::createBodyLayer);
                 event.registerLayerDefinition(DROWNED_NECROMANCER_LAYER,
                                 com.Polarice3.Goety.client.render.model.DrownedNecromancerModel::createBodyLayer);
@@ -387,10 +435,15 @@ public class ClientEventHandler {
                                 com.Polarice3.Goety.client.render.model.PlayerZombieModel::createBodyLayer);
                 event.registerLayerDefinition(TOWER_WRAITH_LAYER,
                                 com.k1sak1.goetyawaken.client.model.undead.TowerWraithModel::createBodyLayer);
+                event.registerLayerDefinition(BLASTING_WRAITH_LAYER,
+                                com.k1sak1.goetyawaken.client.model.undead.BlastingWraithModel::createBodyLayer);
                 event.registerLayerDefinition(TOWER_WITCH_LAYER,
                                 com.k1sak1.goetyawaken.client.model.illager.TowerWitchModel::createBodyLayer);
                 event.registerLayerDefinition(TOWER_WITCH_SERVANT_LAYER,
                                 com.k1sak1.goetyawaken.client.model.illager.TowerWitchModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.illager.WitchLargeBrewModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.illager.WitchLargeBrewModel::createBodyLayer);
                 event.registerLayerDefinition(GIANT_GHAST_LAYER, GiantGhastModel::createBodyLayer);
                 event.registerLayerDefinition(RAMPART_CAPTAIN_LAYER, RampartCaptainModel::createBodyLayer);
                 event.registerLayerDefinition(HOSTILE_RAMPART_CAPTAIN_LAYER, RampartCaptainModel::createBodyLayer);
@@ -405,6 +458,12 @@ public class ClientEventHandler {
                                 com.k1sak1.goetyawaken.client.model.HeresiarchServantModel::createShadowLayer);
                 event.registerLayerDefinition(BURNING_SHIELD_LAYER, BurningShieldModel::createBodyLayer);
                 event.registerLayerDefinition(TOXIFIN_LAYER, ToxifinModel::createBodyLayer);
+                event.registerLayerDefinition(PROPHET_LAYER,
+                                com.k1sak1.goetyawaken.client.model.ProphetModel::createBodyLayer);
+                event.registerLayerDefinition(RIFT_EYE_LAYER,
+                                com.k1sak1.goetyawaken.client.model.RiftEyeModel::createBodyLayer);
+                event.registerLayerDefinition(ANGLER_SERVANT_LAYER,
+                                com.k1sak1.goetyawaken.client.model.illager.AnglerServantModel::createBodyLayer);
 
                 if (ModLoadedUtil.isModLoaded(ModLoadedUtil.MASQUERADER)) {
                         event.registerLayerDefinition(
@@ -446,6 +505,12 @@ public class ClientEventHandler {
                                         FortunaDameBombModel::createBodyLayer);
                         event.registerLayerDefinition(FortunaDameCardModel.MODEL,
                                         FortunaDameCardModel::createBodyLayer);
+                }
+
+                if (ModLoadedUtil.isModLoaded(ModLoadedUtil.HUNTERS_RETURN)) {
+                        event.registerLayerDefinition(
+                                        com.k1sak1.goetyawaken.client.model.ally.Integration.HunterServantModel.LAYER_LOCATION,
+                                        com.k1sak1.goetyawaken.client.model.ally.Integration.HunterServantModel::createBodyLayer);
                 }
 
                 if (ModLoadedUtil.isModLoaded(ModLoadedUtil.DEEPER_DARKER)) {

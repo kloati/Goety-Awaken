@@ -1,0 +1,16 @@
+{
+  "name": "魂缚皇家守卫",
+  "icon": "goetyawaken:soul_bound_royalguard_spawn_egg",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "text",
+      "text": "从皇家守卫中选拔一些精锐，用钻石升级他们的盔甲和盾牌，让他们被灵魂之力缠身，魂缚皇家守卫就诞生了。这种精锐的皇家守卫变种拥有更强的战斗力，在盾牌和钉锤的战斗技艺上更加精进。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:soul_bound_royalguard_servant",
+      "text": ""
+    }
+  ]
+}

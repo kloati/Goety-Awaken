@@ -2,6 +2,7 @@ package com.k1sak1.goetyawaken.mixin;
 
 import com.Polarice3.Goety.common.effects.GoetyEffects;
 import com.Polarice3.Goety.common.magic.SummonSpell;
+import com.k1sak1.goetyawaken.common.magic.focus.ApostleFocusCaster;
 import com.k1sak1.goetyawaken.init.ModAttributeRegistry;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -12,6 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = SummonSpell.class, remap = false)
 public abstract class SummonSpellMixin {
@@ -37,5 +39,12 @@ public abstract class SummonSpellMixin {
             @Local(argsOnly = true) LivingEntity caster) {
         int limit = original.call(instance);
         return limit + ModAttributeRegistry.getServantCapacityLevel(caster);
+    }
+
+    @Inject(method = "NetherPower", at = @At("HEAD"), cancellable = true)
+    private void goetyawaken$focusCasterNetherPower(LivingEntity caster, CallbackInfoReturnable<Boolean> cir) {
+        if (caster instanceof ApostleFocusCaster focusCaster && focusCaster.isFocusCastingActive()) {
+            cir.setReturnValue(true);
+        }
     }
 }

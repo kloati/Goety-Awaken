@@ -1,7 +1,7 @@
 package com.k1sak1.goetyawaken.client.model.undead.necromancer;
 
 import com.k1sak1.goetyawaken.GoetyAwaken;
-import com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.AbstractNamelessOne;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractNamelessOne;
 import com.k1sak1.goetyawaken.client.animation.undead.necromancer.NamelessOneAnimation;
 import com.Polarice3.Goety.utils.ModelPartPose;
 import com.Polarice3.Goety.utils.ModelUtil;

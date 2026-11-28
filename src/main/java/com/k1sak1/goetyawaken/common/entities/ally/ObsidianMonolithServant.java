@@ -10,7 +10,6 @@ import com.Polarice3.Goety.common.entities.ally.illager.cultist.HereticServant;
 import com.Polarice3.Goety.common.entities.ally.illager.cultist.MaverickServant;
 import com.Polarice3.Goety.common.entities.neutral.AbstractMonolith;
 import com.Polarice3.Goety.common.entities.neutral.Owned;
-import com.Polarice3.Goety.common.entities.neutral.ZPiglinBruteServant;
 import com.Polarice3.Goety.common.entities.neutral.ZPiglinServant;
 import com.Polarice3.Goety.common.entities.util.SummonCircle;
 import com.Polarice3.Goety.config.AttributesConfig;
@@ -18,6 +17,7 @@ import com.Polarice3.Goety.config.MobsConfig;
 import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.utils.*;
 import com.k1sak1.goetyawaken.common.entities.ally.illager.ApostleServant;
+import com.k1sak1.goetyawaken.common.entities.ai.apostle.ApostlePiglinHelper;
 import com.k1sak1.goetyawaken.Config;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -460,7 +460,7 @@ public class ObsidianMonolithServant extends AbstractMonolith implements IServan
                 this.netherSpreaderUtil.clear();
                 if (apostle.getTarget() != null) {
                     int i = this.level().getEntitiesOfClass(Owned.class, this.getBoundingBox().inflate(16.0D),
-                            apostle.ZOMBIE_MINIONS).size();
+                            apostle.ZOMBIE_SERVANTS).size();
                     Integer[] difficulty = this.difficultyIntegerMap().get(this.level().getDifficulty());
                     int j = this.getCrackiness() == Crackiness.NONE ? difficulty[0]
                             : this.getCrackiness() == Crackiness.LOW ? difficulty[1]
@@ -478,25 +478,36 @@ public class ObsidianMonolithServant extends AbstractMonolith implements IServan
                                     zombifiedPiglin.setTarget(apostle.getTarget());
                                 }
                             }
+                            int spawned = 0;
                             for (int p = 0; p < r.nextInt(numbers) + 1; ++p) {
-                                Owned summon;
-                                if (this.level().random.nextFloat() > 0.25F || !apostle.isSecondPhase()) {
-                                    summon = new ZPiglinServant(ModEntityType.ZPIGLIN_SERVANT.get(), this.level());
-                                } else {
-                                    summon = new ZPiglinBruteServant(ModEntityType.ZPIGLIN_BRUTE_SERVANT.get(),
-                                            this.level());
+                                int piglins = this.level()
+                                        .getEntitiesOfClass(Owned.class,
+                                                apostle.getBoundingBox().inflate(64.0D), apostle.ZOMBIE_SERVANTS)
+                                        .size() + spawned;
+                                if (piglins > 4) {
+                                    break;
                                 }
+                                Owned summon = new ZPiglinServant(ModEntityType.ZPIGLIN_SERVANT.get(), this.level());
                                 BlockPos blockPos = BlockFinder.SummonRadius(this.blockPosition(), summon,
                                         this.level());
                                 summon.moveTo(blockPos, 0.0F, 0.0F);
                                 summon.setTrueOwner(apostle);
                                 summon.setLimitedLife(MobUtil.getSummonLifespan(this.level()));
+                                summon = ApostlePiglinHelper.prepareSummon(summon, apostle);
                                 SummonCircle summonCircle = new SummonCircle(this.level(), blockPos, summon, true, true,
                                         apostle);
                                 this.level().addFreshEntity(summonCircle);
+                                ++spawned;
                             }
                             if (apostle.isApostleUpgraded()) {
-                                this.summonAdditionalServants(apostle, serverLevel);
+                                int summonCount = this.level()
+                                        .getEntitiesOfClass(Owned.class,
+                                                apostle.getBoundingBox().inflate(64.0D),
+                                                owned -> owned.getTrueOwner() == apostle)
+                                        .size();
+                                if (summonCount < 8) {
+                                    this.summonAdditionalServants(apostle, serverLevel);
+                                }
                             }
                         }
                     }
@@ -864,9 +875,11 @@ public class ObsidianMonolithServant extends AbstractMonolith implements IServan
     }
 
     @Override
-    public void setCommandPosEntity(@Nullable LivingEntity living) {
-        this.setCommandPos(this.blockPosition(), false);
+    public void setCommandPos(BlockPos blockPos, boolean removeEntity) {
+    }
 
+    @Override
+    public void setCommandPosEntity(@Nullable LivingEntity living) {
     }
 
     @Override

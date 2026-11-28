@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "goetyawaken:block/carved_melon_shoot",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "goetyawaken:block/carved_melon_shoot",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "goetyawaken:block/carved_melon_shoot",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "goetyawaken:block/carved_melon_shoot",
+      "y": 270
+    }
+  }
+}

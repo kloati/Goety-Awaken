@@ -1,0 +1,20 @@
+{
+  "name": "Fang Master",
+  "icon": "goetyawaken:fang_essence",
+  "category": "goety:world/enemies",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "He was originally just an Envioker. His morbid obsession with fangs led him to devote almost all of his talent to the study of fang spells — and thus he mastered many kinds of fang magic."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "In battle with him, \"the floor is fangs\" is no exaggeration. But do not think you are safe simply by flying — before he became obsessed with fangs, he was also an Evoker and an Envioker. He summons Vexes (sometimes Tormentors) to attack his enemies, turns magic into flying swords and launches them, and has even mastered a kind of fang that can leave the ground!"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:fang_master",
+      "text": "Master of Fangs"
+    }
+  ]
+}

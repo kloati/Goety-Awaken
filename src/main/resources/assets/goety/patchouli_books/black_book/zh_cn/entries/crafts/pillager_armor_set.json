@@ -1,0 +1,17 @@
+{
+  "name": "掠夺者武装套装",
+  "icon": "goetyawaken:pillager_armor_set",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "以苍白金属与羊毛织就的武装，为最狡黠的掠夺者而备。对属于你的掠夺者使用，可快捷地将其武装起来。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:pillager_armor_set",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:pillager_armor_set":0}
+}

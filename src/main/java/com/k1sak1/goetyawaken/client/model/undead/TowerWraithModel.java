@@ -135,11 +135,11 @@ public class TowerWraithModel<T extends LivingEntity> extends HierarchicalModel<
                         float pHeadPitch) {
                 this.root().getAllParts().forEach(ModelPart::resetPose);
                 if (pEntity instanceof AbstractTowerWraith wraith) {
+                        if (wraith.isDeadOrDying()) {
+                                return;
+                        }
                         this.animate(wraith.attackAnimationState,
                                         com.k1sak1.goetyawaken.client.animation.undead.TowerWraithAnimations.ATTACK,
-                                        pAgeInTicks);
-                        this.animate(wraith.breathingAnimationState,
-                                        com.k1sak1.goetyawaken.client.animation.undead.TowerWraithAnimations.PUKE,
                                         pAgeInTicks);
                         this.animate(wraith.postTeleportAnimationState,
                                         com.k1sak1.goetyawaken.client.animation.undead.TowerWraithAnimations.TELEPORT_OUT,
@@ -150,15 +150,33 @@ public class TowerWraithModel<T extends LivingEntity> extends HierarchicalModel<
                         this.animate(wraith.modechangeAnimationState,
                                         com.k1sak1.goetyawaken.client.animation.undead.TowerWraithAnimations.MODECHANGE,
                                         pAgeInTicks);
-                        if (!wraith.isFiring() && !wraith.isBreathing() && !wraith.isPostTeleporting()) {
+                        if (!wraith.isFiring() && !wraith.isBreathing() && !wraith.isPostTeleporting()
+                                        && !wraith.modechangeAnimationState.isStarted()) {
                                 if (wraith.isTeleporting()) {
-                                        float f7 = Mth.sin(((float) (wraith.teleportTime - 20) - wraith.teleportTime2)
-                                                        / 20.0F
+                                        float partial = Mth.clamp(pAgeInTicks - (float) wraith.tickCount, 0.0F, 1.0F);
+                                        float teleportTime = (float) wraith.teleportTime - partial;
+                                        float teleportTime2 = (float) wraith.teleportTime2 + partial;
+                                        float f7 = Mth.sin((teleportTime - 20.0F - teleportTime2) / 20.0F
                                                         * (float) Math.PI * 0.25F);
-                                        this.head.xRot = (((float) Math.PI) * f7) + 2.0F;
-                                        this.right_arm.xRot = ((float) Math.PI) * f7;
-                                        this.left_arm.xRot = ((float) Math.PI) * f7;
-                                        this.Ghost.y += (((float) Math.PI) * f7) * 5.0F;
+                                        float blend = Mth.clamp((20.0F - teleportTime) / 4.0F, 0.0F, 1.0F);
+                                        float f = pAgeInTicks * 0.0025F;
+                                        if (pEntity.walkAnimation.isMoving()) {
+                                                f *= 2.0F;
+                                        }
+                                        float f5 = Math.min(pLimbSwingAmount / 2.0F, 1.0F);
+                                        float degrees;
+                                        if (wraith.getLookControl().isLookingAtTarget()) {
+                                                degrees = 0.0F;
+                                        } else {
+                                                degrees = MathHelper.modelDegrees(10.0F) - f5;
+                                        }
+                                        float headIdle = pHeadPitch * ((float) Math.PI / 180F) + degrees;
+                                        float armIdle = -MathHelper.modelDegrees(40.0F);
+                                        this.head.xRot = Mth.lerp(blend, headIdle, (((float) Math.PI) * f7) + 2.0F);
+                                        this.right_arm.xRot = Mth.lerp(blend, armIdle, ((float) Math.PI) * f7);
+                                        this.left_arm.xRot = Mth.lerp(blend, armIdle, ((float) Math.PI) * f7);
+                                        this.Ghost.y = Mth.lerp(blend, Mth.sin(f * 40.0F) + 24.0F,
+                                                        24.0F + (((float) Math.PI) * f7) * 5.0F);
                                 } else {
                                         float f = pAgeInTicks * 0.0025F;
                                         if (pEntity.walkAnimation.isMoving()) {
@@ -185,8 +203,6 @@ public class TowerWraithModel<T extends LivingEntity> extends HierarchicalModel<
                                 this.Ghost.yRot = pNetHeadYaw * ((float) Math.PI / 180F);
                                 this.Ghost.xRot = pHeadPitch * ((float) Math.PI / 180F);
                         }
-
-                        this.setupCape(wraith, pAgeInTicks);
                 } else {
                         this.head.xRot = pHeadPitch * ((float) Math.PI / 180F);
                 }
@@ -201,12 +217,6 @@ public class TowerWraithModel<T extends LivingEntity> extends HierarchicalModel<
                 rightArm.xRot = f2;
                 leftArm.xRot = f2;
                 AnimationUtils.bobArms(rightArm, leftArm, ageInTicks);
-        }
-
-        private void setupCape(AbstractTowerWraith wraith, float pAgeInTicks) {
-                this.cape.xRot = 0.1309F;
-                this.cape.yRot = 0.0F;
-                this.cape.zRot = 0.0F;
         }
 
         @Override

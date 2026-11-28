@@ -11,9 +11,9 @@ import net.minecraft.resources.ResourceLocation;
 
 public class RampartCaptainRenderer extends MobRenderer<RampartCaptain, RampartCaptainModel<RampartCaptain>> {
     private static final ResourceLocation HOSTILE_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/illager/rampart_captain.png");
+            "textures/entity/mob/illager/rampart_captain/rampart_captain.png");
     private static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/illager/rampart_captain_servant.png");
+            "textures/entity/mob/illager/rampart_captain/rampart_captain_servant.png");
 
     public RampartCaptainRenderer(EntityRendererProvider.Context context) {
         super(context, new RampartCaptainModel<>(context.bakeLayer(RampartCaptainModel.LAYER_LOCATION)), 0.55F);

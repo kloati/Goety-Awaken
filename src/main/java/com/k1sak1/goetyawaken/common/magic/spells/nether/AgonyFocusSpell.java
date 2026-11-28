@@ -54,9 +54,9 @@ public class AgonyFocusSpell extends ChargingSpell {
         if (hasUnholySet && isRightStaff) {
             return 10;
         } else if (isRightStaff) {
-            return 30;
+            return 20;
         } else {
-            return 50;
+            return 30;
         }
     }
 
@@ -77,7 +77,7 @@ public class AgonyFocusSpell extends ChargingSpell {
 
     @Override
     public int shotsNumber(LivingEntity caster, ItemStack staff) {
-        return 5;
+        return 66;
     }
 
     @Override

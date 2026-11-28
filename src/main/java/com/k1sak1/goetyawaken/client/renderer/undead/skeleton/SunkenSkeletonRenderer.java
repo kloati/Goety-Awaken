@@ -50,7 +50,7 @@ public class SunkenSkeletonRenderer extends HumanoidMobRenderer<SunkenSkeleton, 
     }
 
     public static class SunkenSkeletonLayer<T extends SunkenSkeleton, M extends EntityModel<T>> extends RenderLayer<T, M> {
-        private static final ResourceLocation TEXTURES = new ResourceLocation("goety", "textures/entity/servants/skeleton/sunken_skeleton_overlay.png");
+        private static final ResourceLocation TEXTURES = new ResourceLocation("goety", "textures/entity/servants/skeleton/sunken_skeleton_servant_overlay.png");
         private final SunkenSkeletonModel<T> layerModel;
 
         public SunkenSkeletonLayer(RenderLayerParent<T, M> pRenderer, EntityModelSet pModelSet) {

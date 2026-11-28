@@ -15,7 +15,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class BoulderingZombieRenderer
         extends HumanoidMobRenderer<BoulderingZombie, BoulderingZombieModel<BoulderingZombie>> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/bouldering_zombie.png");
+            "textures/entity/mob/undead/zombie/bouldering_zombie.png");
 
     public BoulderingZombieRenderer(EntityRendererProvider.Context context) {
         super(context, new BoulderingZombieModel<>(context.bakeLayer(BoulderingZombieModel.LAYER_LOCATION)), 0.5F);

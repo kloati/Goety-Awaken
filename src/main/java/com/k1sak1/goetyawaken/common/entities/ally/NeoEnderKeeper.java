@@ -12,6 +12,7 @@ import com.Polarice3.Goety.common.entities.projectiles.VoidShock;
 import com.Polarice3.Goety.common.entities.projectiles.VoidShockBomb;
 import com.Polarice3.Goety.common.entities.projectiles.VoidSlash;
 import com.Polarice3.Goety.common.entities.util.CameraShake;
+import com.Polarice3.Goety.common.entities.util.ChargeAura;
 import com.Polarice3.Goety.common.entities.util.ModFallingBlock;
 import com.Polarice3.Goety.common.entities.util.VoidLightningTrap;
 import com.Polarice3.Goety.common.items.ModItems;
@@ -105,6 +106,7 @@ public class NeoEnderKeeper extends AbstractEnderling {
     public int groundPoundSize = 6;
     public int shakeSword = 0;
     public int moddedInvul = 0;
+    public int charging = 0;
     public int deathTime;
     public float deathRotation = 0.0F;
     private BlockPos lastSafePosition;
@@ -126,6 +128,7 @@ public class NeoEnderKeeper extends AbstractEnderling {
     public AnimationState deathAnimationState = new AnimationState();
 
     public final List<Pair<Vec3, ModelSnapshot>> trailSnapshots = new ArrayList<>(50);
+    public final ChargeAura chargeAura = new ChargeAura(ChargeAura.Settings.END);
     public float lastTrailTick = 0;
 
     public NeoEnderKeeper(EntityType<? extends AbstractEnderling> p_33002_, Level p_33003_) {
@@ -936,14 +939,6 @@ public class NeoEnderKeeper extends AbstractEnderling {
         return pPotioneffect.getEffect().isBeneficial() && super.canBeAffected(pPotioneffect);
     }
 
-    public boolean addEffect(MobEffectInstance pPotioneffect, @Nullable Entity entity) {
-        if (entity == this) {
-            return super.addEffect(pPotioneffect, entity);
-        } else {
-            return pPotioneffect.getEffect().isBeneficial();
-        }
-    }
-
     public VoidShrineBlockEntity getVoidShrine() {
         if (this.getBoundPos() != null) {
             if (this.level().getBlockEntity(this.getBoundPos()) instanceof VoidShrineBlockEntity blockEntity) {
@@ -1098,6 +1093,13 @@ public class NeoEnderKeeper extends AbstractEnderling {
             --this.moddedInvul;
         }
 
+        if (this.level().isClientSide) {
+            if (this.charging > 0) {
+                --this.charging;
+            }
+            this.chargeAura.tick(this, this.isCurrentAnimation(CHARGE) && this.charging > 0 && this.isAlive());
+        }
+
         if (!this.level().isClientSide) {
             if (this.getBoundPos() == null) {
                 if (this.tickCount % 100 == 0 || this.lastSafePosition == null) {
@@ -1234,6 +1236,7 @@ public class NeoEnderKeeper extends AbstractEnderling {
                     }
                 }
                 if (this.attackTick >= 18 && this.attackTick < 27) {
+                    this.level().broadcastEntityEvent(this, (byte) 102);
                     if (this.level() instanceof ServerLevel serverLevel) {
                         int width = serverLevel.getRandom().nextIntBetweenInclusive(1, 4);
                         float height = serverLevel.getRandom().nextFloat() * 0.5F;
@@ -1851,6 +1854,8 @@ public class NeoEnderKeeper extends AbstractEnderling {
     public void handleEntityEvent(byte pByte) {
         if (pByte == 6) {
             this.shakeSword = 5;
+        } else if (pByte == 102) {
+            this.charging = 5;
         } else {
             super.handleEntityEvent(pByte);
         }

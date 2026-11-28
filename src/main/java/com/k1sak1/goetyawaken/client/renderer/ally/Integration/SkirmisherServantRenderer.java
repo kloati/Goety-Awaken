@@ -20,7 +20,7 @@ public class SkirmisherServantRenderer extends MobRenderer<SkirmisherServant, Sk
     private static final ResourceLocation SKIRMISHER = new ResourceLocation(TakesAPillageMod.MODID,
             "textures/entity/skirmisher.png");
     private static final ResourceLocation SKIRMISHER_AWAKEN = new ResourceLocation("goetyawaken",
-            "textures/entity/illager/takesapillage/skirmisher.png");
+            "textures/entity/mob/illager/takesapillage/skirmisher.png");
 
     public SkirmisherServantRenderer(EntityRendererProvider.Context context) {
         super(context, new SkirmisherServantModel(SkirmisherServantModel.createBodyLayer().bakeRoot()), 0.5F);

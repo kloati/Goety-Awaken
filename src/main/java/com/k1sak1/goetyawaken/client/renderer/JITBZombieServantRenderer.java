@@ -3,7 +3,7 @@ package com.k1sak1.goetyawaken.client.renderer;
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.client.ClientEventHandler;
 import com.k1sak1.goetyawaken.client.model.JITBZombieServantModel;
-import com.k1sak1.goetyawaken.common.entities.ally.JITBZombieServant;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.zombie.JITBZombieServant;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,7 +19,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class JITBZombieServantRenderer extends MobRenderer<JITBZombieServant, JITBZombieServantModel> {
     private static final ResourceLocation JITB_ZOMBIE_SERVANT_TEXTURE = new ResourceLocation(
-            GoetyAwaken.MODID, "textures/entity/undead/zombie/jack_in_the_box_zombie.png");
+            GoetyAwaken.MODID, "textures/entity/mob/undead/zombie/jack_in_the_box_zombie.png");
 
     public JITBZombieServantRenderer(EntityRendererProvider.Context context) {
         super(context, new JITBZombieServantModel(context.bakeLayer(ClientEventHandler.JITB_ZOMBIE_SERVANT_LAYER)),

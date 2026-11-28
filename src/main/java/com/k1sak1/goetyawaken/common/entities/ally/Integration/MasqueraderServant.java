@@ -1,13 +1,14 @@
 package com.k1sak1.goetyawaken.common.entities.ally.Integration;
 
 import com.Polarice3.Goety.api.entities.ICustomAttributes;
+import com.Polarice3.Goety.api.items.magic.IWand;
 import com.Polarice3.Goety.common.entities.ai.CreatureCrossbowAttackGoal;
 import com.Polarice3.Goety.common.entities.ally.illager.AbstractIllagerServant;
 import com.Polarice3.Goety.common.entities.ally.illager.raider.RaiderServant;
 import com.Polarice3.Goety.common.entities.projectiles.FlyingItem;
 import com.Polarice3.Goety.utils.MobUtil;
+import com.Polarice3.Goety.utils.ModDamageSource;
 import com.google.common.collect.Lists;
-import com.k1sak1.goetyawaken.common.entities.ModEntityType;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,10 +26,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -38,8 +40,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Player;
@@ -54,13 +54,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.random_something.masquerader_mod.Config;
+import net.minecraftforge.common.ForgeHooks;
 import net.random_something.masquerader_mod.sounds.SoundRegister;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 //Based on https://github.com/TheDarkPeasant/The-Masquerade, Original by TheDarkPeasant
 public class MasqueraderServant extends AbstractIllagerServant
@@ -148,6 +149,8 @@ public class MasqueraderServant extends AbstractIllagerServant
     private boolean drankRegen = false;
 
     public int attackTicks;
+
+    private MasqueraderServantInventory servantInventory;
 
     public boolean shouldShowArms() {
         return this.entityData.get(SHOW_ARMS);
@@ -254,6 +257,22 @@ public class MasqueraderServant extends AbstractIllagerServant
         }
 
         this.goalSelector.addGoal(5, bowGoal);
+    }
+
+    @Override
+    public SimpleContainer getInventory() {
+        if (this.servantInventory == null) {
+            this.servantInventory = new MasqueraderServantInventory(this);
+        }
+        return this.servantInventory;
+    }
+
+    @Override
+    public SlotAccess getSlot(int slot) {
+        int i = slot - 300;
+        SimpleContainer inventory = this.getInventory();
+        return i >= 0 && i < inventory.getContainerSize() ? SlotAccess.forContainer(inventory, i)
+                : super.getSlot(slot);
     }
 
     public static AttributeSupplier.Builder setCustomAttributes() {
@@ -381,12 +400,12 @@ public class MasqueraderServant extends AbstractIllagerServant
             return IllagerServantArmPose.SPELLCASTING;
         }
         if (this.isAggressive()
-                && (this.getMainHandItem().is(Items.IRON_SWORD) || this.getMainHandItem().is(Items.IRON_AXE))
+                && (this.isSwordWeapon(this.getMainHandItem()) || this.isAxeWeapon(this.getMainHandItem()))
                 && !isUsingAttack()) {
             setShowArms(true);
             return IllagerServantArmPose.ATTACKING;
         }
-        if (this.isAggressive() && this.getMainHandItem().is(Items.BOW) && !isUsingAttack()) {
+        if (this.isAggressive() && this.isBowWeapon(this.getMainHandItem()) && !isUsingAttack()) {
             setShowArms(true);
             return IllagerServantArmPose.BOW_AND_ARROW;
         }
@@ -398,6 +417,51 @@ public class MasqueraderServant extends AbstractIllagerServant
         if (!isUsingAttack() && !isCrossbowAttack() && this.isAlive())
             setShowArms(false);
         return IllagerServantArmPose.CROSSED;
+    }
+
+    @Override
+    public boolean isMainWeapon(ItemStack itemStack) {
+        Item item = itemStack.getItem();
+        return item instanceof SwordItem || item instanceof AxeItem || item instanceof BowItem
+                || item instanceof CrossbowItem;
+    }
+
+    private boolean isSwordWeapon(ItemStack itemStack) {
+        return itemStack.getItem() instanceof SwordItem;
+    }
+
+    private boolean isAxeWeapon(ItemStack itemStack) {
+        return itemStack.getItem() instanceof AxeItem;
+    }
+
+    private boolean isBowWeapon(ItemStack itemStack) {
+        return itemStack.getItem() instanceof BowItem;
+    }
+
+    private boolean isCrossbowWeapon(ItemStack itemStack) {
+        return itemStack.getItem() instanceof CrossbowItem;
+    }
+
+    private boolean isTotemOfUndying(ItemStack itemStack) {
+        return itemStack.is(Items.TOTEM_OF_UNDYING);
+    }
+
+    @Override
+    public boolean validLootToStore(ItemStack itemStack) {
+        if (this.isMainWeapon(itemStack)) {
+            return this.isWeaponInStorageArea(itemStack);
+        }
+        return super.validLootToStore(itemStack) && !this.isTotemOfUndying(itemStack);
+    }
+
+    private boolean isWeaponInStorageArea(ItemStack itemStack) {
+        SimpleContainer inventory = this.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); ++i) {
+            if (inventory.getItem(i) == itemStack) {
+                return i >= MasqueraderServantInventory.WEAPON_SLOTS;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -435,6 +499,52 @@ public class MasqueraderServant extends AbstractIllagerServant
     @Override
     public boolean canBeLeader() {
         return true;
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player pPlayer, InteractionHand pHand) {
+        ItemStack itemstack = pPlayer.getItemInHand(pHand);
+        if (this.getTrueOwner() != null && pPlayer == this.getTrueOwner()
+                && !(pPlayer.getOffhandItem().getItem() instanceof IWand)) {
+            if (this.isMainWeapon(itemstack)) {
+                if (this.maskNeedsWeapon(getMask(), itemstack)) {
+                    this.storeHandItems();
+                    this.equipMaskWeapons(itemstack);
+                    this.playWeaponEquipEffects();
+                    this.consumeInteractionItem(pPlayer, itemstack);
+                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                }
+                if (this.getInventory().canAddItem(itemstack)) {
+                    this.getInventory().addItem(itemstack.copyWithCount(1));
+                    this.playWeaponEquipEffects();
+                    this.consumeInteractionItem(pPlayer, itemstack);
+                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                }
+            } else if (this.isTotemOfUndying(itemstack) && this.getInventory().canAddItem(itemstack)) {
+                this.getInventory().addItem(itemstack.copyWithCount(1));
+                this.playWeaponEquipEffects();
+                this.consumeInteractionItem(pPlayer, itemstack);
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+        }
+        return super.mobInteract(pPlayer, pHand);
+    }
+
+    private void consumeInteractionItem(Player pPlayer, ItemStack itemStack) {
+        if (!pPlayer.getAbilities().instabuild) {
+            itemStack.shrink(1);
+        }
+    }
+
+    private void playWeaponEquipEffects() {
+        this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC, 1.0F, 1.0F);
+        for (int i = 0; i < 7; ++i) {
+            double d0 = this.random.nextGaussian() * 0.02D;
+            double d1 = this.random.nextGaussian() * 0.02D;
+            double d2 = this.random.nextGaussian() * 0.02D;
+            this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0D), this.getRandomY() + 0.5D,
+                    this.getRandomZ(1.0D), d0, d1, d2);
+        }
     }
 
     @Nullable
@@ -562,13 +672,13 @@ public class MasqueraderServant extends AbstractIllagerServant
 
         if (getMask() == RAVAGER_MASK && doesAttackMeetNormalRequirements() && !usedCrossbow
                 && roarAndChargeCooldown < 260 && roarAndChargeCooldown > 180 && this.isAlive()
-                && this.getOffhandItem().is(Items.CROSSBOW)) {
+                && this.isCrossbowWeapon(this.getOffhandItem())) {
             setCrossbowAttack(true);
             usedCrossbow = true;
         }
         if (changeMaskCooldown == 200)
             usedCrossbow = false;
-        if (this.getMainHandItem().is(Items.CROSSBOW)) {
+        if (this.isCrossbowWeapon(this.getMainHandItem())) {
             setCrossbowUsingTime(getCrossbowUsingTime() + 1);
             if (getCrossbowUsingTime() >= 100) {
                 this.setCrossbowAttack(false);
@@ -720,54 +830,139 @@ public class MasqueraderServant extends AbstractIllagerServant
     }
 
     private boolean hasWrongEquipment() {
-        if (getMask() == NO_MASK && (!this.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.IRON_SWORD)
-                || !this.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty())) {
-            return true;
+        ItemStack mainHand = this.getItemBySlot(EquipmentSlot.MAINHAND);
+        ItemStack offHand = this.getItemBySlot(EquipmentSlot.OFFHAND);
+        if (getMask() == NO_MASK) {
+            return !this.isSwordWeapon(mainHand) || !offHand.isEmpty();
         }
-        if (getMask() == EVOKER_MASK && (!this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()
-                || !this.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty())) {
-            return true;
+        if (getMask() == EVOKER_MASK) {
+            return !mainHand.isEmpty() || !offHand.isEmpty();
         }
-        if (getMask() == WITCH_MASK && ((!this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()
-                && !this.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.POTION)
-                && !this.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.SPLASH_POTION))
-                || (!this.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty()
-                        && !this.getItemBySlot(EquipmentSlot.OFFHAND).is(Items.LINGERING_POTION)))) {
-            return true;
+        if (getMask() == WITCH_MASK) {
+            return (!mainHand.isEmpty() && !mainHand.is(Items.POTION) && !mainHand.is(Items.SPLASH_POTION))
+                    || (!offHand.isEmpty() && !offHand.is(Items.LINGERING_POTION));
         }
-        if (getMask() == ILLUSIONER_MASK && (!this.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.BOW)
-                || !this.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty())) {
-            return true;
+        if (getMask() == ILLUSIONER_MASK) {
+            return !this.isBowWeapon(mainHand) || !offHand.isEmpty();
         }
-        if (getMask() == RAVAGER_MASK && !isCrossbowAttack()
-                && (!this.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.IRON_AXE)
-                        || !this.getItemBySlot(EquipmentSlot.OFFHAND).is(Items.CROSSBOW))) {
-            return true;
-        } else
-            return getMask() == RAVAGER_MASK && isCrossbowAttack()
-                    && (!this.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.CROSSBOW)
-                            || !this.getItemBySlot(EquipmentSlot.OFFHAND).is(Items.IRON_AXE));
+        if (getMask() == RAVAGER_MASK) {
+            if (!isCrossbowAttack()) {
+                return !this.isAxeWeapon(mainHand) || !this.isCrossbowWeapon(offHand);
+            }
+            return !this.isCrossbowWeapon(mainHand) || !this.isAxeWeapon(offHand);
+        }
+        return false;
     }
 
     public void ensureCorrectEquipment() {
-        if (getMask() == NO_MASK && hasWrongEquipment()) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-            this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        } else if ((getMask() == EVOKER_MASK || getMask() == WITCH_MASK) && hasWrongEquipment()) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-            this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        } else if (getMask() == ILLUSIONER_MASK && hasWrongEquipment()) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
-            this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        } else if (getMask() == RAVAGER_MASK && hasWrongEquipment()) {
-            if (!isCrossbowAttack()) {
-                this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
-                this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.CROSSBOW));
-            } else {
-                this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
-                this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.IRON_AXE));
+        if (!hasWrongEquipment()) {
+            return;
+        }
+        if (this.canSwapRavagerWeapons()) {
+            boolean attackMode = this.isCrossbowAttack();
+            boolean mainHandCrossbow = this.isCrossbowWeapon(this.getMainHandItem());
+            if (attackMode != mainHandCrossbow) {
+                ItemStack mainHand = this.getMainHandItem();
+                ItemStack offHand = this.getOffhandItem();
+                this.setItemSlot(EquipmentSlot.MAINHAND, offHand);
+                this.setItemSlot(EquipmentSlot.OFFHAND, mainHand);
+            }
+            return;
+        }
+        this.storeHandItems();
+        this.equipMaskWeapons(null);
+    }
+
+    private boolean canSwapRavagerWeapons() {
+        if (getMask() != RAVAGER_MASK) {
+            return false;
+        }
+        ItemStack mainHand = this.getMainHandItem();
+        ItemStack offHand = this.getOffhandItem();
+        return (this.isCrossbowWeapon(mainHand) && this.isAxeWeapon(offHand))
+                || (this.isAxeWeapon(mainHand) && this.isCrossbowWeapon(offHand));
+    }
+
+    private void storeHandItems() {
+        this.storeHandItem(this.getItemBySlot(EquipmentSlot.MAINHAND));
+        this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        this.storeHandItem(this.getItemBySlot(EquipmentSlot.OFFHAND));
+        this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+    }
+
+    private void storeHandItem(ItemStack itemStack) {
+        if (itemStack.isEmpty() || itemStack.getItem() instanceof PotionItem) {
+            return;
+        }
+        ItemStack remainder = this.getInventory().addItem(itemStack.copy());
+        if (!remainder.isEmpty()) {
+            this.spawnAtLocation(remainder);
+        }
+    }
+
+    @Nullable
+    private ItemStack takeWeaponFromInventory(Predicate<ItemStack> predicate) {
+        for (int i = 0; i < this.getInventory().getContainerSize(); ++i) {
+            ItemStack itemStack = this.getInventory().getItem(i);
+            if (!itemStack.isEmpty() && this.isMainWeapon(itemStack) && predicate.test(itemStack)) {
+                ItemStack taken = itemStack.copy();
+                this.getInventory().setItem(i, ItemStack.EMPTY);
+                return taken;
             }
         }
+        return null;
+    }
+
+    private ItemStack pickWeapon(@Nullable ItemStack preferred, Predicate<ItemStack> predicate, Item defaultItem) {
+        if (preferred != null && !preferred.isEmpty() && predicate.test(preferred)) {
+            return preferred.copy();
+        }
+        ItemStack fromInventory = this.takeWeaponFromInventory(predicate);
+        if (fromInventory != null) {
+            return fromInventory;
+        }
+        return new ItemStack(defaultItem);
+    }
+
+    private void equipMaskWeapons(@Nullable ItemStack preferredWeapon) {
+        switch (getMask()) {
+            case NO_MASK -> this.setItemSlot(EquipmentSlot.MAINHAND,
+                    this.pickWeapon(preferredWeapon, this::isSwordWeapon, Items.IRON_SWORD));
+            case ILLUSIONER_MASK -> this.setItemSlot(EquipmentSlot.MAINHAND,
+                    this.pickWeapon(preferredWeapon, this::isBowWeapon, Items.BOW));
+            case RAVAGER_MASK -> this.equipRavagerWeapons(preferredWeapon);
+            default -> {
+            }
+        }
+    }
+
+    private void equipRavagerWeapons(@Nullable ItemStack preferredWeapon) {
+        ItemStack preferredAxe = preferredWeapon != null && this.isAxeWeapon(preferredWeapon) ? preferredWeapon : null;
+        ItemStack preferredCrossbow = preferredWeapon != null && this.isCrossbowWeapon(preferredWeapon)
+                ? preferredWeapon
+                : null;
+        if (this.isCrossbowAttack()) {
+            this.setItemSlot(EquipmentSlot.MAINHAND,
+                    this.pickWeapon(preferredCrossbow, this::isCrossbowWeapon, Items.CROSSBOW));
+            this.setItemSlot(EquipmentSlot.OFFHAND, this.pickWeapon(preferredAxe, this::isAxeWeapon, Items.IRON_AXE));
+        } else {
+            this.setItemSlot(EquipmentSlot.MAINHAND, this.pickWeapon(preferredAxe, this::isAxeWeapon, Items.IRON_AXE));
+            this.setItemSlot(EquipmentSlot.OFFHAND,
+                    this.pickWeapon(preferredCrossbow, this::isCrossbowWeapon, Items.CROSSBOW));
+        }
+    }
+
+    private boolean maskNeedsWeapon(int mask, ItemStack itemStack) {
+        if (mask == NO_MASK) {
+            return this.isSwordWeapon(itemStack);
+        }
+        if (mask == ILLUSIONER_MASK) {
+            return this.isBowWeapon(itemStack);
+        }
+        if (mask == RAVAGER_MASK) {
+            return this.isAxeWeapon(itemStack) || this.isCrossbowWeapon(itemStack);
+        }
+        return false;
     }
 
     public Vec3[] getIllusionOffsets(float p_32940_) {
@@ -1520,7 +1715,7 @@ public class MasqueraderServant extends AbstractIllagerServant
                 setShootInterval(this.random.nextInt(20, 41));
             }
         } else if (getMask() == RAVAGER_MASK) {
-            if (this.getMainHandItem().is(Items.CROSSBOW)) {
+            if (this.isCrossbowWeapon(this.getMainHandItem())) {
                 for (int i = 0; i < 5; i++) {
                     ItemStack itemstack = this.getProjectile(this.getItemInHand(
                             ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof CrossbowItem)));
@@ -1603,6 +1798,10 @@ public class MasqueraderServant extends AbstractIllagerServant
 
     @Override
     public void die(DamageSource cause) {
+        if (!this.level().isClientSide && !cause.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && !cause.is(ModDamageSource.DISMISSED) && this.consumeTotemFromInventory(cause)) {
+            return;
+        }
         if (this.level() instanceof ServerLevel serverLevel && !this.level().isClientSide) {
             if (!this.canRevive(cause) && !(this instanceof MasqueraderServantClone)) {
                 this.level().broadcastEntityEvent(this, (byte) 10);
@@ -1639,6 +1838,24 @@ public class MasqueraderServant extends AbstractIllagerServant
         if (this.lastHurtByPlayerTime > 0) {
             this.lastHurtByPlayerTime = 10000;
         }
+    }
+
+    private boolean consumeTotemFromInventory(DamageSource cause) {
+        for (int i = 0; i < this.getInventory().getContainerSize(); ++i) {
+            ItemStack itemStack = this.getInventory().getItem(i);
+            if (this.isTotemOfUndying(itemStack)
+                    && ForgeHooks.onLivingUseTotem(this, cause, itemStack, InteractionHand.MAIN_HAND)) {
+                itemStack.shrink(1);
+                this.setHealth(1.0F);
+                this.removeAllEffects();
+                this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 900, 1));
+                this.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 100, 1));
+                this.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 800, 0));
+                this.level().broadcastEntityEvent(this, (byte) 35);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -2113,14 +2330,14 @@ public class MasqueraderServant extends AbstractIllagerServant
         public boolean canUse() {
             return super.canUse() && MasqueraderServant.this.getMask() == RAVAGER_MASK
                     && !MasqueraderServant.this.isUsingAttack()
-                    && !MasqueraderServant.this.getMainHandItem().is(Items.CROSSBOW);
+                    && !MasqueraderServant.this.isCrossbowWeapon(MasqueraderServant.this.getMainHandItem());
         }
 
         @Override
         public boolean canContinueToUse() {
             return super.canContinueToUse() && MasqueraderServant.this.getMask() == RAVAGER_MASK
                     && !MasqueraderServant.this.isUsingAttack()
-                    && !MasqueraderServant.this.getMainHandItem().is(Items.CROSSBOW);
+                    && !MasqueraderServant.this.isCrossbowWeapon(MasqueraderServant.this.getMainHandItem());
         }
     }
 
@@ -2141,14 +2358,14 @@ public class MasqueraderServant extends AbstractIllagerServant
         public boolean canUse() {
             return super.canUse() && MasqueraderServant.this.getMask() == RAVAGER_MASK
                     && MasqueraderServant.this.isCrossbowAttack() && !MasqueraderServant.this.isUsingAttack()
-                    && MasqueraderServant.this.getMainHandItem().is(Items.CROSSBOW);
+                    && MasqueraderServant.this.isCrossbowWeapon(MasqueraderServant.this.getMainHandItem());
         }
 
         @Override
         public boolean canContinueToUse() {
             return super.canContinueToUse() && MasqueraderServant.this.getMask() == RAVAGER_MASK
                     && MasqueraderServant.this.isCrossbowAttack() && !MasqueraderServant.this.isUsingAttack()
-                    && MasqueraderServant.this.getMainHandItem().is(Items.CROSSBOW);
+                    && MasqueraderServant.this.isCrossbowWeapon(MasqueraderServant.this.getMainHandItem());
         }
 
         @Override

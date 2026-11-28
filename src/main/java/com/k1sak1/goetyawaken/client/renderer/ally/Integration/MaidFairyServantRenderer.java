@@ -32,14 +32,14 @@ public class MaidFairyServantRenderer extends
     public ResourceLocation getTextureLocation(MaidFairyServant entity) {
         String entityName = entity.getName().getString();
         if ("wu1wu2".equals(entityName) || "marble".equals(entityName)) {
-            return new ResourceLocation("goetyawaken", "textures/entity/maid_fairy_wu.png");
+            return new ResourceLocation("goetyawaken", "textures/entity/mob/other/maid_fairy/maid_fairy_wu.png");
         } else if ("rick".equals(entityName)) {
             return new ResourceLocation("touhou_little_maid",
                     "textures/bedrock/entity/new_maid_fairy/maid_fairy_rick.png");
         } else if ("k1sak1".equals(entityName)) {
-            return new ResourceLocation("goetyawaken", "textures/entity/maid_fairy_k1.png");
+            return new ResourceLocation("goetyawaken", "textures/entity/mob/other/maid_fairy/maid_fairy_k1.png");
         } else if ("crystalskeleton9".equals(entityName)) {
-            return new ResourceLocation("goetyawaken", "textures/entity/maid_fairy_crystalskeleton9.png");
+            return new ResourceLocation("goetyawaken", "textures/entity/mob/other/maid_fairy/maid_fairy_crystalskeleton9.png");
         } else {
             int fairyTypeOrdinal = entity.getFairyTypeOrdinal();
             if (fairyTypeOrdinal >= 0 && fairyTypeOrdinal < TEXTURES.length) {

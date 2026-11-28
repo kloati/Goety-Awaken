@@ -20,6 +20,8 @@ import java.util.UUID;
 
 public class GrimoireAffixHelper {
 
+    public static final long RITUAL_SALT = 0x9E3779B97F4A7C15L;
+
     public static boolean isEnabled() {
         return Config.GRIMOIRE_AFFIX_ENABLED.get();
     }
@@ -74,6 +76,10 @@ public class GrimoireAffixHelper {
 
     public static boolean isAffixRitualRecipe(com.Polarice3.Goety.common.crafting.RitualRecipe recipe) {
         return recipe != null && recipe.getId().getPath().startsWith("grimoire_affix_ritual");
+    }
+
+    public static long ritualSeed(ItemStack grimoire, Collection<ItemStack> materials, long worldSeed) {
+        return worldSeed ^ hashInput(grimoire, materials) ^ RITUAL_SALT;
     }
 
     public static long hashInput(ItemStack grimoire, Collection<ItemStack> materials) {

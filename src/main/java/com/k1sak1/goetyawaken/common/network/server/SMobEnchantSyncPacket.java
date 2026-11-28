@@ -47,9 +47,11 @@ public class SMobEnchantSyncPacket {
                     if (entity instanceof LivingEntity living) {
                         MobEnchantType enchantType = MobEnchantType.byName(packet.enchantTypeName);
                         if (enchantType != null) {
-                            MobEnchantCapability cap = MobEnchantEventHandler.getCapability(living);
-                            cap.setMobEnchantLevelClientOnly(enchantType, packet.level);
-                            living.refreshDimensions();
+                            MobEnchantCapability cap = MobEnchantEventHandler.getOrCreateCapability(living);
+                            if (cap != null) {
+                                cap.setMobEnchantLevelClientOnly(enchantType, packet.level);
+                                living.refreshDimensions();
+                            }
                         }
                     }
                 }

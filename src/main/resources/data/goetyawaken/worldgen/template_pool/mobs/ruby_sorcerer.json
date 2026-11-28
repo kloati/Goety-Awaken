@@ -1,0 +1,21 @@
+{
+  "name": "goetyawaken:mobs/ruby_sorcerer",
+
+  "fallback": "minecraft:empty",
+
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+
+        "location": "goetyawaken:mobs/ruby_sorcerer",
+
+        "processors": "minecraft:empty",
+
+        "projection": "rigid",
+
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

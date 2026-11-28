@@ -19,7 +19,7 @@ import org.joml.Matrix4f;
 @OnlyIn(Dist.CLIENT)
 public class EndermiteEggRenderer extends EntityRenderer<EndermiteEggEntity> {
     private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("goetyawaken",
-            "textures/entity/endermite_egg.png");
+            "textures/entity/mob/ender/endermite/endermite_egg.png");
     private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(TEXTURE_LOCATION);
 
     public EndermiteEggRenderer(EntityRendererProvider.Context pContext) {

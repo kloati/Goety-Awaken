@@ -1,0 +1,26 @@
+{
+  "name": "噬咬涡旋聚晶",
+  "icon": "goetyawaken:biting_vortex_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "在脚下展开一个$(thing)尖牙漩涡$()。大量尖牙会由外向内收束，持续撕咬范围内的敌人。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:biting_vortex_focus"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:biting_vortex_focus_essence"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "使用$(thing)不祥之杖$()施法时，漩涡生成的尖牙会化为大师之牙。半径魔咒会扩大漩涡的半径；持久魔咒会延长漩涡的寿命。强效、燃烧与生命吸收魔咒会作用于每一颗尖牙。佩戴$(thing)尖牙艺术$()时，强效与半径各提升一级。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:biting_vortex_focus": 1
+  }
+}

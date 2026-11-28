@@ -18,7 +18,7 @@ import javax.annotation.Nullable;
 
 public class WightServantRenderer extends MobRenderer<WightServant, WightServantModel> {
     private static final ResourceLocation WIGHT_SERVANT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/undead/wight_servant.png");
+            "textures/entity/mob/undead/wight/wight_servant.png");
     protected static final ResourceLocation DEATH = new ResourceLocation("goety",
             "textures/entity/wight/wight_death.png");
 

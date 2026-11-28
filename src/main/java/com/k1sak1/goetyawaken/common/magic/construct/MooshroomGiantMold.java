@@ -89,7 +89,7 @@ public class MooshroomGiantMold implements IMold {
             new BlockPos(2, 0, 0), new BlockPos(2, 0, 1), new BlockPos(2, 0, -1), new BlockPos(-2, 0, 0),
             new BlockPos(-2, 0, 1), new BlockPos(-2, 0, -1));
 
-    private static final List<BlockPos> REINFORCED_REDSTONE_BLOCK_LOCATIONS = ImmutableList.of(
+    private static final List<BlockPos> MONSTROUS_CORE_LOCATIONS = ImmutableList.of(
             new BlockPos(2, 0, 2), new BlockPos(2, 0, -2), new BlockPos(-2, 0, 2), new BlockPos(-2, 0, -2));
 
     private static final List<BlockPos> REDSTONE_BLOCK_LOCATIONS = ImmutableList.of(
@@ -308,12 +308,12 @@ public class MooshroomGiantMold implements IMold {
         return invalid;
     }
 
-    private static List<BlockPos> checkReinforcedRedstoneBlocks(Level level, BlockPos blockPos) {
+    private static List<BlockPos> checkMonstrousCores(Level level, BlockPos blockPos) {
         List<BlockPos> invalid = new ArrayList<>();
-        for (BlockPos blockPos1 : REINFORCED_REDSTONE_BLOCK_LOCATIONS) {
+        for (BlockPos blockPos1 : MONSTROUS_CORE_LOCATIONS) {
             BlockPos blockPos2 = blockPos.offset(blockPos1);
             if (!level.getBlockState(blockPos2)
-                    .is(com.Polarice3.Goety.common.blocks.ModBlocks.REINFORCED_REDSTONE_BLOCK.get())) {
+                    .is(com.Polarice3.Goety.common.blocks.ModBlocks.MONSTROUS_CORE.get())) {
                 invalid.add(blockPos1);
             }
         }
@@ -347,7 +347,7 @@ public class MooshroomGiantMold implements IMold {
                 checkMushroomCoatedAlloy(level, blockPos).isEmpty() &&
                 checkDiamondBlocks(level, blockPos).isEmpty() &&
                 checkDarkMetalBlocks(level, blockPos).isEmpty() &&
-                checkReinforcedRedstoneBlocks(level, blockPos).isEmpty() &&
+                checkMonstrousCores(level, blockPos).isEmpty() &&
                 checkRedstoneBlocks(level, blockPos).isEmpty() &&
                 checkLava(level, blockPos).isEmpty();
     }
@@ -367,9 +367,15 @@ public class MooshroomGiantMold implements IMold {
     }
 
     @Override
+    public boolean isStructureValid(Level level, BlockPos blockPos) {
+        return checkBlocks(level, blockPos);
+    }
+
+    @Override
     public boolean spawnServant(Player player, ItemStack stack, Level level, BlockPos blockPos) {
         if (!level.isClientSide) {
-            if (level.getBlockState(blockPos).is(ModBlocks.SOUL_SAPPHIRE_BLOCK.get())) {
+            if (level.getBlockState(blockPos)
+                    .is(com.Polarice3.Goety.common.blocks.ModBlocks.MONSTROUS_CORE.get())) {
                 if (checkBlocks(level, blockPos)) {
                     if (SEHelper.hasResearch(player, ResearchList.TERMINUS)) {
                         if (conditionsMet(level, player)) {
@@ -412,11 +418,10 @@ public class MooshroomGiantMold implements IMold {
             for (BlockPos blockPos1 : CONSUME_LOCATIONS) {
                 BlockPos blockPos2 = blockPos.offset(blockPos1);
                 BlockState blockState = level.getBlockState(blockPos2);
-                if (blockState.is(ModBlocks.SOUL_SAPPHIRE_BLOCK.get()) ||
+                if (blockState.is(com.Polarice3.Goety.common.blocks.ModBlocks.MONSTROUS_CORE.get()) ||
                         blockState.is(Blocks.DIAMOND_BLOCK) ||
                         blockState.is(Tags.Blocks.STORAGE_BLOCKS_REDSTONE) ||
                         blockState.is(com.Polarice3.Goety.common.blocks.ModBlocks.DARK_ALLOY_BLOCK.get()) ||
-                        blockState.is(com.Polarice3.Goety.common.blocks.ModBlocks.REINFORCED_REDSTONE_BLOCK.get()) ||
                         blockState.is(ModBlocks.MUSHROOM_COATED_ALLOY_BLOCK.get())) {
 
                     level.levelEvent(2001, blockPos2, Block.getId(blockState));

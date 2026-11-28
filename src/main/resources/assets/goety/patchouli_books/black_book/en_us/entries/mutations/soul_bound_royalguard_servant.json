@@ -1,0 +1,16 @@
+{
+  "name": "Soul-Bound Royal Guard",
+  "icon": "goetyawaken:soul_bound_royalguard_spawn_egg",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Select a few elites from the Royal Guards, upgrade their armor and shields with diamonds, and have them wreathed in soul power—thus the Soul-Bound Royal Guard is born. This elite Royal Guard variant possesses greater combat prowess and has further refined its combat skills with shields and maces."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:soul_bound_royalguard_servant",
+      "text": ""
+    }
+  ]
+}

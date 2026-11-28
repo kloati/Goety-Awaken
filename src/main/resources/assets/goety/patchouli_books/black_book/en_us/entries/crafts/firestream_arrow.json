@@ -1,0 +1,19 @@
+{
+  "name": "Firestream Arrow",
+  "icon": "goetyawaken:firestream_arrow",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A black arrow wreathed in flowing flames, more lethal than a Death Arrow. It ignites creatures it hits and restores a small amount of health to the shooter. If you are dressed as a Nether envoy, unholy power also clings to the arrow, afflicting the victim with a negative effect."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:firestream_arrow",
+      "text": "The Unholy Shard is not consumed."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:firestream_arrow": 1
+  }
+}

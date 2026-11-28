@@ -4,11 +4,13 @@ import com.Polarice3.Goety.common.entities.ally.illager.SpellcasterIllagerServan
 import com.Polarice3.Goety.client.particles.ModParticleTypes;
 import com.Polarice3.Goety.common.entities.ai.FollowMobClassGoal;
 import com.Polarice3.Goety.init.ModSounds;
+import com.Polarice3.Goety.utils.CuriosFinder;
 import com.Polarice3.Goety.utils.MobUtil;
 import com.Polarice3.Goety.config.AttributesConfig;
 import com.Polarice3.Goety.common.entities.ally.illager.raider.AllyIrk;
 import com.Polarice3.Goety.common.entities.ally.illager.raider.AllyVex;
 import com.Polarice3.Goety.common.entities.ally.illager.raider.RaiderServant;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.BoundPreacher;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
@@ -52,6 +55,21 @@ public class PreacherServant extends SpellcasterIllagerServant {
                     && !(p_25278_ instanceof TormentorServant)
                     && MobUtil.areAllies(this, p_25278_);
         }));
+    }
+
+    @Override
+    public void ownerHurtGoals() {
+
+    }
+
+    @Override
+    public void targetRetaliateGoal() {
+
+    }
+
+    @Override
+    public void targetSelectGoal() {
+
     }
 
     public void extraGoals() {
@@ -194,6 +212,28 @@ public class PreacherServant extends SpellcasterIllagerServant {
     @Override
     public boolean canBeLeader() {
         return false;
+    }
+
+    @Override
+    public void die(DamageSource pCause) {
+        if (!this.level().isClientSide) {
+            if (this.getIdol() == null) {
+                if (this.getTrueOwner() != null) {
+                    if (CuriosFinder.hasNamelessSet(this.getTrueOwner())) {
+                        BoundPreacher boundPreacher = this.convertTo(
+                                com.k1sak1.goetyawaken.common.entities.ModEntityType.BOUND_PREACHER.get(), true);
+                        if (boundPreacher != null) {
+                            boundPreacher.setTrueOwner(this.getTrueOwner());
+                            net.minecraftforge.event.ForgeEventFactory.onLivingConvert(this, boundPreacher);
+                            if (!this.isSilent()) {
+                                this.level().levelEvent((Player) null, 1026, this.blockPosition(), 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        super.die(pCause);
     }
 
     @Override

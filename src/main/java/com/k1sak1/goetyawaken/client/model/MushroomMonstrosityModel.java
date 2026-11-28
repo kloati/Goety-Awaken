@@ -1,8 +1,10 @@
 package com.k1sak1.goetyawaken.client.model;
 
+import com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations;
 import com.k1sak1.goetyawaken.common.entities.ally.golem.MushroomMonstrosity;
 import com.Polarice3.Goety.utils.ModelPartPose;
 import com.Polarice3.Goety.utils.ModelUtil;
+import net.minecraft.world.entity.AnimationState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HierarchicalModel;
@@ -11,8 +13,8 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -52,6 +54,8 @@ public class MushroomMonstrosityModel<T extends Entity> extends HierarchicalMode
 	private final ModelPart left_leg;
 	public final List<String> allPartNames;
 	private static final int TRANSITION_DURATION = 5;
+	private final Map<Integer, TransitionState> transitions = new HashMap<>();
+	private int cleanupCounter;
 
 	public MushroomMonstrosityModel(ModelPart root) {
 		this.root = root;
@@ -279,107 +283,174 @@ public class MushroomMonstrosityModel<T extends Entity> extends HierarchicalMode
 	@Override
 	public void setupAnim(Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
 			float headPitch) {
-		int transitionTick = 0;
-		String fromKey = "";
-		String toKey = "";
-		if (entity instanceof MushroomMonstrosity mushroomMonstrosity) {
-			transitionTick = mushroomMonstrosity.baseAnimTransitionTick;
-			if (transitionTick > 0) {
-				fromKey = mushroomMonstrosity.transitionFromKey;
-				toKey = mushroomMonstrosity.transitionToKey;
+		if (!(entity instanceof MushroomMonstrosity monstrosity)) {
+			return;
+		}
+		TransitionState transition = this.getOrCreateTransition(entity);
+		this.cleanupTransitions();
+		this.autoStopFinishedAnimations(monstrosity);
+		List<String> activeSet = this.collectActiveSet(monstrosity);
+		if (!activeSet.equals(transition.lastSet)) {
+			transition.lastSet = activeSet;
+			if (transition.lastPose != null) {
+				transition.fromPose = transition.lastPose;
+				transition.active = true;
+				transition.startAge = ageInTicks;
 			}
 		}
-		if (transitionTick > 0 && !fromKey.isEmpty()) {
-			float partialTick = ageInTicks - (float) entity.tickCount;
-			float t = 1.0F - ((float) transitionTick - partialTick) / (float) TRANSITION_DURATION;
-			t = Mth.clamp(t, 0.0F, 1.0F);
-			Map<String, ModelPartPose> fromPose = this.evaluatePass(fromKey, entity, limbSwing, limbSwingAmount,
-					ageInTicks);
-			Map<String, ModelPartPose> newPose = this.evaluatePass(toKey, entity, limbSwing, limbSwingAmount,
-					ageInTicks);
-			float eased = t < 0.5F ? 4.0F * t * t * t : 1.0F - (float) Math.pow(-2.0F * t + 2.0F, 3) / 2.0F;
-			this.blendPoses(fromPose, newPose, eased);
-		} else {
-			String activeKey = "";
-			if (entity instanceof MushroomMonstrosity mushroomMonstrosity) {
-				activeKey = mushroomMonstrosity.getCurrentAnimKey();
-			}
-			if (activeKey != null && !activeKey.isEmpty()) {
-				this.evaluatePass(activeKey, entity, limbSwing, limbSwingAmount, ageInTicks);
+		this.root().getAllParts().forEach(ModelPart::resetPose);
+		if (!monstrosity.isSummoning() && !monstrosity.isSpitting() && !monstrosity.isDeadOrDying()) {
+			this.animateHeadLookTarget(netHeadYaw, headPitch);
+		}
+		if (monstrosity.canAnimateMove() && activeSet.isEmpty()) {
+			this.animateWalk(MushroomMonstrosityAnimations.WALK, limbSwing, limbSwingAmount, 2.5F, 20.0F);
+		}
+		for (String key : activeSet) {
+			this.animateFor(key, monstrosity, ageInTicks);
+		}
+		if (transition.active) {
+			float progress = (ageInTicks - transition.startAge) / (float) TRANSITION_DURATION;
+			if (progress >= 1.0F) {
+				transition.active = false;
 			} else {
-				this.root().getAllParts().forEach(ModelPart::resetPose);
+				float eased = progress < 0.5F ? 4.0F * progress * progress * progress
+						: 1.0F - (float) Math.pow(-2.0F * progress + 2.0F, 3) / 2.0F;
+				this.blendPoses(transition.fromPose,
+						ModelUtil.saveModelSnapshot(this.allPartNames, this::getAnyDescendantWithName), eased);
 			}
+		}
+		transition.lastPose = ModelUtil.saveModelSnapshot(this.allPartNames, this::getAnyDescendantWithName);
+	}
+
+	private TransitionState getOrCreateTransition(Entity entity) {
+		TransitionState transition = this.transitions.get(entity.getId());
+		if (transition == null || transition.entityRef != entity) {
+			transition = new TransitionState();
+			transition.entityRef = entity;
+			this.transitions.put(entity.getId(), transition);
+		}
+		return transition;
+	}
+
+	private void cleanupTransitions() {
+		if (++this.cleanupCounter % 100 == 0 || this.transitions.size() > 256) {
+			this.transitions.values().removeIf(state -> state.entityRef.isRemoved());
 		}
 	}
 
-	private Map<String, ModelPartPose> evaluatePass(String key, Entity entity, float limbSwing,
-			float limbSwingAmount, float ageInTicks) {
-		this.root().getAllParts().forEach(ModelPart::resetPose);
-		if (entity instanceof MushroomMonstrosity mushroomMonstrosity) {
-			if (mushroomMonstrosity.canAnimateMove()) {
-				this.animateWalk(com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.WALK,
-						limbSwing, limbSwingAmount, 2.0F, 2.5F);
-			}
-			switch (key) {
-				case "activate":
-					this.animate(mushroomMonstrosity.activateAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.ACTIVATE,
-							ageInTicks);
-					break;
-				case "idle":
-					this.animate(mushroomMonstrosity.idleAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.IDLE, ageInTicks);
-					break;
-				case "to_sit":
-					this.animate(mushroomMonstrosity.toSitAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.TO_SIT, ageInTicks);
-					break;
-				case "to_stand":
-					this.animate(mushroomMonstrosity.toStandAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.TO_STAND,
-							ageInTicks);
-					break;
-				case "sit":
-					this.animate(mushroomMonstrosity.sitAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.SIT, ageInTicks);
-					break;
-				case "death":
-					this.animate(mushroomMonstrosity.deathAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.DEATH, ageInTicks);
-					break;
-				case "smash_old":
-					this.animate(mushroomMonstrosity.smashOldAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.SMASH_OLD,
-							ageInTicks);
-					break;
-				case "smash":
-					this.animate(mushroomMonstrosity.smashAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.SMASH,
-							ageInTicks);
-					break;
-				case "summon":
-					this.animate(mushroomMonstrosity.summonAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.SUMMON,
-							ageInTicks);
-					break;
-				case "summon2":
-					this.animate(mushroomMonstrosity.summon2AnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.SUMMON2,
-							ageInTicks);
-					break;
-				case "spit":
-					this.animate(mushroomMonstrosity.spitAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.SPIT,
-							ageInTicks);
-					break;
-				case "strafe":
-					this.animate(mushroomMonstrosity.strafeAnimationState,
-							com.k1sak1.goetyawaken.client.animation.MushroomMonstrosityAnimations.STRAFE,
-							ageInTicks);
-					break;
+	private void autoStopFinishedAnimations(MushroomMonstrosity monstrosity) {
+		this.stopIfOvershot(monstrosity.activateAnimationState, 3.3F);
+		this.stopIfOvershot(monstrosity.smashOldAnimationState, 3.1F);
+		this.stopIfOvershot(monstrosity.smashAnimationState, 3.35F);
+		this.stopIfOvershot(monstrosity.summonAnimationState, 4.7F);
+		this.stopIfOvershot(monstrosity.spitAnimationState, 1.9F);
+		this.stopIfOvershot(monstrosity.strafeAnimationState, 1.55F);
+	}
+
+	private void stopIfOvershot(AnimationState state, float durationSeconds) {
+		if (state.isStarted() && state.getAccumulatedTime() > (long) (durationSeconds * 1000.0F)) {
+			state.stop();
+		}
+	}
+
+	private List<String> collectActiveSet(MushroomMonstrosity monstrosity) {
+		List<String> set = new java.util.ArrayList<>();
+		if (monstrosity.activateAnimationState.isStarted()) {
+			set.add("activate");
+		}
+		if (monstrosity.idleAnimationState.isStarted()) {
+			set.add("idle");
+		}
+		if (monstrosity.toSitAnimationState.isStarted()) {
+			set.add("to_sit");
+		}
+		if (monstrosity.toStandAnimationState.isStarted()) {
+			set.add("to_stand");
+		}
+		if (monstrosity.sitAnimationState.isStarted()) {
+			set.add("sit");
+		}
+		if (monstrosity.smashOldAnimationState.isStarted()) {
+			set.add("smash_old");
+		}
+		if (monstrosity.smashAnimationState.isStarted()) {
+			set.add("smash");
+		}
+		if (monstrosity.summonAnimationState.isStarted()) {
+			set.add("summon");
+		}
+		if (monstrosity.summon2AnimationState.isStarted()) {
+			set.add("summon2");
+		}
+		if (monstrosity.spitAnimationState.isStarted()) {
+			set.add("spit");
+		}
+		if (monstrosity.strafeAnimationState.isStarted()) {
+			set.add("strafe");
+		}
+		if (monstrosity.deathAnimationState.isStarted()) {
+			set.add("death");
+		}
+		if (set.isEmpty()) {
+			double dx = monstrosity.getX() - monstrosity.xo;
+			double dz = monstrosity.getZ() - monstrosity.zo;
+			if (!(monstrosity.canAnimateMove() && dx * dx + dz * dz > 1.0E-4)) {
+				if (monstrosity.isDeadOrDying()) {
+					monstrosity.deathAnimationState.startIfStopped(monstrosity.tickCount);
+					set.add("death");
+				} else {
+					monstrosity.idleAnimationState.startIfStopped(monstrosity.tickCount);
+					set.add("idle");
+				}
 			}
 		}
-		return ModelUtil.saveModelSnapshot(this.allPartNames, this::getAnyDescendantWithName);
+		return set;
+	}
+
+	private void animateFor(String key, MushroomMonstrosity monstrosity, float ageInTicks) {
+		switch (key) {
+			case "activate":
+				this.animate(monstrosity.activateAnimationState, MushroomMonstrosityAnimations.ACTIVATE, ageInTicks);
+				break;
+			case "idle":
+				this.animate(monstrosity.idleAnimationState, MushroomMonstrosityAnimations.IDLE, ageInTicks);
+				break;
+			case "to_sit":
+				this.animate(monstrosity.toSitAnimationState, MushroomMonstrosityAnimations.TO_SIT, ageInTicks);
+				break;
+			case "to_stand":
+				this.animate(monstrosity.toStandAnimationState, MushroomMonstrosityAnimations.TO_STAND, ageInTicks);
+				break;
+			case "sit":
+				this.animate(monstrosity.sitAnimationState, MushroomMonstrosityAnimations.SIT, ageInTicks);
+				break;
+			case "smash_old":
+				this.animate(monstrosity.smashOldAnimationState, MushroomMonstrosityAnimations.SMASH_OLD, ageInTicks);
+				break;
+			case "smash":
+				this.animate(monstrosity.smashAnimationState, MushroomMonstrosityAnimations.SMASH, ageInTicks);
+				break;
+			case "summon":
+				this.animate(monstrosity.summonAnimationState, MushroomMonstrosityAnimations.SUMMON, ageInTicks);
+				break;
+			case "summon2":
+				this.animate(monstrosity.summon2AnimationState, MushroomMonstrosityAnimations.SUMMON2, ageInTicks);
+				break;
+			case "spit":
+				this.animate(monstrosity.spitAnimationState, MushroomMonstrosityAnimations.SPIT, ageInTicks);
+				break;
+			case "strafe":
+				this.animate(monstrosity.strafeAnimationState, MushroomMonstrosityAnimations.STRAFE, ageInTicks);
+				break;
+			case "death":
+				this.animate(monstrosity.deathAnimationState, MushroomMonstrosityAnimations.DEATH, ageInTicks);
+				break;
+		}
+	}
+
+	private void animateHeadLookTarget(float netHeadYaw, float headPitch) {
+		this.head.yRot = netHeadYaw * ((float) Math.PI / 180F);
+		this.head.xRot = headPitch * ((float) Math.PI / 180F);
 	}
 
 	private void blendPoses(Map<String, ModelPartPose> from, Map<String, ModelPartPose> to, float progress) {
@@ -398,6 +469,15 @@ public class MushroomMonstrosityModel<T extends Entity> extends HierarchicalMode
 				part.z = fromPose.z() + (toPose.z() - fromPose.z()) * progress;
 			});
 		}
+	}
+
+	private static class TransitionState {
+		private Entity entityRef;
+		private List<String> lastSet = new java.util.ArrayList<>();
+		private Map<String, ModelPartPose> fromPose;
+		private Map<String, ModelPartPose> lastPose;
+		private float startAge;
+		private boolean active;
 	}
 
 	@Override

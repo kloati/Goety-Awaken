@@ -1,0 +1,17 @@
+{
+  "name": "Crusher Armor Set",
+  "icon": "goetyawaken:crusher_armor_set",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "A uniform woven with Pale Steel and wool, meant to arm the mightiest of smiths. Use it on a Crusher or Crusher Servant that belongs to you to awaken their Armor Enhancement: they shed all armor and gain unyielding protection. They forge their own arms, so no weapon is granted."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:crusher_armor_set",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:crusher_armor_set":0}
+}

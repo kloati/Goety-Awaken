@@ -20,13 +20,13 @@ import com.k1sak1.goetyawaken.client.renderer.layers.EndermanServantCarriedBlock
 
 public class EndermanServantRenderer extends MobRenderer<EndermanServant, EndermanServantModel> {
     private static final ResourceLocation ENDERMAN_SERVANT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/enderman_servant.png");
+            "textures/entity/mob/ender/enderman/enderman_servant.png");
 
     private static final ResourceLocation ENDERMAN_SERVANT_GLOW_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/enderman_servant_glow.png");
+            "textures/entity/mob/ender/enderman/enderman_servant_glow.png");
 
     private static final ResourceLocation POISONOUS_POTATO_ENDERMAN_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/poisonous_potato_enderman.png");
+            "textures/entity/mob/ender/enderman/poisonous_potato_enderman.png");
 
     private final RandomSource random = RandomSource.create();
 
@@ -66,7 +66,7 @@ public class EndermanServantRenderer extends MobRenderer<EndermanServant, Enderm
 
     public static class EndermanEyesLayer extends EyesLayer<EndermanServant, EndermanServantModel> {
         private static final RenderType ENDERMAN_EYES = RenderType
-                .eyes(new ResourceLocation(GoetyAwaken.MODID, "textures/entity/enderman_servant_glow.png"));
+                .eyes(new ResourceLocation(GoetyAwaken.MODID, "textures/entity/mob/ender/enderman/enderman_servant_glow.png"));
 
         public EndermanEyesLayer(RenderLayerParent<EndermanServant, EndermanServantModel> renderer) {
             super(renderer);

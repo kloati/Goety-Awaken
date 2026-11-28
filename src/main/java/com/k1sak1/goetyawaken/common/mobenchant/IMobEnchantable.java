@@ -18,8 +18,13 @@ public interface IMobEnchantable {
         return null;
     }
 
+    default MobEnchantCapability getOrCreateMobEnchantCapability() {
+        return getMobEnchantCapabilityInstance();
+    }
+
     default boolean hasMobEnchantment() {
-        return !getMobEnchants().isEmpty();
+        Map<MobEnchantType, Integer> enchants = getMobEnchants();
+        return enchants != null && !enchants.isEmpty();
     }
 
     default void clearMobEnchantments() {

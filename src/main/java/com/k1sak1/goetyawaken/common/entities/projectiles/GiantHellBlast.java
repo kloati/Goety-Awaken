@@ -43,6 +43,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 
 import com.k1sak1.goetyawaken.common.entities.ModEntityType;
+import com.k1sak1.goetyawaken.common.particle.RingParticleData;
+import com.k1sak1.goetyawaken.common.particle.RingBehavior;
 
 public class GiantHellBlast extends WaterHurtingProjectile {
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(GiantHellBlast.class,
@@ -107,9 +109,9 @@ public class GiantHellBlast extends WaterHurtingProjectile {
         float pitch = (float) Math.atan2(-dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z));
         if (this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             serverLevel.sendParticles(
-                    new com.k1sak1.goetyawaken.client.particle.RingParticle.RingData(
+                    new com.k1sak1.goetyawaken.common.particle.RingParticleData(
                             yaw, pitch, 80, 1.0F, 0.0F, 0.0F, 0.8F, 150.0F,
-                            false, com.k1sak1.goetyawaken.client.particle.RingParticle.EnumRingBehavior.GROW),
+                            false, com.k1sak1.goetyawaken.common.particle.RingBehavior.GROW),
                     this.getX(), this.getY(), this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
     }

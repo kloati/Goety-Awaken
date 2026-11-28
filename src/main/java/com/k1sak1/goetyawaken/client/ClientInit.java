@@ -2,6 +2,7 @@ package com.k1sak1.goetyawaken.client;
 
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.client.model.BoulderClusterModel;
+import com.k1sak1.goetyawaken.client.model.CrusherArmorModel;
 import com.k1sak1.goetyawaken.client.model.armor.*;
 import com.k1sak1.goetyawaken.client.renderer.*;
 import com.k1sak1.goetyawaken.client.renderer.JITBZombieServantRenderer;
@@ -10,9 +11,11 @@ import com.k1sak1.goetyawaken.client.renderer.PoisonousPotatoZombieServantRender
 import com.k1sak1.goetyawaken.client.renderer.PoisonousPotatoSkeletonServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ToxifinServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.PlaguewhaleSlabServantRenderer;
-import com.k1sak1.goetyawaken.client.renderer.entity.projectile.FlyingAxeRenderer;
+import com.k1sak1.goetyawaken.client.renderer.FlyingAxeRenderer;
 import com.k1sak1.goetyawaken.client.renderer.illager.*;
 import com.k1sak1.goetyawaken.client.screen.EnderAccessLecternScreen;
+import com.k1sak1.goetyawaken.client.screen.SoulBlastFurnaceScreen;
+import com.k1sak1.goetyawaken.client.screen.EntityFocusBagScreen;
 import com.k1sak1.goetyawaken.client.renderer.undead.skeleton.SkeletonVanguardRenderer;
 import com.k1sak1.goetyawaken.client.renderer.undead.skeleton.SunkenSkeletonRenderer;
 import com.k1sak1.goetyawaken.client.renderer.undead.skeleton.ParchedRenderer;
@@ -25,7 +28,6 @@ import com.k1sak1.goetyawaken.client.renderer.undead.necromancer.*;
 import com.k1sak1.goetyawaken.client.renderer.undead.necromancer.HostileDrownedNecromancerRenderer;
 import com.k1sak1.goetyawaken.client.renderer.undead.TowerWraithRenderer;
 import com.k1sak1.goetyawaken.client.renderer.GiantHellBlastRenderer;
-import com.k1sak1.goetyawaken.client.renderer.util.*;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.MaidFairyServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.MasqueraderServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.SwampjawServantRenderer;
@@ -39,15 +41,20 @@ import com.k1sak1.goetyawaken.client.renderer.ally.Integration.RoseSpiritServant
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.ArcherServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.SkirmisherServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.LegionerServantRenderer;
+import com.k1sak1.goetyawaken.client.renderer.ally.Integration.BulwarkServantRenderer;
+import com.k1sak1.goetyawaken.client.renderer.ally.Integration.CommandoServantRenderer;
+import com.k1sak1.goetyawaken.client.renderer.ally.Integration.FusilierServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.SculkCentipedeServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.SculkLeechServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.ShatteredservantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.ShriekWormServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.SludgeServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.ally.Integration.StalkerServantRenderer;
+import com.k1sak1.goetyawaken.client.renderer.ally.Integration.ImitatorServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.undead.SkullLordServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.undead.BoneLordServantRenderer;
 import com.k1sak1.goetyawaken.client.renderer.undead.ScarletVexRenderer;
+import com.k1sak1.goetyawaken.client.renderer.block.ApostleStatueRenderer;
 import com.k1sak1.goetyawaken.client.renderer.block.NamelessChestRenderer;
 import com.k1sak1.goetyawaken.client.renderer.block.DarkMenderRenderer;
 import com.k1sak1.goetyawaken.client.renderer.block.ModBlockLayer;
@@ -58,6 +65,8 @@ import com.k1sak1.goetyawaken.client.renderer.block.VillagerStatueRenderer;
 import com.k1sak1.goetyawaken.client.renderer.block.WildfireStatueRenderer;
 import com.k1sak1.goetyawaken.client.renderer.block.GargoyleStatueRenderer;
 import com.k1sak1.goetyawaken.client.renderer.block.SpikeTrapBlockRenderer;
+import com.k1sak1.goetyawaken.client.renderer.block.TriggerBlockRenderer;
+import com.k1sak1.goetyawaken.client.renderer.block.ThreatBannerRenderer;
 import com.k1sak1.goetyawaken.client.renderer.StatueCreeperRenderer;
 import com.k1sak1.goetyawaken.client.model.MushroomMonstrosityHeadModel;
 import com.k1sak1.goetyawaken.client.model.TowerKeeperStatueModel;
@@ -81,6 +90,7 @@ import com.k1sak1.goetyawaken.common.compat.ModLoadedUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -91,12 +101,20 @@ import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 public class ClientInit {
 
         @SubscribeEvent
+        public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
+                event.registerAboveAll("self_mob_enchant",
+                                new com.k1sak1.goetyawaken.client.hud.SelfMobEnchantOverlay());
+        }
+
+        @SubscribeEvent
         public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
                 event.registerLayerDefinition(MushroomHatModel.LAYER_LOCATION, MushroomHatModel::createBodyLayer);
                 event.registerLayerDefinition(ChampionArmorModel.CHAMPION_ARMOR_OUTER_LAYER,
                                 ChampionArmorModel::createOuterArmorLayer);
                 event.registerLayerDefinition(DeathRayRenderer.MODEL_LAYER_LOCATION, DeathRayRenderer::createBodyLayer);
                 event.registerLayerDefinition(ModBlockLayer.NAMELESS_CHEST, NamelessChestRenderer::createBodyLayer);
+                event.registerLayerDefinition(ModBlockLayer.APOSTLE_STATUE,
+                                com.Polarice3.Goety.client.render.model.ApostleModel::createBodyLayer);
                 event.registerLayerDefinition(BoulderClusterModel.LAYER_LOCATION, BoulderClusterModel::createBodyLayer);
                 event.registerLayerDefinition(ModBlockLayer.MOOSHROOM_MONSTROSITY_HEAD,
                                 MushroomMonstrosityHeadModel::createBodyLayer);
@@ -110,8 +128,109 @@ public class ClientInit {
                                 WildfireStatueModel::createBodyLayer);
                 event.registerLayerDefinition(GargoyleStatueModel.LAYER_LOCATION,
                                 GargoyleStatueModel::createBodyLayer);
+                event.registerLayerDefinition(ThreatBannerRenderer.LAYER_LOCATION,
+                                net.minecraft.client.renderer.blockentity.BannerRenderer::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.SeismicMonolithModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.SeismicMonolithModel::createBodyLayer);
                 event.registerLayerDefinition(com.k1sak1.goetyawaken.client.model.PotatoStaffModel.LAYER_LOCATION,
                                 com.k1sak1.goetyawaken.client.model.PotatoStaffModel::createBodyLayer);
+                event.registerLayerDefinition(CrusherArmorModel.LAYER_LOCATION,
+                                CrusherArmorModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.VindicatorArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.VindicatorArmorModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.VindicatorServantArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.VindicatorServantArmorModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.ZombieVindicatorArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.ZombieVindicatorArmorModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.PillagerArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.PillagerArmorModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.PillagerServantArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.PillagerServantArmorModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.SkeletonPillagerArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.SkeletonPillagerArmorModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.ZombieMountaineerModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.ZombieMountaineerModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.MountaineerArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.MountaineerArmorModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.MountaineerServantArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.MountaineerServantArmorModel::createBodyLayer);
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.ZombieMountaineerArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.ZombieMountaineerArmorModel::createBodyLayer);
+                registerArmorPlateModels();
+                validateArmorPlateRoots();
+                event.registerLayerDefinition(
+                                com.k1sak1.goetyawaken.client.model.illager.FangMasterModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.illager.FangMasterModel::createBodyLayer);
+                event.registerLayerDefinition(com.k1sak1.goetyawaken.client.model.FangTrapModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.FangTrapModel::createBodyLayer);
+                event.registerLayerDefinition(com.k1sak1.goetyawaken.client.model.RitualCircleModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.RitualCircleModel::createBodyLayer);
+        }
+
+        private static void validateArmorPlateRoots() {
+                for (net.minecraft.client.model.geom.ModelLayerLocation layer : ARMOR_PLATE_LAYERS) {
+                        net.minecraft.client.model.geom.ModelPart root = com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels
+                                        .root(layer);
+                        if (root == null) {
+                                GoetyAwaken.LOGGER.error("[GoetyAwaken] armor plate layer {} is not registered", layer);
+                        }
+                }
+        }
+
+        private static final net.minecraft.client.model.geom.ModelLayerLocation[] ARMOR_PLATE_LAYERS = {
+                        com.k1sak1.goetyawaken.client.model.VindicatorArmorModel.LAYER_LOCATION,
+                        com.k1sak1.goetyawaken.client.model.VindicatorServantArmorModel.LAYER_LOCATION,
+                        com.k1sak1.goetyawaken.client.model.PillagerArmorModel.LAYER_LOCATION,
+                        com.k1sak1.goetyawaken.client.model.PillagerServantArmorModel.LAYER_LOCATION,
+                        com.k1sak1.goetyawaken.client.model.ZombieVindicatorArmorModel.LAYER_LOCATION,
+                        com.k1sak1.goetyawaken.client.model.SkeletonPillagerArmorModel.LAYER_LOCATION,
+                        com.k1sak1.goetyawaken.client.model.CrusherArmorModel.LAYER_LOCATION,
+                        com.k1sak1.goetyawaken.client.model.MountaineerArmorModel.LAYER_LOCATION,
+                        com.k1sak1.goetyawaken.client.model.MountaineerServantArmorModel.LAYER_LOCATION,
+                        com.k1sak1.goetyawaken.client.model.ZombieMountaineerArmorModel.LAYER_LOCATION
+        };
+
+        private static void registerArmorPlateModels() {
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                CrusherArmorModel.LAYER_LOCATION, CrusherArmorModel.createBodyLayer());
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                com.k1sak1.goetyawaken.client.model.VindicatorArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.VindicatorArmorModel.createBodyLayer());
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                com.k1sak1.goetyawaken.client.model.VindicatorServantArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.VindicatorServantArmorModel.createBodyLayer());
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                com.k1sak1.goetyawaken.client.model.ZombieVindicatorArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.ZombieVindicatorArmorModel.createBodyLayer());
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                com.k1sak1.goetyawaken.client.model.PillagerArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.PillagerArmorModel.createBodyLayer());
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                com.k1sak1.goetyawaken.client.model.PillagerServantArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.PillagerServantArmorModel.createBodyLayer());
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                com.k1sak1.goetyawaken.client.model.SkeletonPillagerArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.SkeletonPillagerArmorModel.createBodyLayer());
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                com.k1sak1.goetyawaken.client.model.MountaineerArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.MountaineerArmorModel.createBodyLayer());
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                com.k1sak1.goetyawaken.client.model.MountaineerServantArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.MountaineerServantArmorModel.createBodyLayer());
+                com.k1sak1.goetyawaken.client.renderer.layers.ArmorPlateModels.register(
+                                com.k1sak1.goetyawaken.client.model.ZombieMountaineerArmorModel.LAYER_LOCATION,
+                                com.k1sak1.goetyawaken.client.model.ZombieMountaineerArmorModel.createBodyLayer());
         }
 
         @SubscribeEvent
@@ -124,6 +243,8 @@ public class ClientInit {
                                 MushroomMonstrosityHeadBlockEntityRenderer::new);
                 event.registerBlockEntityRenderer(ModBlockEntities.TOWER_KEEPER_STATUE.get(),
                                 TowerKeeperStatueRenderer::new);
+                event.registerBlockEntityRenderer(ModBlockEntities.APOSTLE_STATUE.get(),
+                                ApostleStatueRenderer::new);
                 event.registerBlockEntityRenderer(ModBlockEntities.CREEPER_STATUE.get(),
                                 CreeperStatueRenderer::new);
                 event.registerBlockEntityRenderer(ModBlockEntities.VILLAGER_STATUE.get(),
@@ -134,16 +255,79 @@ public class ClientInit {
                                 GargoyleStatueRenderer::new);
                 event.registerBlockEntityRenderer(ModBlockEntities.SPIKE_TRAP_BLOCK.get(),
                                 SpikeTrapBlockRenderer::new);
+                event.registerBlockEntityRenderer(ModBlockEntities.THREAT_BANNER.get(),
+                                ThreatBannerRenderer::new);
+                event.registerBlockEntityRenderer(ModBlockEntities.WIGHT_BAIT_BLOCK_ENTITY.get(),
+                                context -> new TriggerBlockRenderer<>(context));
+                event.registerBlockEntityRenderer(ModBlockEntities.ENDERSENT_GENERATOR_BLOCK_ENTITY.get(),
+                                context -> new TriggerBlockRenderer<>(context));
+                event.registerBlockEntityRenderer(ModBlockEntities.PROPHET_GENERATOR_BLOCK_ENTITY.get(),
+                                context -> new TriggerBlockRenderer<>(context));
+                event.registerBlockEntityRenderer(ModBlockEntities.RAVAGER_HUNT_TRIGGER_BLOCK_ENTITY.get(),
+                                context -> new TriggerBlockRenderer<>(context));
+                event.registerBlockEntityRenderer(ModBlockEntities.WRAITH_NECROMANCER_GENERATOR_BLOCK_ENTITY.get(),
+                                context -> new TriggerBlockRenderer<>(context));
+                event.registerBlockEntityRenderer(ModBlockEntities.DROWNED_NECROMANCER_GENERATOR_BLOCK_ENTITY.get(),
+                                context -> new TriggerBlockRenderer<>(context));
+                event.registerBlockEntityRenderer(ModBlockEntities.WILDFIRE_GENERATOR_BLOCK_ENTITY.get(),
+                                context -> new TriggerBlockRenderer<>(context));
+                event.registerBlockEntityRenderer(ModBlockEntities.ELITE_HUNT_TRIGGER_BLOCK_ENTITY.get(),
+                                context -> new TriggerBlockRenderer<>(context));
                 event.registerEntityRenderer(ModEntityType.MOD_SWORD_PROJECTILE.get(),
                                 (rendererManager) -> new ModSwordProjectileRenderer(rendererManager,
                                                 net.minecraft.client.Minecraft.getInstance().getItemRenderer(), 1.0F,
                                                 true));
+                event.registerEntityRenderer(com.Polarice3.Goety.common.entities.ModEntityType.CRUSHER.get(),
+                                ModCrusherRenderer::new);
+                event.registerEntityRenderer(com.Polarice3.Goety.common.entities.ModEntityType.CRUSHER_SERVANT.get(),
+                                ModCrusherServantRenderer::new);
+                event.registerEntityRenderer(net.minecraft.world.entity.EntityType.VINDICATOR,
+                                ModVindicatorRenderer::new);
+                event.registerEntityRenderer(com.Polarice3.Goety.common.entities.ModEntityType.VINDICATOR_SERVANT.get(),
+                                ModVindicatorServantRenderer::new);
+                event.registerEntityRenderer(
+                                com.Polarice3.Goety.common.entities.ModEntityType.ZOMBIE_VINDICATOR_SERVANT.get(),
+                                ModZombieVindicatorRenderer::new);
+                event.registerEntityRenderer(net.minecraft.world.entity.EntityType.PILLAGER,
+                                ModPillagerRenderer::new);
+                event.registerEntityRenderer(com.Polarice3.Goety.common.entities.ModEntityType.PILLAGER_SERVANT.get(),
+                                ModPillagerServantRenderer::new);
+                event.registerEntityRenderer(
+                                com.Polarice3.Goety.common.entities.ModEntityType.SKELETON_PILLAGER_SERVANT.get(),
+                                ModSkeletonPillagerRenderer::new);
+                event.registerEntityRenderer(
+                                com.Polarice3.Goety.common.entities.ModEntityType.MOUNTAINEER_SERVANT.get(),
+                                ModMountaineerServantRenderer::new);
+                event.registerEntityRenderer(ModEntityType.TYPHOON.get(),
+                                com.k1sak1.goetyawaken.client.renderer.TyphoonRenderer::new);
+                event.registerEntityRenderer(ModEntityType.EMERGING_UNDEAD.get(),
+                                com.k1sak1.goetyawaken.client.renderer.EmergingUndeadRenderer::new);
         }
 
         @SubscribeEvent
         public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
                 event.registerSpriteSet(com.k1sak1.goetyawaken.init.ModParticleTypes.RING.get(),
-                                com.k1sak1.goetyawaken.client.particle.RingParticle.RingFactory::new);
+                                com.k1sak1.goetyawaken.common.particle.RingParticle.RingFactory::new);
+                event.registerSpecial(com.k1sak1.goetyawaken.init.ModParticleTypes.SEISMIC_SQUARE.get(),
+                                new com.k1sak1.goetyawaken.common.particle.SeismicSquareParticle.Provider());
+                event.registerSpriteSet(com.k1sak1.goetyawaken.init.ModParticleTypes.SEISMIC_GATHER.get(),
+                                com.k1sak1.goetyawaken.common.particle.SeismicGatherParticle.Provider::new);
+                event.registerSpriteSet(com.k1sak1.goetyawaken.init.ModParticleTypes.EYE_GATHER.get(),
+                                com.k1sak1.goetyawaken.common.particle.EyeGatherParticle.Provider::new);
+                event.registerSpriteSet(com.k1sak1.goetyawaken.init.ModParticleTypes.ALTAR_GATHER.get(),
+                                com.k1sak1.goetyawaken.common.particle.AltarGatherParticle.Provider::new);
+                event.registerSpriteSet(com.k1sak1.goetyawaken.init.ModParticleTypes.SOUL_STREAM.get(),
+                                com.k1sak1.goetyawaken.common.particle.SoulStreamParticle.Provider::new);
+                event.registerSpecial(com.k1sak1.goetyawaken.init.ModParticleTypes.TYPHOON.get(),
+                                new com.k1sak1.goetyawaken.common.particle.TyphoonParticle.Provider());
+                event.registerSpecial(com.k1sak1.goetyawaken.init.ModParticleTypes.TYPHOON_ELEMENT.get(),
+                                new com.k1sak1.goetyawaken.common.particle.TyphoonElementParticle.Provider());
+                event.registerSpriteSet(com.k1sak1.goetyawaken.init.ModParticleTypes.SULFUR_SCORCH.get(),
+                                com.k1sak1.goetyawaken.common.particle.SulfurScorchParticle.Provider::new);
+                event.registerSpecial(com.k1sak1.goetyawaken.init.ModParticleTypes.PROPHET_LIGHTNING.get(),
+                                new com.k1sak1.goetyawaken.common.particle.ProphetLightningParticle.Provider());
+                event.registerSpriteSet(com.k1sak1.goetyawaken.init.ModParticleTypes.HAIL.get(),
+                                com.k1sak1.goetyawaken.common.particle.HailParticle.Provider::new);
         }
 
         @SubscribeEvent
@@ -152,9 +336,27 @@ public class ClientInit {
                         MenuScreens.register(ModContainerTypes.ENDER_ACCESS_LECTERN.get(),
                                         EnderAccessLecternScreen::new);
 
+                        MenuScreens.register(ModContainerTypes.SOUL_BLAST_FURNACE.get(),
+                                        SoulBlastFurnaceScreen::new);
+
+                        MenuScreens.register(ModContainerTypes.ENTITY_FOCUS_BAG.get(),
+                                        EntityFocusBagScreen::new);
+
+                        MenuScreens.register(ModContainerTypes.ANGLER_PANEL.get(),
+                                        com.k1sak1.goetyawaken.client.screen.AnglerPanelScreen::new);
+
                         GATextPipeline.registerHandler(new GAErosionHandler());
 
                         EntityRenderers.register(ModEntityType.PALE_GOLEM_SERVANT.get(), PaleGolemRenderer::new);
+                        EntityRenderers.register(ModEntityType.SNOW_GOLEM_SERVANT.get(),
+                                        SnowGolemServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.SNOW_GOLEM_SNOWBALL.get(),
+                                        context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(
+                                                        context, 1.0F, false));
+                        EntityRenderers.register(ModEntityType.ICE_BALL.get(),
+                                        context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(
+                                                        context, 1.0F, false));
+                        EntityRenderers.register(ModEntityType.MELON_SEED.get(), MelonSeedRenderer::new);
                         EntityRenderers.register(ModEntityType.SILVERFISH_SERVANT.get(),
                                         SilverfishServantRenderer::new);
                         EntityRenderers.register(ModEntityType.CREEPER_SERVANT.get(), CreeperServantRenderer::new);
@@ -188,6 +390,10 @@ public class ClientInit {
                         EntityRenderers.register(ModEntityType.WARDEN_SERVANT.get(), WardenServantRenderer::new);
                         EntityRenderers.register(ModEntityType.WITHER_SERVANT.get(), WitherServantRenderer::new);
                         EntityRenderers.register(ModEntityType.PREACHER_SERVANT.get(), PreacherServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.CURSECHANTER_SERVANT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.CursechanterRenderer::new);
+                        EntityRenderers.register(ModEntityType.CURSECHANTER.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.CursechanterRenderer::new);
                         EntityRenderers.register(ModEntityType.TORMENTOR_SERVANT.get(), TormentorServantRenderer::new);
                         EntityRenderers.register(ModEntityType.ENVIOKER_SERVANT.get(), EnviokerServantRenderer::new);
                         EntityRenderers.register(ModEntityType.ENDERSENT_SERVANT.get(), EndersentServantRenderer::new);
@@ -212,8 +418,20 @@ public class ClientInit {
                                         RoyalguardServantRenderer::new);
                         EntityRenderers.register(ModEntityType.HOSTILE_ROYALGUARD.get(),
                                         com.k1sak1.goetyawaken.client.renderer.illager.HostileRoyalguardRenderer::new);
+                        EntityRenderers.register(ModEntityType.SOUL_BOUND_ROYALGUARD_SERVANT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.SoulBoundRoyalguardServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.SOUL_BOUND_ROYALGUARD.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.SoulBoundRoyalguardRenderer::new);
+                        EntityRenderers.register(ModEntityType.ZOMBIE_ROYAL_GUARD_SERVANT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.undead.zombie.ZombieRoyalGuardServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.ZOMBIE_MOUNTAINEER_SERVANT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.undead.zombie.ZombieMountaineerServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.ZOMBIE_NEO_ILLAGER_SERVANT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.undead.zombie.ZombieNeoIllagerRenderer::new);
                         EntityRenderers.register(ModEntityType.TOWER_GUARD_SERVANT.get(),
                                         com.k1sak1.goetyawaken.client.renderer.illager.TowerGuardServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.SKELETON_TOWER_GUARD_SERVANT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.undead.skeleton.SkeletonTowerGuardServantRenderer::new);
                         EntityRenderers.register(ModEntityType.HOSTILE_TOWER_GUARD.get(),
                                         com.k1sak1.goetyawaken.client.renderer.illager.HostileTowerGuardRenderer::new);
                         EntityRenderers.register(ModEntityType.ZOMBIE_DARKGUARD.get(), ZombieDarkguardRenderer::new);
@@ -228,6 +446,9 @@ public class ClientInit {
                         EntityRenderers.register(ModEntityType.SILVERFISH_EGG.get(), SilverfishEggRenderer::new);
                         EntityRenderers.register(ModEntityType.ENDERMITE_EGG.get(), EndermiteEggRenderer::new);
                         EntityRenderers.register(ModEntityType.GHOST_FIRE_BOLT.get(), GhostFireBoltRenderer::new);
+                        EntityRenderers.register(ModEntityType.CURSECHANTER_PAGE.get(),
+                                        context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(
+                                                        context, 1.25F, false));
                         EntityRenderers.register(ModEntityType.WRAITH_NECROMANCER.get(),
                                         WraithNecromancerRenderer::new);
                         EntityRenderers.register(ModEntityType.PARCHED_NECROMANCER.get(),
@@ -261,7 +482,11 @@ public class ClientInit {
                         EntityRenderers.register(ModEntityType.OBSIDIAN_MONOLITH_SERVANT.get(),
                                         ObsidianMonolithServantRenderer::new);
                         EntityRenderers.register(ModEntityType.SUMMON_APOSTLE_SERVANT.get(),
-                                        SummonApostleServantRenderer::new);
+                                        SummonPresentationRenderer::new);
+                        EntityRenderers.register(ModEntityType.SUMMON_PROPHET.get(),
+                                        SummonPresentationRenderer::new);
+                        EntityRenderers.register(ModEntityType.SUMMON_PROPHET_SERVANT.get(),
+                                        SummonPresentationRenderer::new);
                         EntityRenderers.register(ModEntityType.OMINOUS_PAINTING.get(),
                                         com.k1sak1.goetyawaken.client.renderer.OminousPaintingRenderer::new);
                         EntityRenderers.register(ModEntityType.HOSTILE_GNASHER.get(),
@@ -307,10 +532,20 @@ public class ClientInit {
                         EntityRenderers.register(ModEntityType.PURE_LIGHT.get(), PureLightRenderer::new);
                         EntityRenderers.register(ModEntityType.MUSHROOM_SCATTER_BOMB.get(),
                                         com.Polarice3.Goety.client.render.ScatterBombRenderer::new);
+                        EntityRenderers.register(ModEntityType.NEW_SCATTER_BOMB.get(),
+                                        com.Polarice3.Goety.client.render.ScatterBombRenderer::new);
                         EntityRenderers.register(ModEntityType.SKULL_LORD_SERVANT.get(), SkullLordServantRenderer::new);
                         EntityRenderers.register(ModEntityType.BONE_LORD_SERVANT.get(), BoneLordServantRenderer::new);
                         EntityRenderers.register(ModEntityType.BOUND_SORCERER.get(),
                                         com.k1sak1.goetyawaken.client.renderer.undead.BoundSorcererRenderer::new);
+                        EntityRenderers.register(ModEntityType.BOUND_PREACHER.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.undead.BoundPreacherRenderer::new);
+                        EntityRenderers.register(ModEntityType.BOUND_CURSECHANTER.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.CursechanterRenderer::new);
+                        EntityRenderers.register(ModEntityType.BOUND_ENVIOKER.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.undead.BoundEnviokerRenderer::new);
+                        EntityRenderers.register(ModEntityType.BOUND_MINISTER.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.undead.BoundMinisterRenderer::new);
                         EntityRenderers.register(ModEntityType.SPIDER_CREEDER.get(), SpiderCreederRenderer::new);
                         EntityRenderers.register(ModEntityType.HOSTILE_SPIDER_CREEDER.get(),
                                         SpiderCreederRenderer::new);
@@ -323,11 +558,20 @@ public class ClientInit {
                                         TowerWitchRenderer::new);
                         EntityRenderers.register(ModEntityType.TOWER_WITCH_SERVANT.get(),
                                         TowerWitchServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.WITCH_LARGE_BREW.get(),
+                                        WitchLargeBrewRenderer::new);
+                        EntityRenderers.register(ModEntityType.WITCH_POTION_POOL.get(),
+                                        WitchPotionPoolRenderer::new);
+                        EntityRenderers.register(ModEntityType.WITCH_POTION_FIELD.get(),
+                                        WitchPotionFieldRenderer::new);
+                        EntityRenderers.register(ModEntityType.WITCH_ICE_SPIKE.get(),
+                                        WitchIceSpikeRenderer::new);
                         EntityRenderers.register(ModEntityType.CORRUPTED_SLIME.get(),
                                         CorruptedSlimeRenderer::new);
                         EntityRenderers.register(ModEntityType.CORRUPTED_SOUL_BOLT.get(),
                                         CorruptedSoulBoltRenderer::new);
                         EntityRenderers.register(ModEntityType.BOULDER_CLUSTER.get(), BoulderClusterRenderer::new);
+                        EntityRenderers.register(ModEntityType.ROCK_CLUSTER.get(), BoulderClusterRenderer::new);
                         EntityRenderers.register(ModEntityType.NAMELESS_BOLT.get(), NamelessBoltRenderer::new);
                         EntityRenderers.register(ModEntityType.FLYING_AXE.get(), FlyingAxeRenderer::new);
                         EntityRenderers.register(ModEntityType.RUBY_SORCERER.get(),
@@ -382,11 +626,20 @@ public class ClientInit {
                                                 LegionerServantRenderer::new);
                         }
 
+                        if (ModLoadedUtil.isModLoaded(ModLoadedUtil.IMMERSIVE_ENGINEERING)) {
+                                EntityRenderers.register(ModIntegrationRegistry.BULWARK_SERVANT.get(),
+                                                BulwarkServantRenderer::new);
+                                EntityRenderers.register(ModIntegrationRegistry.COMMANDO_SERVANT.get(),
+                                                CommandoServantRenderer::new);
+                                EntityRenderers.register(ModIntegrationRegistry.FUSILIER_SERVANT.get(),
+                                                FusilierServantRenderer::new);
+                        }
+
                         CuriosRendererRegistry.register(
                                         com.k1sak1.goetyawaken.common.items.ModItems.SWELLING_PENDANT.get(),
                                         () -> new WearRenderer(
                                                         new ResourceLocation(GoetyAwaken.MODID,
-                                                                        "textures/entity/swelling_pendant.png"),
+                                                                        "textures/entity/misc/swelling_pendant.png"),
                                                         new MiscCuriosModel(Minecraft.getInstance().getEntityModels()
                                                                         .bakeLayer(ModModelLayer.AMULET))));
 
@@ -404,6 +657,68 @@ public class ClientInit {
                                 EntityRenderers.register(ModIntegrationRegistry.STALKER_SERVANT.get(),
                                                 StalkerServantRenderer::new);
                         }
+
+                        if (ModLoadedUtil.isModLoaded(ModLoadedUtil.IMITATOR)) {
+                                EntityRenderers.register(ModIntegrationRegistry.IMITATOR_SERVANT.get(),
+                                                ImitatorServantRenderer::new);
+                        }
+
+                        if (ModLoadedUtil.isModLoaded(ModLoadedUtil.HUNTERS_RETURN)) {
+                                EntityRenderers.register(ModIntegrationRegistry.HUNTER_SERVANT.get(),
+                                                com.k1sak1.goetyawaken.client.renderer.ally.Integration.HunterServantRenderer::new);
+                        }
+
+
+                        EntityRenderers.register(ModEntityType.BLASTING_WRAITH.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.undead.BlastingWraithRenderer::new);
+                        EntityRenderers.register(ModEntityType.SEISMIC_MONOLITH.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.SeismicMonolithRenderer::new);
+                        EntityRenderers.register(ModEntityType.SEISMIC_WAVE.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.NoopEntityRenderer::new);
+                        EntityRenderers.register(ModEntityType.TREMOR_BLOCK.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.TremorBlockRenderer::new);
+                        EntityRenderers.register(ModEntityType.PROPHET.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.ProphetRenderer::new);
+                        EntityRenderers.register(ModEntityType.PROPHET_SERVANT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.ProphetServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.RIFT_EYE.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.RiftEyeRenderer::new);
+                        EntityRenderers.register(ModEntityType.SULFUR_BEAM.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.SulfurBeamRenderer::new);
+                        EntityRenderers.register(ModEntityType.FIRE_RAIN.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.NoopEntityRenderer::new);
+                        EntityRenderers.register(ModEntityType.FIRE_RAIN_FIREBALL.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.NoopEntityRenderer::new);
+                        EntityRenderers.register(ModEntityType.FIRE_RAIN_ARROW.get(),
+                                        com.Polarice3.Goety.client.render.DeathArrowRenderer::new);
+                        EntityRenderers.register(ModEntityType.ADVANCED_LIGHTNING_TRAP.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.NoopEntityRenderer::new);
+                        EntityRenderers.register(ModEntityType.ADVANCED_LIGHTNING_FIELD.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.NoopEntityRenderer::new);
+                        EntityRenderers.register(ModEntityType.ANGLER_SERVANT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.AnglerServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.ANGLER_FISHING_HOOK.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.AnglerFishingHookRenderer::new);
+                        EntityRenderers.register(ModEntityType.FANG_MASTER.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.FangMasterRenderer::new);
+                        EntityRenderers.register(ModEntityType.FANG_MASTER_SERVANT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.FangMasterServantRenderer::new);
+                        EntityRenderers.register(ModEntityType.BOUND_FANG_MASTER.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.illager.BoundFangMasterRenderer::new);
+                        EntityRenderers.register(ModEntityType.FANG_TRAP.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.FangTrapRenderer::new);
+                        EntityRenderers.register(ModEntityType.FANG_TRAP_ARROW.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.FangTrapArrowRenderer::new);
+                        EntityRenderers.register(ModEntityType.RITUAL_CIRCLE.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.RitualCircleRenderer::new);
+                        EntityRenderers.register(ModEntityType.AURA_CIRCLE.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.RitualCircleRenderer::new);
+                        EntityRenderers.register(ModEntityType.FANG_SERPENT.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.NoopEntityRenderer::new);
+                        EntityRenderers.register(ModEntityType.FANG_VORTEX.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.NoopEntityRenderer::new);
+                        EntityRenderers.register(ModEntityType.SHADOW_FANG.get(),
+                                        com.k1sak1.goetyawaken.client.renderer.ShadowFangRenderer::new);
                 });
         }
 }

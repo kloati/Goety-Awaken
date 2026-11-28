@@ -1,0 +1,17 @@
+{
+  "name": "重甲兵仆从",
+  "icon": "immersiveengineering:chemthrower",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:immersiveengineering_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "重甲兵披挂厚重护甲，一手举盾，一手拖着化学喷射器。他们行进迟缓，却能把成片的火焰与毒雾泼向敌阵。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:bulwark_servant",
+      "text": "将皇家守卫带到以焦炉、沉浸工程高炉、合金窑与工业发酵机环绕的不祥火炬旁，并在祭坛基座上供上一具化学喷射器，即可训练为重甲兵仆从。$(br)$(9)需要安装沉浸工程模组"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package com.k1sak1.goetyawaken.common.entities.ally;
 
 import com.k1sak1.goetyawaken.config.AttributesConfig;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractCreeperServant;
 import com.k1sak1.goetyawaken.init.ModEffects;
 import com.k1sak1.goetyawaken.init.ModSounds;
 import com.Polarice3.Goety.client.particles.ModParticleTypes;

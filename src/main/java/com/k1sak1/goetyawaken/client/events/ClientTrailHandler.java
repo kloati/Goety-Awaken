@@ -1,13 +1,18 @@
 package com.k1sak1.goetyawaken.client.events;
 
 import com.k1sak1.goetyawaken.client.renderer.TrailRenderPipeline;
+import com.k1sak1.goetyawaken.client.renderer.trail.HaloTrailRibbon;
 import com.k1sak1.goetyawaken.client.renderer.trail.TrailPosition;
 import com.k1sak1.goetyawaken.common.entities.ally.Sprites;
+import com.k1sak1.goetyawaken.common.entities.ai.prophet.IProphet;
+import com.k1sak1.goetyawaken.common.entities.hostile.illager.prophet.RiftEye;
 import com.k1sak1.goetyawaken.common.entities.projectiles.ExplosiveArrow;
 import com.k1sak1.goetyawaken.common.entities.projectiles.ModSwordProjectile;
 import com.k1sak1.goetyawaken.common.entities.projectiles.NamelessBolt;
 import com.k1sak1.goetyawaken.common.entities.projectiles.GiantGhastFireball;
 import com.k1sak1.goetyawaken.common.entities.projectiles.TrackingFireball;
+import com.k1sak1.goetyawaken.common.entities.projectiles.FireRainArrow;
+import com.k1sak1.goetyawaken.common.entities.projectiles.WitchLargeBrew;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -19,6 +24,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import java.util.List;
 import java.util.WeakHashMap;
 
 @Mod.EventBusSubscriber(value = Dist.CLIENT)
@@ -31,6 +37,10 @@ public class ClientTrailHandler {
     public static TrailRenderPipeline.TrailTaskManager trackingFireballTrailManager;
     public static TrailRenderPipeline.TrailTaskManager spritesTrailManager;
     public static TrailRenderPipeline.TrailTaskManager spritesCoreTrailManager;
+    public static TrailRenderPipeline.TrailTaskManager fireRainTrailManager;
+    public static TrailRenderPipeline.TrailTaskManager prophetHaloTrailManager;
+    public static TrailRenderPipeline.TrailTaskManager riftEyeHaloTrailManager;
+    public static TrailRenderPipeline.TrailTaskManager witchBrewTrailManager;
     private static final WeakHashMap<ExplosiveArrow, Boolean> registeredArrows = new WeakHashMap<>();
 
     public static void clearAllTrailManagers() {
@@ -65,6 +75,22 @@ public class ClientTrailHandler {
         if (spritesCoreTrailManager != null) {
             spritesCoreTrailManager.clearTasks();
             spritesCoreTrailManager = null;
+        }
+        if (fireRainTrailManager != null) {
+            fireRainTrailManager.clearTasks();
+            fireRainTrailManager = null;
+        }
+        if (prophetHaloTrailManager != null) {
+            prophetHaloTrailManager.clearTasks();
+            prophetHaloTrailManager = null;
+        }
+        if (riftEyeHaloTrailManager != null) {
+            riftEyeHaloTrailManager.clearTasks();
+            riftEyeHaloTrailManager = null;
+        }
+        if (witchBrewTrailManager != null) {
+            witchBrewTrailManager.clearTasks();
+            witchBrewTrailManager = null;
         }
         registeredArrows.clear();
     }
@@ -102,6 +128,18 @@ public class ClientTrailHandler {
             }
             if (spritesCoreTrailManager == null) {
                 spritesCoreTrailManager = TrailRenderPipeline.TrailTaskManager.create();
+            }
+            if (fireRainTrailManager == null) {
+                fireRainTrailManager = TrailRenderPipeline.TrailTaskManager.create();
+            }
+            if (prophetHaloTrailManager == null) {
+                prophetHaloTrailManager = TrailRenderPipeline.TrailTaskManager.create();
+            }
+            if (riftEyeHaloTrailManager == null) {
+                riftEyeHaloTrailManager = TrailRenderPipeline.TrailTaskManager.create();
+            }
+            if (witchBrewTrailManager == null) {
+                witchBrewTrailManager = TrailRenderPipeline.TrailTaskManager.create();
             }
 
             lightTexture.turnOnLightLayer();
@@ -156,6 +194,39 @@ public class ClientTrailHandler {
                             spritesCoreTrailManager.queueTrailTask(new SpritesCoreTrailTask(sprites));
                         }
                     }
+                    if (entity instanceof FireRainArrow fireArrow && !fireArrow.isRemoved()) {
+                        updateFireRainArrowTrailPoints(fireArrow, event.getPartialTick());
+
+                        if (!fireArrow.getPublicTrailPoints().isEmpty()) {
+                            fireRainTrailManager.queueTrailTask(new FireRainArrowTrailTask(fireArrow));
+                        }
+                    }
+                    if (entity instanceof IProphet prophet && !prophet.prophetMob().isRemoved()) {
+                        if (prophet.prophetIsAnimation(IProphet.PROPHET_BEAM)
+                                || prophet.prophetIsAnimation(IProphet.PROPHET_BLAST_FIRE)) {
+                            if (ProphetHaloTrails.hasTrails(prophet)) {
+                                prophetHaloTrailManager.queueTrailTask(new ProphetHaloTrailTask(prophet));
+                            }
+                        } else {
+                            ProphetHaloTrails.clear(prophet);
+                        }
+                    }
+                    if (entity instanceof RiftEye eye && !eye.isRemoved()) {
+                        if (eye.getStage() <= 1 && !eye.isDecorative()) {
+                            if (RiftEyeHaloTrails.hasTrails(eye)) {
+                                riftEyeHaloTrailManager.queueTrailTask(new RiftEyeHaloTrailTask(eye));
+                            }
+                        } else {
+                            RiftEyeHaloTrails.clear(eye);
+                        }
+                    }
+                    if (entity instanceof WitchLargeBrew brew && !brew.isRemoved()) {
+                        updateWitchBrewTrailPoints(brew, event.getPartialTick());
+
+                        if (!brew.getPublicTrailPoints().isEmpty()) {
+                            witchBrewTrailManager.queueTrailTask(new WitchBrewTrailTask(brew));
+                        }
+                    }
 
                 }
                 explosiveArrowTrailManager.executeTrailRendering(event.getPoseStack());
@@ -166,6 +237,10 @@ public class ClientTrailHandler {
                 trackingFireballTrailManager.executeTrailRendering(event.getPoseStack());
                 spritesTrailManager.executeTrailRendering(event.getPoseStack());
                 spritesCoreTrailManager.executeTrailRendering(event.getPoseStack());
+                fireRainTrailManager.executeTrailRendering(event.getPoseStack());
+                prophetHaloTrailManager.executeTrailRendering(event.getPoseStack());
+                riftEyeHaloTrailManager.executeTrailRendering(event.getPoseStack());
+                witchBrewTrailManager.executeTrailRendering(event.getPoseStack());
             }
 
             event.getPoseStack().popPose();
@@ -295,6 +370,17 @@ public class ClientTrailHandler {
                             sprites.getPublicTrailPoints().clear();
                         }
                     }
+                    if (entity instanceof FireRainArrow fireArrow && fireArrow.isRemoved()) {
+                        synchronized (fireArrow.getPublicTrailPoints()) {
+                            fireArrow.getPublicTrailPoints().clear();
+                        }
+                    }
+                    if (entity instanceof IProphet prophet && prophet.prophetMob().isRemoved()) {
+                        ProphetHaloTrails.clear(prophet);
+                    }
+                    if (entity instanceof RiftEye eye && eye.isRemoved()) {
+                        RiftEyeHaloTrails.clear(eye);
+                    }
 
                 }
                 if (explosiveArrowTrailManager != null && !explosiveArrowTrailManager.pendingTasks.isEmpty()) {
@@ -323,6 +409,18 @@ public class ClientTrailHandler {
                 }
                 if (spritesCoreTrailManager != null && !spritesCoreTrailManager.pendingTasks.isEmpty()) {
                     spritesCoreTrailManager.pendingTasks
+                            .forEach(TrailRenderPipeline.TrailTaskManager.TrailRenderTask::onTick);
+                }
+                if (fireRainTrailManager != null && !fireRainTrailManager.pendingTasks.isEmpty()) {
+                    fireRainTrailManager.pendingTasks
+                            .forEach(TrailRenderPipeline.TrailTaskManager.TrailRenderTask::onTick);
+                }
+                if (prophetHaloTrailManager != null && !prophetHaloTrailManager.pendingTasks.isEmpty()) {
+                    prophetHaloTrailManager.pendingTasks
+                            .forEach(TrailRenderPipeline.TrailTaskManager.TrailRenderTask::onTick);
+                }
+                if (riftEyeHaloTrailManager != null && !riftEyeHaloTrailManager.pendingTasks.isEmpty()) {
+                    riftEyeHaloTrailManager.pendingTasks
                             .forEach(TrailRenderPipeline.TrailTaskManager.TrailRenderTask::onTick);
                 }
             }
@@ -595,6 +693,58 @@ public class ClientTrailHandler {
         }
     }
 
+    private static void updateFireRainArrowTrailPoints(FireRainArrow arrow, float partialTicks) {
+        if (arrow.getPublicTrailPoints().isEmpty()) {
+            return;
+        }
+
+        if (!arrow.hasTrail()) {
+            return;
+        }
+
+        synchronized (arrow.getPublicTrailPoints()) {
+            double x = net.minecraft.util.Mth.lerp(partialTicks, arrow.xOld, arrow.getX());
+            double y = net.minecraft.util.Mth.lerp(partialTicks, arrow.yOld, arrow.getY());
+            double z = net.minecraft.util.Mth.lerp(partialTicks, arrow.zOld, arrow.getZ());
+            arrow.getPublicTrailPoints().set(0, new TrailPosition(
+                    new net.minecraft.world.phys.Vec3(x, y, z), 0));
+            for (int i = arrow.getPublicTrailPoints().size() - 1; i >= 1; i--) {
+                TrailPosition point = arrow.getPublicTrailPoints().get(i);
+                if (point.getPosition().distanceToSqr(arrow.getPublicTrailPoints().get(i - 1).getPosition()) < 4) {
+                    arrow.getPublicTrailPoints().set(i,
+                            point.interpolate(arrow.getPublicTrailPoints().get(i - 1), partialTicks));
+                } else {
+                    arrow.getPublicTrailPoints().set(i, new TrailPosition(
+                            arrow.getPublicTrailPoints().get(i - 1).getPosition()));
+                }
+            }
+        }
+    }
+
+    private static void updateWitchBrewTrailPoints(WitchLargeBrew brew, float partialTicks) {
+        if (brew.getPublicTrailPoints().isEmpty()) {
+            return;
+        }
+
+        synchronized (brew.getPublicTrailPoints()) {
+            double x = net.minecraft.util.Mth.lerp(partialTicks, brew.xOld, brew.getX());
+            double y = net.minecraft.util.Mth.lerp(partialTicks, brew.yOld, brew.getY()) + 0.22D;
+            double z = net.minecraft.util.Mth.lerp(partialTicks, brew.zOld, brew.getZ());
+            brew.getPublicTrailPoints().set(0, new TrailPosition(
+                    new net.minecraft.world.phys.Vec3(x, y, z), 0));
+            for (int i = brew.getPublicTrailPoints().size() - 1; i >= 1; i--) {
+                TrailPosition point = brew.getPublicTrailPoints().get(i);
+                if (point.getPosition().distanceToSqr(brew.getPublicTrailPoints().get(i - 1).getPosition()) < 4) {
+                    brew.getPublicTrailPoints().set(i,
+                            point.interpolate(brew.getPublicTrailPoints().get(i - 1), partialTicks));
+                } else {
+                    brew.getPublicTrailPoints().set(i, new TrailPosition(
+                            brew.getPublicTrailPoints().get(i - 1).getPosition()));
+                }
+            }
+        }
+    }
+
     private static float[] getSpritesVariantColor(Sprites sprites) {
         return switch (sprites.getVariant()) {
             case 0 -> new float[] { 0.3F, 0.5F, 1.0F }; // storm: electric blue
@@ -656,6 +806,133 @@ public class ClientTrailHandler {
                 synchronized (sprites.getPublicTrailPoints()) {
                     sprites.getPublicTrailPoints().clear();
                 }
+            }
+        }
+    }
+
+    private record FireRainArrowTrailTask(FireRainArrow arrow)
+            implements TrailRenderPipeline.TrailTaskManager.TrailRenderTask {
+        @Override
+        public void executeTask(PoseStack matrix, TrailRenderPipeline.TrailBufferBuilder builder) {
+            if (!arrow.getPublicTrailPoints().isEmpty()) {
+                builder.withLight(15728880);
+                builder.withColor(0.85F, 0.1F, 0.08F, 0.55F);
+                builder.withRenderType(TrailRenderPipeline.getGlowingTrailRenderType());
+                builder.renderTrailPath(matrix, arrow.getPublicTrailPoints(), f -> (1.0F - f) * 0.22F, f -> {
+                });
+                builder.withLight(15728880);
+                builder.withColor(0.02F, 0.0F, 0.0F, 0.9F);
+                builder.withRenderType(TrailRenderPipeline.getDarkCoreRenderType());
+                builder.renderTrailPath(matrix, arrow.getPublicTrailPoints(), f -> (1.0F - f) * 0.1F, f -> {
+                });
+            }
+        }
+
+        @Override
+        public void onTick() {
+            if (Minecraft.getInstance().isPaused())
+                return;
+            if (arrow.isRemoved()) {
+                synchronized (arrow.getPublicTrailPoints()) {
+                    arrow.getPublicTrailPoints().clear();
+                }
+            }
+        }
+    }
+
+    private record WitchBrewTrailTask(WitchLargeBrew brew)
+            implements TrailRenderPipeline.TrailTaskManager.TrailRenderTask {
+        @Override
+        public void executeTask(PoseStack matrix, TrailRenderPipeline.TrailBufferBuilder builder) {
+            if (!brew.getPublicTrailPoints().isEmpty()) {
+                int color = brew.getColor();
+                float red = ((color >> 16) & 0xFF) / 255.0F;
+                float green = ((color >> 8) & 0xFF) / 255.0F;
+                float blue = (color & 0xFF) / 255.0F;
+                builder.withLight(15728880);
+                builder.withColor(red, green, blue, 0.55F);
+                builder.withRenderType(TrailRenderPipeline.getGlowingTrailRenderType());
+                builder.renderTrailPath(matrix, brew.getPublicTrailPoints(), f -> (1.0F - f) * 0.12F, f -> {
+                });
+            }
+        }
+
+        @Override
+        public void onTick() {
+            if (Minecraft.getInstance().isPaused())
+                return;
+            if (brew.isRemoved()) {
+                synchronized (brew.getPublicTrailPoints()) {
+                    brew.getPublicTrailPoints().clear();
+                }
+            }
+        }
+    }
+
+    private record ProphetHaloTrailTask(IProphet prophet)
+            implements TrailRenderPipeline.TrailTaskManager.TrailRenderTask {
+        private static final float[][] COLORS = {
+                { 1.0F, 0.78F, 0.28F },
+                { 1.0F, 0.32F, 0.12F },
+                { 0.8F, 0.14F, 0.1F },
+                { 1.0F, 0.5F, 0.2F }
+        };
+
+        @Override
+        public void executeTask(PoseStack matrix, TrailRenderPipeline.TrailBufferBuilder builder) {
+            for (int i = 0; i < ProphetHaloTrails.HALO_COUNT; ++i) {
+                List<TrailPosition> points = ProphetHaloTrails.get(prophet, i);
+                if (points == null || points.size() < 2) {
+                    continue;
+                }
+                float[] color = COLORS[i];
+                builder.withLight(15728880);
+                builder.withColor(color[0], color[1], color[2], 0.55F);
+                builder.withRenderType(TrailRenderPipeline.getGlowingTrailRenderType());
+                HaloTrailRibbon.render(matrix, points, builder);
+            }
+        }
+
+        @Override
+        public void onTick() {
+            if (Minecraft.getInstance().isPaused())
+                return;
+            if (prophet.prophetMob().isRemoved()) {
+                ProphetHaloTrails.clear(prophet);
+            }
+        }
+    }
+
+    private record RiftEyeHaloTrailTask(RiftEye eye)
+            implements TrailRenderPipeline.TrailTaskManager.TrailRenderTask {
+        private static final float[][] COLORS = {
+                { 1.0F, 0.25F, 0.18F },
+                { 0.9F, 0.12F, 0.1F },
+                { 0.72F, 0.08F, 0.08F },
+                { 1.0F, 0.32F, 0.2F }
+        };
+
+        @Override
+        public void executeTask(PoseStack matrix, TrailRenderPipeline.TrailBufferBuilder builder) {
+            for (int i = 0; i < RiftEyeHaloTrails.HALO_COUNT; ++i) {
+                List<TrailPosition> points = RiftEyeHaloTrails.get(eye, i);
+                if (points == null || points.size() < 2) {
+                    continue;
+                }
+                float[] color = COLORS[i];
+                builder.withLight(15728880);
+                builder.withColor(color[0], color[1], color[2], 0.55F);
+                builder.withRenderType(TrailRenderPipeline.getGlowingTrailRenderType());
+                HaloTrailRibbon.render(matrix, points, builder);
+            }
+        }
+
+        @Override
+        public void onTick() {
+            if (Minecraft.getInstance().isPaused())
+                return;
+            if (eye.isRemoved()) {
+                RiftEyeHaloTrails.clear(eye);
             }
         }
     }

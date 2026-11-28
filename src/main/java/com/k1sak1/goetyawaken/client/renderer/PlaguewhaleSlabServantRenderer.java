@@ -10,9 +10,9 @@ import net.minecraft.world.entity.monster.ElderGuardian;
 
 public class PlaguewhaleSlabServantRenderer extends ToxifinServantRenderer {
    public static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-         "textures/entity/plaguewhale.png");
+         "textures/entity/mob/aquatic/plaguewhale/plaguewhale.png");
    public static final ResourceLocation HOSTILE_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-         "textures/entity/plaguewhale_origin.png");
+         "textures/entity/mob/aquatic/plaguewhale/plaguewhale_origin.png");
 
    public PlaguewhaleSlabServantRenderer(EntityRendererProvider.Context renderContext,
          ModelLayerLocation modelLayer) {

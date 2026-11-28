@@ -105,6 +105,7 @@ public class GiantGhast extends SummonedFlying implements IAutoRideable {
     private int heatHealTimer = 0;
 
     private int summonTimer = 0;
+    private int summonCooldown = 0;
 
     public int outpouringTick = 0;
     public int outpouringCooldown = 0;
@@ -318,6 +319,9 @@ public class GiantGhast extends SummonedFlying implements IAutoRideable {
             }
             if (this.outpouringCooldown > 0) {
                 this.outpouringCooldown--;
+            }
+            if (this.summonCooldown > 0) {
+                this.summonCooldown--;
             }
             if (this.isOutpouring() && this.outpouringTick > 0) {
                 this.outpouringTick--;
@@ -731,8 +735,27 @@ public class GiantGhast extends SummonedFlying implements IAutoRideable {
         float threshold = maxHealth * 0.25F;
         while (this.accumulatedDamage >= threshold) {
             this.accumulatedDamage -= threshold;
-            this.performRandomSummon();
+            if (this.getSummonCooldown() <= 0 && this.countNearbyMinions() < 7) {
+                this.performRandomSummon();
+                this.setSummonCooldown(100);
+            }
         }
+    }
+
+    private int countNearbyMinions() {
+        java.util.function.Predicate<Entity> predicate = entity -> entity.isAlive()
+                && entity instanceof com.Polarice3.Goety.api.entities.IOwned owned
+                && owned.getTrueOwner() == this;
+        return this.level().getEntitiesOfClass(LivingEntity.class,
+                this.getBoundingBox().inflate(64.0D, 16.0D, 64.0D), predicate).size();
+    }
+
+    public int getSummonCooldown() {
+        return this.summonCooldown;
+    }
+
+    public void setSummonCooldown(int summonCooldown) {
+        this.summonCooldown = summonCooldown;
     }
 
     private void checkHeatHeal() {
@@ -898,6 +921,7 @@ public class GiantGhast extends SummonedFlying implements IAutoRideable {
         }
         compound.putInt("OutpouringTick", this.outpouringTick);
         compound.putInt("OutpouringCooldown", this.outpouringCooldown);
+        compound.putInt("SummonCool", this.summonCooldown);
         compound.putBoolean("IsOutpouring", this.isOutpouring());
         compound.putBoolean("GhastAutonomous", this.isAutonomous());
     }
@@ -916,6 +940,9 @@ public class GiantGhast extends SummonedFlying implements IAutoRideable {
         this.stun = compound.getInt("Stun");
         this.outpouringTick = compound.getInt("OutpouringTick");
         this.outpouringCooldown = compound.getInt("OutpouringCooldown");
+        if (compound.contains("SummonCool")) {
+            this.summonCooldown = compound.getInt("SummonCool");
+        }
         this.setOutpouring(compound.getBoolean("IsOutpouring"));
         if (compound.contains("GhastAutonomous")) {
             this.setAutonomous(compound.getBoolean("GhastAutonomous"));

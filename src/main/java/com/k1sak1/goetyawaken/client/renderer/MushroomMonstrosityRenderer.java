@@ -23,19 +23,19 @@ public class MushroomMonstrosityRenderer
         extends MobRenderer<MushroomMonstrosity, MushroomMonstrosityModel<MushroomMonstrosity>> {
 
     private static final ResourceLocation FRIENDLY_TEXTURES = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/servants/mushroom_monstrosity/mushroom_monstrosity.png");
+            "textures/entity/mob/golem/mushroom_monstrosity/mushroom_monstrosity.png");
     private static final ResourceLocation HOSTILE_TEXTURES = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/servants/mushroom_monstrosity/mooshroom_monstrosity_hostile.png");
+            "textures/entity/mob/golem/mushroom_monstrosity/mooshroom_monstrosity_hostile.png");
     private static final ResourceLocation EYES = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/servants/mushroom_monstrosity/mushroom_monstrosity_eyes.png");
+            "textures/entity/mob/golem/mushroom_monstrosity/mushroom_monstrosity_eyes.png");
     private static final ResourceLocation GLOW = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/servants/mushroom_monstrosity/mushroom_monstrosity_glow.png");
+            "textures/entity/mob/golem/mushroom_monstrosity/mushroom_monstrosity_glow.png");
     private static final ResourceLocation GLOW2 = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/servants/mushroom_monstrosity/mushroom_monstrosity_glow2.png");
+            "textures/entity/mob/golem/mushroom_monstrosity/mushroom_monstrosity_glow2.png");
     private static final ResourceLocation GLOW3 = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/servants/mushroom_monstrosity/mushroom_monstrosity_glow3.png");
+            "textures/entity/mob/golem/mushroom_monstrosity/mushroom_monstrosity_glow3.png");
     private static final ResourceLocation DEATH = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/servants/mushroom_monstrosity/mushroom_monstrosity_death.png");
+            "textures/entity/mob/golem/mushroom_monstrosity/mushroom_monstrosity_death.png");
 
     public MushroomMonstrosityRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn,
@@ -112,7 +112,7 @@ public class MushroomMonstrosityRenderer
     public static class GlowEyesLayer
             extends EyesLayer<MushroomMonstrosity, MushroomMonstrosityModel<MushroomMonstrosity>> {
         private static final ResourceLocation EYES = new ResourceLocation(GoetyAwaken.MODID,
-                "textures/entity/servants/mushroom_monstrosity/mushroom_monstrosity_eyes.png");
+                "textures/entity/mob/golem/mushroom_monstrosity/mushroom_monstrosity_eyes.png");
 
         public GlowEyesLayer(
                 RenderLayerParent<MushroomMonstrosity, MushroomMonstrosityModel<MushroomMonstrosity>> p_116981_) {

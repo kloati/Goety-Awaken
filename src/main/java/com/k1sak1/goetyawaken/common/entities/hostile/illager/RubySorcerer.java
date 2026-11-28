@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -30,10 +31,13 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+
 import com.Polarice3.Goety.common.network.ModServerBossInfo;
+import com.k1sak1.goetyawaken.GoetyAwaken;
 import javax.annotation.Nullable;
 
-public class RubySorcerer extends HuntingIllagerEntity implements SorcererSpellCaster {
+public class RubySorcerer extends HuntingIllagerEntity implements SorcererSpellCaster, RangedAttackMob {
     protected static final EntityDataAccessor<Byte> IS_CASTING_SPELL = SynchedEntityData.defineId(RubySorcerer.class,
             EntityDataSerializers.BYTE);
     protected static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(RubySorcerer.class,
@@ -225,6 +229,13 @@ public class RubySorcerer extends HuntingIllagerEntity implements SorcererSpellC
         }
         if (this.bossInfo != null) {
             this.bossInfo.addPlayer(player);
+        GoetyAwaken.PROXY.addBossBar(this.bossInfo.getId(), this);
+        if (this.getServer() != null) {
+            GoetyAwaken.network.sendTo(player,
+                    new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                            this.bossInfo.getId(), this, false,
+                            com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_RUBY_SORCERER));
+        }
         }
     }
 
@@ -236,6 +247,13 @@ public class RubySorcerer extends HuntingIllagerEntity implements SorcererSpellC
         }
         if (this.bossInfo != null) {
             this.bossInfo.removePlayer(player);
+GoetyAwaken.PROXY.removeBossBar(this.bossInfo.getId(), this);
+if (this.getServer() != null) {
+    GoetyAwaken.network.sendTo(player,
+            new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                    this.bossInfo.getId(), this, true,
+                    com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_RUBY_SORCERER));
+}
         }
     }
 
@@ -335,6 +353,11 @@ public class RubySorcerer extends HuntingIllagerEntity implements SorcererSpellC
 
     @Override
     public void applyRaidBuffs(int arg0, boolean arg1) {
+
+    }
+
+    @Override
+    public void performRangedAttack(LivingEntity p_33317_, float p_33318_) {
 
     }
 }

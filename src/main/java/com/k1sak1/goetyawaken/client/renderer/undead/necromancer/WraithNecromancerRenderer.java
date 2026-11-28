@@ -16,9 +16,9 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class WraithNecromancerRenderer
         extends MobRenderer<WraithNecromancer, WraithNecromancerModel<WraithNecromancer>> {
     private static final ResourceLocation WRAITH_NECROMANCER_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/necromancer/wraith_necromancer.png");
+            "textures/entity/mob/undead/necromancer/wraith_necromancer.png");
     private static final ResourceLocation WRAITH_NECROMANCER_GLOW_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/necromancer/wraith_necromancer_glow.png");
+            "textures/entity/mob/undead/necromancer/wraith_necromancer_glow.png");
 
     public WraithNecromancerRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn,

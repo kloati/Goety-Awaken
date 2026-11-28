@@ -1,7 +1,15 @@
 package com.k1sak1.goetyawaken.common.entities.ally.illager;
 
 import com.Polarice3.Goety.api.entities.IOwned;
+import com.Polarice3.Goety.client.particles.CircleExplodeParticleOption;
+import com.Polarice3.Goety.client.particles.DustCloudParticleOption;
 import com.Polarice3.Goety.client.particles.ModParticleTypes;
+import com.Polarice3.Goety.client.particles.ShockwaveParticleOption;
+import com.Polarice3.Goety.client.particles.SmashParticleOption;
+import com.Polarice3.Goety.client.particles.SphereExplodeParticleOption;
+import com.Polarice3.Goety.client.particles.SwirlCloudParticleOption;
+import com.Polarice3.Goety.client.particles.VerticalCircleExplodeParticleOption;
+import com.Polarice3.Goety.client.particles.WindGatherParticleOption;
 import com.Polarice3.Goety.common.effects.GoetyEffects;
 import com.Polarice3.Goety.common.entities.ModEntityType;
 import com.Polarice3.Goety.common.entities.ai.SurroundGoal;
@@ -10,7 +18,19 @@ import com.Polarice3.Goety.common.entities.hostile.servants.Damned;
 import com.Polarice3.Goety.common.entities.hostile.servants.Inferno;
 import com.Polarice3.Goety.common.entities.hostile.servants.Malghast;
 import com.Polarice3.Goety.common.entities.neutral.Owned;
+import com.k1sak1.goetyawaken.common.entities.ai.apostle.ApostleExtraSpellGoal;
+import com.k1sak1.goetyawaken.common.entities.ai.apostle.ApostleSpellHelper;
+import com.k1sak1.goetyawaken.common.entities.ai.apostle.ApostleFocusCastGoal;
+import com.k1sak1.goetyawaken.common.entities.ai.apostle.ApostleLightningTrapHelper;
+import com.k1sak1.goetyawaken.common.magic.focus.ApostleFocusCaster;
+import com.k1sak1.goetyawaken.common.magic.focus.FocusBagHandler;
+import com.k1sak1.goetyawaken.common.magic.focus.FocusBagHolder;
+import com.k1sak1.goetyawaken.common.magic.focus.FocusBagUtil;
+import com.k1sak1.goetyawaken.common.magic.focus.FocusCastState;
+import com.k1sak1.goetyawaken.common.magic.sorcerer.SorcererSpellData;
 import com.k1sak1.goetyawaken.common.entities.ally.ObsidianMonolithServant;
+import com.k1sak1.goetyawaken.common.entities.neutral.SpellCastingCultistServant;
+import com.k1sak1.goetyawaken.common.ritual.NetherConversionTask;
 import com.Polarice3.Goety.common.entities.neutral.ZPiglinServant;
 import com.Polarice3.Goety.common.entities.projectiles.*;
 import com.Polarice3.Goety.common.entities.util.*;
@@ -23,6 +43,7 @@ import com.Polarice3.Goety.config.AttributesConfig;
 import com.Polarice3.Goety.config.MobsConfig;
 import com.Polarice3.Goety.init.ModSounds;
 import com.k1sak1.goetyawaken.Config;
+import com.k1sak1.goetyawaken.common.container.EntityFocusBagMenu;
 import com.Polarice3.Goety.utils.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -34,6 +55,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -50,6 +72,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -78,6 +101,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.piston.MovingPistonBlock;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.PathFinder;
@@ -86,6 +110,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -93,7 +118,8 @@ import java.util.EnumSet;
 import java.util.UUID;
 import java.util.function.Predicate;
 
-public class ApostleServant extends SpellCastingCultistServant implements RangedAttackMob {
+public class ApostleServant extends SpellCastingCultistServant implements RangedAttackMob,
+        com.k1sak1.goetyawaken.common.entities.ai.apostle.IApostle, ApostleFocusCaster, FocusBagHolder {
     private int hitTimes;
     private int coolDown;
     private int tornadoCoolDown;
@@ -116,9 +142,20 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
     private static final UUID SPEED_MODIFIER_MONOLITH_UUID = UUID.fromString("ba1294fc-8f77-42aa-89cc-96a28c163fa1");
     private static final AttributeModifier SPEED_MODIFIER_MONOLITH = new AttributeModifier(SPEED_MODIFIER_MONOLITH_UUID,
             "Monoliths speed penalty", -0.05D, AttributeModifier.Operation.ADDITION);
+    private static final int NETHER_CONVERSION_FLAG = 16;
+    private static final int NETHER_CONVERSION_DURATION = 600;
+    private static final int NETHER_CONVERSION_COOLDOWN = 12000;
+    private static final double NETHER_CONVERSION_CLOUD_HEIGHT = 16.0D;
+    private static final int NETHER_CONVERSION_RADIUS = 8;
+    private long netherConversionEnd;
+    private long netherConversionCooldownEnd;
+    private final FocusBagHandler focusBag = new FocusBagHandler(10, this::isFocusAllowed);
+    private final FocusCastState focusCastState = new FocusCastState();
+    private final SorcererSpellData spellData = new SorcererSpellData();
+    private boolean focusBagDropped;
     protected static final EntityDataAccessor<Byte> BOSS_FLAGS = SynchedEntityData.defineId(ApostleServant.class,
             EntityDataSerializers.BYTE);
-    public Predicate<Owned> ZOMBIE_MINIONS = (owned) -> {
+    public Predicate<Owned> ZOMBIE_SERVANTS = (owned) -> {
         return owned instanceof ZPiglinServant && owned.getTrueOwner() == this;
     };
     private final Predicate<LivingEntity> MONOLITHS = (livingEntity) -> {
@@ -145,82 +182,6 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
     public DamageSource deathBlow = this.damageSources().generic();
     public NetherSpreaderUtil netherSpreaderUtil = NetherSpreaderUtil.createLevelSpreader();
 
-    private void summonArmoredZombiePiglin(LivingEntity target) {
-        if (!Config.apostleSummonArmoredZombiePiglin)
-            return;
-
-        ServerLevel serverLevel = (ServerLevel) this.level();
-        RandomSource random = this.random;
-        boolean isInNether = this.isInNether();
-        boolean isPhase2 = this.isSecondPhase();
-        boolean isHardDifficulty = this.level().getDifficulty() == Difficulty.HARD;
-        EntityType<? extends com.Polarice3.Goety.common.entities.neutral.ZPiglinServant> entityType = isPhase2
-                ? com.Polarice3.Goety.common.entities.ModEntityType.ZPIGLIN_BRUTE_SERVANT.get()
-                : com.Polarice3.Goety.common.entities.ModEntityType.ZPIGLIN_SERVANT.get();
-        com.Polarice3.Goety.common.entities.neutral.ZPiglinServant zombiePiglin = entityType.create(serverLevel);
-        if (zombiePiglin != null) {
-            BlockPos.MutableBlockPos blockPos = this.blockPosition().mutable();
-            blockPos.move(
-                    random.nextInt(6) - random.nextInt(6),
-                    0,
-                    random.nextInt(6) - random.nextInt(6));
-            BlockPos finalPos = BlockFinder.SummonRadius(blockPos, zombiePiglin, serverLevel, 5);
-            zombiePiglin.moveTo(finalPos, 0.0F, 0.0F);
-            if (zombiePiglin instanceof com.Polarice3.Goety.api.entities.IOwned) {
-                ((com.Polarice3.Goety.api.entities.IOwned) zombiePiglin).setTrueOwner(this);
-            }
-            EquipmentSlot[] armorSlots = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
-                    EquipmentSlot.FEET };
-
-            for (EquipmentSlot slot : armorSlots) {
-                ItemStack armor;
-                if (isHardDifficulty) {
-                    switch (slot) {
-                        case HEAD -> armor = new ItemStack(net.minecraft.world.item.Items.NETHERITE_HELMET);
-                        case CHEST -> armor = new ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE);
-                        case LEGS -> armor = new ItemStack(net.minecraft.world.item.Items.NETHERITE_LEGGINGS);
-                        case FEET -> armor = new ItemStack(net.minecraft.world.item.Items.NETHERITE_BOOTS);
-                        default -> armor = ItemStack.EMPTY;
-                    }
-                } else {
-                    switch (slot) {
-                        case HEAD -> armor = new ItemStack(net.minecraft.world.item.Items.GOLDEN_HELMET);
-                        case CHEST -> armor = new ItemStack(net.minecraft.world.item.Items.GOLDEN_CHESTPLATE);
-                        case LEGS -> armor = new ItemStack(net.minecraft.world.item.Items.GOLDEN_LEGGINGS);
-                        case FEET -> armor = new ItemStack(net.minecraft.world.item.Items.GOLDEN_BOOTS);
-                        default -> armor = ItemStack.EMPTY;
-                    }
-                }
-                if (!armor.isEmpty()) {
-                    EnchantmentHelper.enchantItem(serverLevel.random, armor, 15 + serverLevel.random.nextInt(10),
-                            false);
-                    armor.enchant(Enchantments.BINDING_CURSE, 1);
-                    armor.enchant(Enchantments.VANISHING_CURSE, 1);
-                }
-                zombiePiglin.setItemSlot(slot, armor);
-            }
-            zombiePiglin.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, -1, 1, false, false, true));
-            zombiePiglin.finalizeSpawn(serverLevel,
-                    serverLevel.getCurrentDifficultyAt(finalPos),
-                    MobSpawnType.MOB_SUMMONED, null, null);
-            if (isPhase2 && isHardDifficulty) {
-                ItemStack weapon = new ItemStack(Items.NETHERITE_AXE);
-                EnchantmentHelper.enchantItem(serverLevel.random, weapon, 15 + serverLevel.random.nextInt(10), false);
-                weapon.enchant(Enchantments.BINDING_CURSE, 1);
-                weapon.enchant(Enchantments.VANISHING_CURSE, 1);
-                zombiePiglin.setItemSlot(EquipmentSlot.MAINHAND, weapon);
-                zombiePiglin.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
-            }
-
-            if (target != null) {
-                zombiePiglin.setTarget(target);
-            }
-            com.Polarice3.Goety.common.entities.util.SummonCircle summonCircle = new com.Polarice3.Goety.common.entities.util.SummonCircle(
-                    this.level(), finalPos, zombiePiglin, true, true, this);
-            this.level().addFreshEntity(summonCircle);
-        }
-    }
-
     public ApostleServant(EntityType<? extends SpellCastingCultistServant> type, Level worldIn) {
         super(type, worldIn);
         this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
@@ -236,8 +197,10 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(9, new ApostleConvertVillagerGoal(this));
+        this.goalSelector.addGoal(1, new ApostleExtraSpellGoal(this));
         this.goalSelector.addGoal(1, new SecondPhaseIndicator());
         this.goalSelector.addGoal(1, new StrafeCastGoal<>(this));
+        this.goalSelector.addGoal(2, new ApostleFocusCastGoal(this));
         this.goalSelector.addGoal(2, new ApostleServantBowGoal<>(this, 30.0F));
         this.goalSelector.addGoal(3, new CastingSpellGoal());
         this.goalSelector.addGoal(3, new FireballSpellGoal());
@@ -368,6 +331,9 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         pCompound.putBoolean("settingSecondPhase", this.isSettingUpSecond());
         pCompound.putBoolean("regen", this.regen);
         pCompound.putBoolean("upgraded", this.isApostleUpgraded);
+        pCompound.putLong("NetherConversionEnd", this.netherConversionEnd);
+        pCompound.putLong("NetherConversionCooldownEnd", this.netherConversionCooldownEnd);
+        pCompound.put("GoetyAwakenFocusBag", this.focusBag.serializeNBT());
     }
 
     public void readAdditionalSaveData(CompoundTag pCompound) {
@@ -391,6 +357,19 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         this.TitleEffect(this.titleNumber);
         this.setSecondPhase(pCompound.getBoolean("secondPhase"));
         this.setSettingUpSecond(pCompound.getBoolean("settingSecondPhase"));
+        this.netherConversionEnd = pCompound.getLong("NetherConversionEnd");
+        this.netherConversionCooldownEnd = pCompound.getLong("NetherConversionCooldownEnd");
+        if (pCompound.contains("GoetyAwakenFocusBag")) {
+            this.focusBag.deserializeNBT(pCompound.getCompound("GoetyAwakenFocusBag"));
+        }
+        if (this.netherConversionEnd > 0L) {
+            this.setNetherConverting(true);
+            if (!this.level().isClientSide) {
+                this.setNoAi(true);
+                this.setCasting(true);
+                this.spellTicks = 0;
+            }
+        }
     }
 
     protected boolean isAffectedByFluids() {
@@ -406,6 +385,12 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
     // }
 
     public void die(DamageSource cause) {
+        if (!this.level().isClientSide) {
+            this.clearFocusCastState();
+            if (this.isNetherConverting()) {
+                this.cancelNetherConversion();
+            }
+        }
         if (this.deathTime > 0) {
             super.die(cause);
             if (this.isDeadOrDying() && !this.canRevive(cause)) {
@@ -430,6 +415,12 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
                         if (itemEntity != null) {
                             itemEntity.setExtendedLifetime();
                         }
+                    }
+                    if (!this.focusBagDropped && !FocusBagUtil.isEmpty(this.focusBag)) {
+                        this.focusBagDropped = true;
+                        ItemStack focusBagDrop = FocusBagUtil.createDrop(this.focusBag);
+                        FocusBagUtil.clear(this.focusBag);
+                        FocusBagUtil.dropToOwner(this, this.getTrueOwner(), focusBagDrop);
                     }
                 }
             }
@@ -528,6 +519,9 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
 
     @Override
     public void remove(RemovalReason p_146834_) {
+        if (!this.level().isClientSide && this.isNetherConverting()) {
+            this.cancelNetherConversion();
+        }
         if (!this.level().isClientSide) {
             ServerLevel ServerLevel = (ServerLevel) this.level();
             if (ServerLevel.getLevelData().isThundering() && Config.APOSTLE_SECOND_PHASE_THUNDER_STORM.get()) {
@@ -592,6 +586,76 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
 
     public int getTitleNumber() {
         return this.titleNumber;
+    }
+
+    @Override
+    public void setFocusCastVisual(int spellTypeId) {
+        this.setSpellType(SpellCastingCultistServant.SpellType.getFromId(spellTypeId));
+    }
+
+    @Override
+    public FocusBagHandler getFocusBag() {
+        return this.focusBag;
+    }
+
+    @Override
+    public Mob self() {
+        return this;
+    }
+
+    @Override
+    public FocusCastState getFocusCastState() {
+        return this.focusCastState;
+    }
+
+    @Override
+    public SorcererSpellData getSpellData() {
+        return this.spellData;
+    }
+
+    @Override
+    public Component getFocusBagTitle() {
+        return Component.translatable("container.goetyawaken.entity_focus_bag", this.getDisplayName());
+    }
+
+    @Override
+    public boolean isFocusCastBlocked() {
+        return ApostleFocusCaster.super.isFocusCastBlocked() || this.isNetherConverting();
+    }
+
+    private void clearFocusCastState() {
+        this.setCasting(false);
+        this.setSpellType(SpellCastingCultistServant.SpellType.NONE);
+        this.spellData.virtualWand = ItemStack.EMPTY;
+        this.spellData.castingTime = 0;
+        this.spellData.spellUseTimeRemaining = 0;
+        this.focusCastState.clear();
+    }
+
+    private float malghastChance() {
+        return Config.apostleMalghastChanceScaling
+                ? Math.min(0.85F, 0.25F + 0.075F * this.difficultyLevel())
+                : 0.25F;
+    }
+
+    private float hellCloudRadius() {
+        return Config.apostleHellCloudRadiusScaling
+                ? Math.min(6.0F, 2.0F + 0.5F * this.difficultyLevel())
+                : (this.isSecondPhase() ? 4.0F : 2.0F);
+    }
+
+    private int tornadoCap() {
+        return Config.apostleTornadoCapScaling && this.difficultyLevel() >= 3 ? 2 : 1;
+    }
+
+    private float teleportTrapRadius() {
+        return Config.apostleTeleportFireBlastScaling
+                ? 1.5F + 0.3F * this.difficultyLevel()
+                : (this.level().getDifficulty() == Difficulty.HARD || this.isInNether() ? 3.0F : 1.5F);
+    }
+
+    private float teleportTrapExtraDamage() {
+        return Config.apostleTeleportFireBlastScaling ? 0.75F * this.difficultyLevel() : 0.0F;
     }
 
     public void TitleEffect(Integer integer) {
@@ -675,6 +739,66 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         return this.getBossFlag(1);
     }
 
+    @Override
+    public Mob apostleMob() {
+        return this;
+    }
+
+    @Override
+    public boolean apostleSecondPhase() {
+        return this.isSecondPhase();
+    }
+
+    @Override
+    public boolean apostleInNether() {
+        return this.isInNether();
+    }
+
+    @Override
+    public boolean apostleCasting() {
+        return this.isCasting();
+    }
+
+    @Override
+    public void apostleSetCasting(boolean casting) {
+        this.setCasting(casting);
+    }
+
+    @Override
+    public boolean apostleSettingUpSecond() {
+        return this.isSettingUpSecond();
+    }
+
+    @Override
+    public boolean apostleAboutToShoot() {
+        return false;
+    }
+
+    @Override
+    public int apostleTeleportTime() {
+        return 0;
+    }
+
+    @Override
+    public LivingEntity apostleTarget() {
+        return this.getTarget();
+    }
+
+    @Override
+    public boolean apostleIsSpellcasting() {
+        return this.isSpellcasting();
+    }
+
+    @Override
+    public void apostleSetSpellType(com.Polarice3.Goety.common.entities.hostile.cultists.SpellCastingCultist.SpellType spellType) {
+        this.setSpellType(SpellCastingCultistServant.SpellType.valueOf(spellType.name()));
+    }
+
+    @Override
+    public int apostlePiglinEnchantLevel(RandomSource random) {
+        return 15 + random.nextInt(10);
+    }
+
     public void setSettingUpSecond(boolean settingupSecond) {
         this.setBossFlag(2, settingupSecond);
     }
@@ -699,13 +823,166 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         return this.getBossFlag(8);
     }
 
+    public boolean isNetherConverting() {
+        return this.getBossFlag(NETHER_CONVERSION_FLAG);
+    }
+
+    private void setNetherConverting(boolean converting) {
+        this.setBossFlag(NETHER_CONVERSION_FLAG, converting);
+    }
+
+    private long getNetherConversionCooldownTicks() {
+        return Math.max(0L, this.netherConversionCooldownEnd - this.level().getGameTime());
+    }
+
+    private boolean isIdleForNetherConversion() {
+        return !this.isDeadOrDying() && this.getTarget() == null && !this.isCasting()
+                && !this.isSpellcasting() && !this.isSettingUpSecond();
+    }
+
+    private void startNetherConversion() {
+        this.netherConversionEnd = this.level().getGameTime() + NETHER_CONVERSION_DURATION;
+        this.netherConversionCooldownEnd = 0L;
+        this.setNetherConverting(true);
+        this.setTarget(null);
+        this.getNavigation().stop();
+        this.setCasting(true);
+        this.setNoAi(true);
+        this.spellTicks = 0;
+        this.setSpellType(SpellType.NONE);
+        this.playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.0F, 0.5F);
+    }
+
+    private void tickNetherConversion() {
+        if (!this.isAlive() || this.isDeadOrDying()) {
+            this.cancelNetherConversion();
+            return;
+        }
+        long gameTime = this.level().getGameTime();
+        if (this.netherConversionEnd > 0L && gameTime >= this.netherConversionEnd) {
+            this.finishNetherConversion();
+            return;
+        }
+        super.setTarget(null);
+        this.getNavigation().stop();
+        if (gameTime % 50L == 0L) {
+            this.spawnNetherConversionShockwave();
+        }
+        if (gameTime % 10L == 0L) {
+            this.spawnNetherConversionWindGather();
+        }
+        this.spawnNetherConversionClouds();
+    }
+
+    private void spawnNetherConversionShockwave() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        ColorUtil colorUtil = new ColorUtil(ChatFormatting.DARK_RED);
+        serverLevel.sendParticles(
+                new ShockwaveParticleOption(colorUtil.red, colorUtil.green, colorUtil.blue, 5.0F, 0, true),
+                this.getX(), this.getEyeY(), this.getZ(), 0, 0.0D, 0.0D, 0.0D, 0.0D);
+    }
+
+    private void spawnNetherConversionWindGather() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        double dx = this.random.nextDouble() * (double) (this.random.nextBoolean() ? 1 : -1);
+        double dz = this.random.nextDouble() * (double) (this.random.nextBoolean() ? 1 : -1);
+        serverLevel.sendParticles(
+                new WindGatherParticleOption(new ColorUtil(ChatFormatting.DARK_RED), 7, 0.3F, 90, this.getId()),
+                this.getX() + dx, this.getY() + (double) this.getBbHeight(), this.getZ() + dz, 1, 0.0D, 0.0D, 0.0D,
+                0.0D);
+    }
+
+    private void spawnNetherConversionClouds() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        Vec3 skyVec = new Vec3(this.getX(), this.getY() + NETHER_CONVERSION_CLOUD_HEIGHT, this.getZ());
+        if (!this.level().canSeeSky(this.blockPosition().above())) {
+            skyVec = this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, this.blockPosition()).getCenter()
+                    .add(0.0D, NETHER_CONVERSION_CLOUD_HEIGHT, 0.0D);
+        }
+        if (!this.level().isEmptyBlock(BlockPos.containing(skyVec))) {
+            return;
+        }
+        this.sendConversionCloud(serverLevel, skyVec, false, 2.0D);
+        this.sendConversionCloud(serverLevel, skyVec, true, 6.0D);
+        this.sendConversionCloud(serverLevel, skyVec, false, 10.0D);
+    }
+
+    private void sendConversionCloud(ServerLevel serverLevel, Vec3 skyVec, boolean reversed, double radius) {
+        float size = 2.0F * (this.random.nextFloat() + 1.0F);
+        float time = MathHelper.degreesToRadian(this.random.nextFloat() * 360.0F);
+        float speed = 0.001F + this.random.nextFloat() * 0.05F;
+        ServerParticleUtil.sendAlwaysVisibleParticles(serverLevel,
+                new SwirlCloudParticleOption(this.getId(), reversed, size, radius, time, speed, 0.0F, skyVec),
+                skyVec.x, skyVec.y, skyVec.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+    }
+
+    private void finishNetherConversion() {
+        this.setNetherConverting(false);
+        this.setNoAi(false);
+        this.setCasting(false);
+        this.setTarget(null);
+        this.netherConversionEnd = 0L;
+        this.netherConversionCooldownEnd = this.level().getGameTime() + NETHER_CONVERSION_COOLDOWN;
+        if (this.level() instanceof ServerLevel serverLevel) {
+            this.spawnNetherConversionFinishParticles(serverLevel);
+            NetherConversionTask.start(serverLevel, this.blockPosition(), NETHER_CONVERSION_RADIUS);
+            serverLevel.playSound(null, this.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.get(),
+                    this.getSoundSource(), 1.0F, 0.5F);
+        }
+    }
+
+    private void spawnNetherConversionFinishParticles(ServerLevel serverLevel) {
+        ColorUtil colorUtil = new ColorUtil(0xff0000);
+        Vec3 vec3 = this.position();
+        float explosionRadius = 6.0F;
+        serverLevel.sendParticles(new SmashParticleOption(colorUtil, explosionRadius * 2.0F, explosionRadius, 1.0F, 30),
+                vec3.x, vec3.y + 0.5D, vec3.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        ColorUtil blackColor = new ColorUtil(0x000000);
+        serverLevel.sendParticles(new VerticalCircleExplodeParticleOption(blackColor.red(), blackColor.green(),
+                blackColor.blue(), explosionRadius * 2.0F, 1),
+                vec3.x, vec3.y + 0.5D, vec3.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        serverLevel.sendParticles(new CircleExplodeParticleOption(blackColor.red(), blackColor.green(),
+                blackColor.blue(), explosionRadius * 2.0F, 1),
+                vec3.x, vec3.y + 0.5D, vec3.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        org.joml.Vector3f dustColor = new org.joml.Vector3f(Vec3.fromRGB24(0x333333).toVector3f());
+        DustCloudParticleOption dustCloudOption = new DustCloudParticleOption(dustColor, explosionRadius);
+        for (int i = 0; i < 3; ++i) {
+            ServerParticleUtil.circularParticles(serverLevel, dustCloudOption, vec3.x, vec3.y + 0.5D, vec3.z, 0, 0.14D,
+                    0, explosionRadius);
+        }
+        serverLevel.sendParticles(new SphereExplodeParticleOption(colorUtil.red(), colorUtil.green(), colorUtil.blue(),
+                explosionRadius * 2.0F, 1),
+                vec3.x, vec3.y + 0.5D, vec3.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        serverLevel.sendParticles(ParticleTypes.FLAME, vec3.x, vec3.y + 0.5D, vec3.z, 60, 2.0D, 0.5D, 2.0D, 0.15D);
+        serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, vec3.x, vec3.y + 0.5D, vec3.z, 40, 2.5D, 0.5D, 2.5D,
+                0.05D);
+    }
+
+    private void cancelNetherConversion() {
+        this.setNetherConverting(false);
+        this.setNoAi(false);
+        this.setCasting(false);
+        this.netherConversionEnd = 0L;
+        this.netherConversionCooldownEnd = 0L;
+    }
+
     protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficulty) {
-        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+        this.setItemSlot(EquipmentSlot.MAINHAND, Config.apostleDefaultDarkNetheriteBow
+                ? new ItemStack(com.k1sak1.goetyawaken.common.items.ModItems.DARK_NETHERITE_BOW.get())
+                : new ItemStack(Items.BOW));
     }
 
     public CultistServantArmPose getArmPose() {
         if (this.isDeadOrDying()) {
             return CultistServantArmPose.DYING;
+        } else if (this.isNetherConverting()) {
+            return CultistServantArmPose.SPELL_AND_WEAPON;
         } else if (this.getMainHandItem().getItem() instanceof BowItem) {
             if (this.isAggressive() && !this.isSpellcasting() && !this.isSettingUpSecond()) {
                 return CultistServantArmPose.BOW_AND_ARROW;
@@ -719,6 +996,14 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         } else {
             return CultistServantArmPose.CROSSED;
         }
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (this.isNetherConverting() && target != null) {
+            return;
+        }
+        super.setTarget(target);
     }
 
     public boolean isFiring() {
@@ -838,6 +1123,14 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
             return false;
         }
 
+        if (this.isNetherConverting()) {
+            float trueAmount = this.isInNether() ? pAmount / 2.0F : pAmount;
+            if (this.isDeadOrDying()) {
+                this.deathBlow = pSource;
+            }
+            return super.hurt(pSource, trueAmount);
+        }
+
         if (this.isSettingUpSecond()) {
             return false;
         }
@@ -881,6 +1174,10 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             amount = Math.min(initialAmount, AttributesConfig.ApostleDamageCap.get().floatValue());
         }
+        if (this.isNetherConverting()) {
+            super.actuallyHurt(source, amount);
+            return;
+        }
         if (this.moddedInvul <= 0) {
             super.actuallyHurt(source, amount);
             if (source.getEntity() != null) {
@@ -913,7 +1210,7 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
                 boolean flag = true;
                 double d3 = this.getX() + (this.getRandom().nextDouble() - 0.5D) * 32.0D;
                 double d4 = this.getY();
-                if (this.getTarget() != null) {
+                if (this.getTarget() != null && this.getTarget().level() == this.level()) {
                     d4 = this.getTarget().getY();
                 }
                 double d5 = this.getZ() + (this.getRandom().nextDouble() - 0.5D) * 32.0D;
@@ -933,6 +1230,9 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
     }
 
     private void teleportTowardstarget(Entity entity) {
+        if (entity == null || entity.isRemoved() || entity.level() != this.level()) {
+            return;
+        }
         if (!this.level().isClientSide() && this.isAlive() && !this.isSettingUpSecond()) {
             this.prevX = this.getX();
             this.prevY = this.getY();
@@ -970,6 +1270,7 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
                     this.stuckTime = 0;
                     this.level().broadcastEntityEvent(this, (byte) 100);
                     this.level().gameEvent(GameEvent.TELEPORT, this.position(), GameEvent.Context.of(this));
+                    this.spawnTeleportTrap();
                     if (!this.isSilent()) {
                         this.level().playSound((Player) null, this.prevX, this.prevY, this.prevZ,
                                 ModSounds.APOSTLE_TELEPORT.get(), this.getSoundSource(), 1.0F, 1.0F);
@@ -988,29 +1289,24 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         this.stuckTime = 0;
         this.level().broadcastEntityEvent(this, (byte) 100);
         this.level().gameEvent(GameEvent.TELEPORT, this.position(), GameEvent.Context.of(this));
-        if (this.isSecondPhase()) {
-            if (this.getTarget() != null) {
-                if (this.level().getDifficulty() == Difficulty.HARD || this.isInNether()) {
-                    FireBlastTrap fireBlastTrap = new FireBlastTrap(this.level(), this.prevX, this.prevY + 0.25D,
-                            this.prevZ);
-                    fireBlastTrap.setOwner(this);
-                    fireBlastTrap.setAreaOfEffect(3.0F);
-                    this.level().addFreshEntity(fireBlastTrap);
-                } else {
-                    FireBlastTrap fireBlastTrap = new FireBlastTrap(this.level(), this.prevX, this.prevY + 0.25D,
-                            this.prevZ);
-                    fireBlastTrap.setOwner(this);
-                    fireBlastTrap.setAreaOfEffect(1.5F);
-                    this.level().addFreshEntity(fireBlastTrap);
-                }
-            }
-        }
+        this.spawnTeleportTrap();
         if (!this.isSilent()) {
             this.level().playSound((Player) null, this.prevX, this.prevY, this.prevZ,
                     ModSounds.APOSTLE_TELEPORT.get(),
                     this.getSoundSource(), 1.0F, 1.0F);
             this.playSound(ModSounds.APOSTLE_TELEPORT.get(), 1.0F, 1.0F);
         }
+    }
+
+    private void spawnTeleportTrap() {
+        if (!this.isSecondPhase() || this.getTarget() == null) {
+            return;
+        }
+        FireBlastTrap fireBlastTrap = new FireBlastTrap(this.level(), this.prevX, this.prevY + 0.25D, this.prevZ);
+        fireBlastTrap.setOwner(this);
+        fireBlastTrap.setAreaOfEffect(this.teleportTrapRadius());
+        fireBlastTrap.setExtraDamage(this.teleportTrapExtraDamage());
+        this.level().addFreshEntity(fireBlastTrap);
     }
 
     public void handleEntityEvent(byte pId) {
@@ -1059,7 +1355,63 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide) {
+            this.focusCastState.tick();
+            this.tickPeriodicFireBlastTrap();
+        }
         this.floatApostleServant();
+    }
+
+    private void tickPeriodicFireBlastTrap() {
+        if (!Config.apostleNetherPeriodicFireBlast || !(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (!this.isInNether() || !this.isSecondPhase() || this.difficultyLevel() < 3
+                || this.isSettingUpSecond()) {
+            return;
+        }
+        if (this.tickCount % 20 != 0 || this.random.nextFloat() >= 0.5F) {
+            return;
+        }
+        int cap = 12;
+        int count = this.level().getEntitiesOfClass(FireBlastTrap.class,
+                this.getBoundingBox().inflate(64.0D), trap -> trap.getOwner() == this).size();
+        if (count >= cap) {
+            return;
+        }
+        int spawns = 1 + this.difficultyLevel() / 3;
+        LivingEntity target = this.getTarget();
+        double baseX = target != null ? target.getX() : this.getX();
+        double baseY = target != null ? target.getY() + 1.0D : this.getY() + 1.0D;
+        double baseZ = target != null ? target.getZ() : this.getZ();
+        for (int i = 0; i < spawns && count + i < cap; i++) {
+            double angle = this.random.nextDouble() * Math.PI * 2.0D;
+            double distance = 6.0D + this.random.nextDouble() * 10.0D;
+            BlockPos ground = findGround(serverLevel, baseX + Math.cos(angle) * distance, baseY,
+                    baseZ + Math.sin(angle) * distance);
+            if (ground == null) {
+                continue;
+            }
+            FireBlastTrap trap = new FireBlastTrap(serverLevel, ground.getX() + 0.5D, ground.getY(),
+                    ground.getZ() + 0.5D);
+            trap.setOwner(this);
+            trap.setAreaOfEffect(this.teleportTrapRadius());
+            trap.setExtraDamage(this.teleportTrapExtraDamage());
+            serverLevel.addFreshEntity(trap);
+        }
+    }
+
+    private static BlockPos findGround(ServerLevel level, double x, double y, double z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(Mth.floor(x), Mth.floor(y), Mth.floor(z));
+        int minBuildHeight = level.getMinBuildHeight();
+        while (pos.getY() > minBuildHeight && !level.getBlockState(pos).blocksMotion()
+                && level.getFluidState(pos).isEmpty()) {
+            pos.move(Direction.DOWN);
+        }
+        if (pos.getY() <= minBuildHeight) {
+            return null;
+        }
+        return pos.immutable().above();
     }
 
     public boolean isInNether() {
@@ -1068,6 +1420,10 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
 
     public void aiStep() {
         super.aiStep();
+        if (!this.level().isClientSide && this.isNetherConverting()) {
+            this.tickNetherConversion();
+            return;
+        }
         if (this.moddedInvul > 0) {
             --this.moddedInvul;
         }
@@ -1377,19 +1733,26 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
                 if (MobUtil.isInRain(target)) {
                     int count = 100 * (this.random.nextInt(5) + 1);
                     if (this.tickCount % count == 0) {
-                        BlockPos.MutableBlockPos blockpos$mutable = new BlockPos.MutableBlockPos(target.getX(),
-                                target.getY(), target.getZ());
+                        if (Config.apostleAdvancedLightningTrap) {
+                            if (this.level() instanceof ServerLevel serverLevel) {
+                                ApostleLightningTrapHelper.spawn(serverLevel, this, this, target.getX(),
+                                        target.getY() + 1.0D, target.getZ());
+                            }
+                        } else {
+                            BlockPos.MutableBlockPos blockpos$mutable = new BlockPos.MutableBlockPos(target.getX(),
+                                    target.getY(), target.getZ());
 
-                        while (blockpos$mutable.getY() > this.level().getMinBuildHeight()
-                                && !this.level().getBlockState(blockpos$mutable).blocksMotion()) {
-                            blockpos$mutable.move(Direction.DOWN);
+                            while (blockpos$mutable.getY() > this.level().getMinBuildHeight()
+                                    && !this.level().getBlockState(blockpos$mutable).blocksMotion()) {
+                                blockpos$mutable.move(Direction.DOWN);
+                            }
+
+                            LightningTrap lightningTrap = new LightningTrap(this.level(), blockpos$mutable.getX(),
+                                    blockpos$mutable.getY() + 1, blockpos$mutable.getZ());
+                            lightningTrap.setOwner(this);
+                            lightningTrap.setDuration(50);
+                            this.level().addFreshEntity(lightningTrap);
                         }
-
-                        LightningTrap lightningTrap = new LightningTrap(this.level(), blockpos$mutable.getX(),
-                                blockpos$mutable.getY() + 1, blockpos$mutable.getZ());
-                        lightningTrap.setOwner(this);
-                        lightningTrap.setDuration(50);
-                        this.level().addFreshEntity(lightningTrap);
                     }
                 }
             }
@@ -1598,6 +1961,11 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
     abstract class CastingGoal extends UseSpellGoal {
 
         @Override
+        public boolean canUse() {
+            return super.canUse() && !ApostleServant.this.isCasting();
+        }
+
+        @Override
         public boolean canContinueToUse() {
             return super.canContinueToUse() && !ApostleServant.this.isSettingUpSecond();
         }
@@ -1605,6 +1973,9 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         public void start() {
             super.start();
             ApostleServant.this.setCasting(true);
+            if (!Config.apostleCastKeepsBowDraw && ApostleServant.this.isUsingItem()) {
+                ApostleServant.this.stopUsingItem();
+            }
         }
 
         public void stop() {
@@ -1693,7 +2064,9 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         @Override
         public boolean canUse() {
             int j = ApostleServant.this.level()
-                    .getEntitiesOfClass(Owned.class, ApostleServant.this.getBoundingBox().inflate(64.0D), MALGHASTS)
+                    .getEntitiesOfClass(Owned.class, ApostleServant.this.getBoundingBox().inflate(64.0D),
+                            MALGHASTS.and(owned -> !owned.getPersistentData()
+                                    .getBoolean(ApostleSpellHelper.CONVERTED_MALGHAST_TAG)))
                     .size();
             int h = ApostleServant.this.level()
                     .getEntitiesOfClass(Damned.class, ApostleServant.this.getBoundingBox().inflate(64.0D))
@@ -1861,11 +2234,7 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
                 LivingEntity livingentity = ApostleServant.this.getTarget();
                 if (livingentity != null) {
                     HellCloud hellCloud = new HellCloud(ApostleServant.this.level(), ApostleServant.this, livingentity);
-                    if (ApostleServant.this.isSecondPhase()) {
-                        hellCloud.setRadius(4.0F);
-                    } else {
-                        hellCloud.setRadius(2.0F);
-                    }
+                    hellCloud.setRadius(ApostleServant.this.hellCloudRadius());
                     hellCloud.setLifeSpan(1200);
                     ApostleServant.this.level().addFreshEntity(hellCloud);
                     ApostleServant.this.postSpellCast();
@@ -1916,7 +2285,8 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
                 RandomSource r = ApostleServant.this.random;
                 if (livingentity != null) {
                     if (r.nextBoolean()) {
-                        if (ApostleServant.this.isSecondPhase() && r.nextFloat() <= 0.25F) {
+                        if (ApostleServant.this.isSecondPhase()
+                                && r.nextFloat() <= ApostleServant.this.malghastChance()) {
                             int k = (12 + r.nextInt(12)) * (r.nextBoolean() ? -1 : 1);
                             int l = (12 + r.nextInt(12)) * (r.nextBoolean() ? -1 : 1);
                             BlockPos.MutableBlockPos blockpos$mutable = ApostleServant.this.blockPosition().mutable()
@@ -1938,6 +2308,8 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
                             }
                             summonedentity.setTrueOwner(ApostleServant.this);
                             summonedentity.setLimitedLife(60 * (90 + ApostleServant.this.level().random.nextInt(180)));
+                            summonedentity.getPersistentData()
+                                    .putBoolean(ApostleSpellHelper.CONVERTED_MALGHAST_TAG, true);
                             SummonCircle summonCircle = new SummonCircle(ApostleServant.this.level(), blockpos$mutable,
                                     summonedentity, true, false, ApostleServant.this);
                             ApostleServant.this.level().addFreshEntity(summonCircle);
@@ -1960,30 +2332,38 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
                         for (int p = 0; p < p0 + r.nextInt(1 + p0); ++p) {
                             int k = (12 + r.nextInt(12)) * (r.nextBoolean() ? -1 : 1);
                             int l = (12 + r.nextInt(12)) * (r.nextBoolean() ? -1 : 1);
-                            Inferno summonedentity = new Inferno(ModEntityType.INFERNO.get(),
-                                    ApostleServant.this.level());
                             BlockPos.MutableBlockPos blockpos$mutable = ApostleServant.this.blockPosition().mutable()
                                     .move(k,
                                             0, l);
-                            BlockPos blockPos = BlockFinder.SummonRadius(blockpos$mutable, summonedentity,
-                                    ApostleServant.this.level(), 5);
-                            summonedentity.moveTo(blockPos, 0.0F, 0.0F);
-                            summonedentity.setTrueOwner(ApostleServant.this);
-                            summonedentity.setLimitedLife(60 * (90 + ApostleServant.this.level().random.nextInt(180)));
+                            Entity summonedentity;
+                            if (ApostleServant.this.isSecondPhase()
+                                    && r.nextFloat() <= ApostleServant.this.malghastChance()) {
+                                Malghast malghast = new Malghast(ModEntityType.MALGHAST.get(),
+                                        ApostleServant.this.level());
+                                BlockPos blockPos = BlockFinder.SummonRadius(blockpos$mutable, malghast,
+                                        ApostleServant.this.level(), 5);
+                                malghast.moveTo(blockPos, 0.0F, 0.0F);
+                                malghast.setTrueOwner(ApostleServant.this);
+                                malghast.setLimitedLife(
+                                        60 * (90 + ApostleServant.this.level().random.nextInt(180)));
+                                malghast.getPersistentData()
+                                        .putBoolean(ApostleSpellHelper.CONVERTED_MALGHAST_TAG, true);
+                                summonedentity = malghast;
+                            } else {
+                                Inferno inferno = new Inferno(ModEntityType.INFERNO.get(),
+                                        ApostleServant.this.level());
+                                BlockPos blockPos = BlockFinder.SummonRadius(blockpos$mutable, inferno,
+                                        ApostleServant.this.level(), 5);
+                                inferno.moveTo(blockPos, 0.0F, 0.0F);
+                                inferno.setTrueOwner(ApostleServant.this);
+                                inferno.setLimitedLife(60 * (90 + ApostleServant.this.level().random.nextInt(180)));
+                                summonedentity = inferno;
+                            }
                             SummonCircle summonCircle = new SummonCircle(ApostleServant.this.level(), blockpos$mutable,
                                     summonedentity, true, true, ApostleServant.this);
                             ApostleServant.this.level().addFreshEntity(summonCircle);
                         }
                         ApostleServant.this.setInfernoCoolDown(MathHelper.secondsToTicks(45));
-                    }
-                    if (Config.apostleSummonArmoredZombiePiglin) {
-                        ApostleServant.this.summonArmoredZombiePiglin(livingentity);
-                        if (ApostleServant.this.isInNether()) {
-                            int extraSummons = 1 + r.nextInt(3);
-                            for (int i = 0; i < extraSummons; i++) {
-                                ApostleServant.this.summonArmoredZombiePiglin(livingentity);
-                            }
-                        }
                     }
 
                     ApostleServant.this.postSpellCast();
@@ -2021,13 +2401,13 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
             } else if (ApostleServant.this.isSettingUpSecond()) {
                 return false;
             } else if (ApostleServant.this.getHitTimes() >= 6) {
-                return i2 < 1;
+                return i2 < ApostleServant.this.tornadoCap();
             } else {
                 return ApostleServant.this.getCoolDown() >= cool
                         && ApostleServant.this.getTornadoCoolDown() <= 0
                         && ApostleServant.this.getSpellCycle() == 3
                         && i >= 2
-                        && i2 < 1;
+                        && i2 < ApostleServant.this.tornadoCap();
             }
         }
 
@@ -2150,12 +2530,14 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
 
         @Override
         public boolean canUse() {
-            return super.canUse() && ApostleServant.this.isCasting() && ApostleServant.this.isInNether();
+            return super.canUse() && ApostleServant.this.isCasting() && ApostleServant.this.isInNether()
+                    && !ApostleServant.this.isFocusCasting();
         }
 
         @Override
         public boolean canContinueToUse() {
-            return super.canContinueToUse() && ApostleServant.this.isCasting() && ApostleServant.this.isInNether();
+            return super.canContinueToUse() && ApostleServant.this.isCasting() && ApostleServant.this.isInNether()
+                    && !ApostleServant.this.isFocusCasting();
         }
     }
 
@@ -2176,7 +2558,8 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
 
         @Override
         public boolean canUse() {
-            return this.mob.getTarget() != null && this.HaveBow() && !this.mob.isSettingUpSecond();
+            return this.mob.getTarget() != null && this.HaveBow() && !this.mob.isSettingUpSecond()
+                    && !this.mob.isCasting();
         }
 
         public boolean canContinueToUse() {
@@ -2193,7 +2576,9 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
             this.mob.setAggressive(false);
             this.seeTime = 0;
             this.attackTime = -1;
-            this.mob.stopUsingItem();
+            if (!Config.apostleCastKeepsBowDraw || !this.mob.isCasting()) {
+                this.mob.stopUsingItem();
+            }
         }
 
         public boolean requiresUpdateEveryTick() {
@@ -2201,6 +2586,9 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         }
 
         public void tick() {
+            if (this.mob.isCasting()) {
+                return;
+            }
             LivingEntity livingentity = this.mob.getTarget();
             if (livingentity != null) {
                 double d0 = this.mob.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
@@ -2341,7 +2729,43 @@ public class ApostleServant extends SpellCastingCultistServant implements Ranged
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         ItemStack currentMainHandItem = this.getMainHandItem();
         if (this.getTrueOwner() != null && pPlayer == this.getTrueOwner()) {
-            if (itemstack.getItem() instanceof BowItem) {
+            if (pHand == InteractionHand.MAIN_HAND && itemstack.isEmpty()
+                    && (pPlayer.isShiftKeyDown() || pPlayer.isCrouching())) {
+                if (!this.level().isClientSide && pPlayer instanceof ServerPlayer serverPlayer) {
+                    NetworkHooks.openScreen(serverPlayer,
+                            new SimpleMenuProvider(
+                                    (id, inventory, player) -> new EntityFocusBagMenu(id, inventory, this),
+                                    this.getFocusBagTitle()),
+                            buffer -> buffer.writeVarInt(this.getId()));
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+            if (itemstack.is(com.k1sak1.goetyawaken.common.items.ModItems.UNHOLY_SHARD.get())) {
+                if (this.level().isClientSide) {
+                    return InteractionResult.SUCCESS;
+                }
+                if (this.isNetherConverting()) {
+                    return InteractionResult.SUCCESS;
+                }
+                if (this.level().dimension() == Level.NETHER) {
+                    return InteractionResult.SUCCESS;
+                }
+                long cooldown = this.getNetherConversionCooldownTicks();
+                if (cooldown > 0L) {
+                    long seconds = (cooldown + 19L) / 20L;
+                    pPlayer.displayClientMessage(Component.translatable(
+                            "info.goetyawaken.apostle.nether_conversion_cooldown", seconds), true);
+                    return InteractionResult.SUCCESS;
+                }
+                if (!this.isIdleForNetherConversion()) {
+                    return InteractionResult.SUCCESS;
+                }
+                if (!pPlayer.getAbilities().instabuild) {
+                    itemstack.shrink(1);
+                }
+                this.startNetherConversion();
+                return InteractionResult.SUCCESS;
+            } else if (itemstack.getItem() instanceof BowItem) {
                 this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC, 1.0F, 1.0F);
                 this.setItemSlot(EquipmentSlot.MAINHAND, itemstack.copy());
                 this.dropEquipment(EquipmentSlot.MAINHAND, currentMainHandItem);

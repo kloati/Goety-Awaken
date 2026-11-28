@@ -24,13 +24,13 @@ import org.joml.Matrix4f;
 
 public class ToxifinServantRenderer extends MobRenderer<ToxifinServant, ToxifinModel> {
       private static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-                  "textures/entity/toxifin.png");
+                  "textures/entity/mob/aquatic/toxifin/toxifin.png");
 
       private static final ResourceLocation HOSTILE_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-                  "textures/entity/toxifin_origin.png");
+                  "textures/entity/mob/aquatic/toxifin/toxifin_origin.png");
 
       public static final ResourceLocation TOXIFIN_BEAM_LOCATION = new ResourceLocation(GoetyAwaken.MODID,
-                  "textures/entity/toxifin_beam.png");
+                  "textures/entity/mob/aquatic/toxifin/toxifin_beam.png");
       private static final RenderType LASER_BEAM_RENDER_TYPE;
 
       public ToxifinServantRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {

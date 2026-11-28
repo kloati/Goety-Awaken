@@ -19,7 +19,7 @@ public class ArcherServantRenderer extends MobRenderer<ArcherServant, IllagerSer
     private static final ResourceLocation ARCHER = new ResourceLocation(TakesAPillageMod.MODID,
             "textures/entity/archer.png");
     private static final ResourceLocation ARCHER_AWAKEN = new ResourceLocation("goetyawaken",
-            "textures/entity/illager/takesapillage/archer.png");
+            "textures/entity/mob/illager/takesapillage/archer.png");
 
     public ArcherServantRenderer(EntityRendererProvider.Context context) {
         super(context, new IllagerServantModel<>(context.bakeLayer(ModModelLayer.ILLAGER_SERVANT)), 0.5F);

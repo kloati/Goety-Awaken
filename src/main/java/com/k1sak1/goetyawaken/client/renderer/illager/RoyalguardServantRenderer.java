@@ -1,6 +1,5 @@
 package com.k1sak1.goetyawaken.client.renderer.illager;
 
-import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.client.model.RoyalguardModel;
 import com.k1sak1.goetyawaken.client.ClientEventHandler;
 import com.k1sak1.goetyawaken.common.entities.ally.illager.RoyalguardServant;
@@ -10,7 +9,8 @@ import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.resources.ResourceLocation;
 
 public class RoyalguardServantRenderer extends MobRenderer<RoyalguardServant, RoyalguardModel<RoyalguardServant>> {
-    private static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/illager/royalguard.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation("goety",
+            "textures/entity/servants/illager/royal_guard.png");
 
     public RoyalguardServantRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new RoyalguardModel<>(renderManagerIn.bakeLayer(ClientEventHandler.ROYALGUARD_LAYER)),

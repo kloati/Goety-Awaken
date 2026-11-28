@@ -11,7 +11,7 @@ import com.Polarice3.Goety.common.entities.ally.Summoned;
 import com.Polarice3.Goety.common.entities.ally.undead.skeleton.AbstractSkeletonServant;
 import com.Polarice3.Goety.common.entities.neutral.IRavager;
 import com.k1sak1.goetyawaken.common.entities.projectiles.ModSwordProjectile;
-import com.k1sak1.goetyawaken.client.particle.RingParticle;
+import com.k1sak1.goetyawaken.common.particle.RingParticle;
 import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.utils.ColorUtil;
 import com.Polarice3.Goety.utils.MobUtil;
@@ -59,6 +59,8 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
+import com.k1sak1.goetyawaken.common.particle.RingParticleData;
+import com.k1sak1.goetyawaken.common.particle.RingBehavior;
 
 public class VanguardChampion extends AbstractSkeletonServant implements ICustomAttributes {
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(VanguardChampion.class,
@@ -334,6 +336,16 @@ public class VanguardChampion extends AbstractSkeletonServant implements ICustom
     }
 
     @Override
+    public void playSound(SoundEvent sound, float volume, float pitch) {
+        if (sound != null && (sound == ModSounds.VANGUARD_AMBIENT.get()
+                || sound == ModSounds.VANGUARD_HURT.get()
+                || sound == ModSounds.VANGUARD_DEATH.get())) {
+            pitch *= 0.7F;
+        }
+        super.playSound(sound, volume, pitch);
+    }
+
+    @Override
     protected SoundEvent getStepSound() {
         return ModSounds.VANGUARD_STEP.get();
     }
@@ -457,7 +469,8 @@ public class VanguardChampion extends AbstractSkeletonServant implements ICustom
             if (this.hasShield() && this.shieldInvulnTime > 0) {
                 return false;
             }
-            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_SHIELD)
+                    && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 this.destroyShield();
                 if (source.getEntity() instanceof LivingEntity livingEntity) {
                     if (!MobUtil.areAllies(this, livingEntity) && livingEntity != this.getTrueOwner()) {
@@ -465,18 +478,6 @@ public class VanguardChampion extends AbstractSkeletonServant implements ICustom
                     }
                 }
                 return false;
-            } else {
-                if (this.getTarget() != null) {
-                    if (source.getEntity() instanceof LivingEntity livingEntity) {
-                        double d0 = this.distanceTo(this.getTarget());
-                        double d1 = this.distanceTo(livingEntity);
-                        if (MobUtil.ownedCanAttack(this, livingEntity) && livingEntity != this.getTrueOwner()) {
-                            if (d0 > d1) {
-                                this.setTarget(livingEntity);
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -1148,8 +1149,8 @@ public class VanguardChampion extends AbstractSkeletonServant implements ICustom
                 float yaw = (float) Math.atan2(-VanguardChampion.this.chargeDirection.x,
                         VanguardChampion.this.chargeDirection.z);
                 serverLevel.sendParticles(
-                        new RingParticle.RingData(yaw, 0.0F, 60, 1.0f, 1.0f, 1.0f, 1.0f, 50f,
-                                false, RingParticle.EnumRingBehavior.GROW),
+                        new RingParticleData(yaw, 0.0F, 60, 1.0f, 1.0f, 1.0f, 1.0f, 50f,
+                                false, RingBehavior.GROW),
                         VanguardChampion.this.getX(), VanguardChampion.this.getY() + 0.5D,
                         VanguardChampion.this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }

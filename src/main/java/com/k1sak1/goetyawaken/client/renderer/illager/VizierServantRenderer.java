@@ -19,7 +19,7 @@ import net.minecraft.util.Mth;
 
 public class VizierServantRenderer extends MobRenderer<VizierServant, VizierServantModel> {
     protected static final ResourceLocation DEFAULT_TEXTURE = GoetyAwaken
-            .location("textures/entity/illagers/vizier.png");
+            .location("textures/entity/mob/illager/vizier/azmodan.png");
 
     public VizierServantRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new VizierServantModel(
@@ -54,10 +54,10 @@ public class VizierServantRenderer extends MobRenderer<VizierServant, VizierServ
         }
 
         if (HolidayUtil.isChristmasMonth() && MobsConfig.HolidaySkins.get()) {
-            return GoetyAwaken.location("textures/entity/illager/vizier/" + name + "_christmas.png");
+            return GoetyAwaken.location("textures/entity/mob/illager/vizier/" + name + "_christmas.png");
         }
 
-        return GoetyAwaken.location("textures/entity/illager/vizier/" + name + ".png");
+        return GoetyAwaken.location("textures/entity/mob/illager/vizier/" + name + ".png");
     }
 
     @Override

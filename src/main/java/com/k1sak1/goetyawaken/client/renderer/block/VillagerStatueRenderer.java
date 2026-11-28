@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 public class VillagerStatueRenderer implements BlockEntityRenderer<VillagerStatueBlockEntity> {
 
     private static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/villager_statue.png");
+            "textures/entity/misc/statue/villager_statue.png");
     private final VillagerModel<?> model;
 
     public VillagerStatueRenderer(BlockEntityRendererProvider.Context pContext) {

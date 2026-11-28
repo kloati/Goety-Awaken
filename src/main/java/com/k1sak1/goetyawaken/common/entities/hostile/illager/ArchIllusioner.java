@@ -6,6 +6,7 @@ import com.Polarice3.Goety.common.effects.GoetyEffects;
 import com.Polarice3.Goety.common.entities.hostile.illagers.HuntingIllagerEntity;
 import com.Polarice3.Goety.common.entities.util.ShootIndicatorOwner;
 import com.Polarice3.Goety.common.network.ModServerBossInfo;
+import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.Polarice3.Goety.utils.EntityFinder;
 import com.Polarice3.Goety.utils.MiscCapHelper;
 import com.Polarice3.Goety.utils.MobUtil;
@@ -76,6 +77,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.joml.Vector3f;
+import com.k1sak1.goetyawaken.common.particle.RingParticleData;
+import com.k1sak1.goetyawaken.common.particle.RingBehavior;
 
 public class ArchIllusioner extends HuntingIllagerEntity implements IOwned, RangedAttackMob, ShootIndicatorOwner {
     private static final int NUM_ILLUSIONS = 4;
@@ -125,7 +128,7 @@ public class ArchIllusioner extends HuntingIllagerEntity implements IOwned, Rang
 
     public ArchIllusioner(EntityType<? extends HuntingIllagerEntity> type, Level worldIn) {
         super(type, worldIn);
-        this.xpReward = 40;
+        this.xpReward = 60;
         this.setPersistenceRequired();
         this.checkHostility();
         this.bossInfo = new ModServerBossInfo(this, BossEvent.BossBarColor.RED, false, false);
@@ -709,17 +712,17 @@ public class ArchIllusioner extends HuntingIllagerEntity implements IOwned, Rang
     }
 
     private void spawnTeleportRings(ServerLevel serverLevel, Vec3 from, Vec3 to) {
-        com.k1sak1.goetyawaken.client.particle.RingParticle.EnumRingBehavior shrink = com.k1sak1.goetyawaken.client.particle.RingParticle.EnumRingBehavior.SHRINK;
-        com.k1sak1.goetyawaken.client.particle.RingParticle.EnumRingBehavior grow = com.k1sak1.goetyawaken.client.particle.RingParticle.EnumRingBehavior.GROW;
+        com.k1sak1.goetyawaken.common.particle.RingBehavior shrink = com.k1sak1.goetyawaken.common.particle.RingBehavior.SHRINK;
+        com.k1sak1.goetyawaken.common.particle.RingBehavior grow = com.k1sak1.goetyawaken.common.particle.RingBehavior.GROW;
         for (float scale : new float[] { 20.0F, 30.0F, 40.0F }) {
             serverLevel.sendParticles(
-                    new com.k1sak1.goetyawaken.client.particle.RingParticle.RingData(
-                            0.0F, (float) Math.PI / 2, 80, 0.75F, 0.65F, 0.85F, 0.8F, scale,
+                    new com.k1sak1.goetyawaken.common.particle.RingParticleData(
+                            0.0F, (float) Math.PI / 2, 30, 0.75F, 0.65F, 0.85F, 0.8F, scale,
                             false, shrink),
                     from.x, from.y + 1.0D, from.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             serverLevel.sendParticles(
-                    new com.k1sak1.goetyawaken.client.particle.RingParticle.RingData(
-                            0.0F, (float) Math.PI / 2, 80, 0.75F, 0.65F, 0.85F, 0.8F, scale,
+                    new com.k1sak1.goetyawaken.common.particle.RingParticleData(
+                            0.0F, (float) Math.PI / 2, 30, 0.75F, 0.65F, 0.85F, 0.8F, scale,
                             false, grow),
                     to.x, to.y + 1.0D, to.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
@@ -829,6 +832,13 @@ public class ArchIllusioner extends HuntingIllagerEntity implements IOwned, Rang
         }
         if (!this.isIllusion() && this.bossInfo != null) {
             this.bossInfo.addPlayer(player);
+        GoetyAwaken.PROXY.addBossBar(this.bossInfo.getId(), this);
+        if (this.getServer() != null) {
+            GoetyAwaken.network.sendTo(player,
+                    new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                            this.bossInfo.getId(), this, false,
+                            com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_ARCH_ILLUSIONER));
+        }
         }
     }
 
@@ -840,6 +850,13 @@ public class ArchIllusioner extends HuntingIllagerEntity implements IOwned, Rang
         }
         if (!this.isIllusion() && this.bossInfo != null) {
             this.bossInfo.removePlayer(player);
+GoetyAwaken.PROXY.removeBossBar(this.bossInfo.getId(), this);
+if (this.getServer() != null) {
+    GoetyAwaken.network.sendTo(player,
+            new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                    this.bossInfo.getId(), this, true,
+                    com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_ARCH_ILLUSIONER));
+}
         }
     }
 

@@ -1,73 +1,60 @@
 package com.k1sak1.goetyawaken.common.entities.hostile.undead.zombie;
 
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.monster.ZombifiedPiglin;
-import net.minecraft.world.entity.npc.AbstractVillager;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.entity.MobType;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
+import com.Polarice3.Goety.api.entities.IShielded;
+import com.Polarice3.Goety.common.entities.ai.ShieldedMeleeGoal;
+import com.Polarice3.Goety.common.entities.ai.ShieldedPreMeleeGoal;
 import com.Polarice3.Goety.common.entities.ally.undead.zombie.BlackguardServant;
 import com.Polarice3.Goety.config.AttributesConfig;
+import com.Polarice3.Goety.init.ModSounds;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveThroughVillageGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Turtle;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.ZombifiedPiglin;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
-import java.util.EnumSet;
-import com.Polarice3.Goety.init.ModSounds;
-import com.Polarice3.Goety.utils.MathHelper;
-import com.Polarice3.Goety.utils.MobUtil;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import com.Polarice3.Goety.client.particles.CircleExplodeParticleOption;
-import com.Polarice3.Goety.utils.ColorUtil;
-import com.Polarice3.Goety.utils.BlockFinder;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.MoveThroughVillageGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.entity.MobSpawnType;
+import java.util.ArrayList;
+import java.util.List;
 
-public class ZombieDarkguard extends Zombie {
+public class ZombieDarkguard extends Zombie implements IShielded {
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(ZombieDarkguard.class,
             EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> HAS_SHIELD = SynchedEntityData.defineId(ZombieDarkguard.class,
             EntityDataSerializers.BOOLEAN);
     public int attackTick;
-    public int shieldHealth = 1;
+    public int shieldHealth;
     public AnimationState idleAnimationState = new AnimationState();
     public AnimationState standAnimationState = new AnimationState();
     public AnimationState attackAnimationState = new AnimationState();
 
     public ZombieDarkguard(EntityType<? extends Zombie> type, Level worldIn) {
         super(type, worldIn);
+        this.shieldHealth = AttributesConfig.BlackguardServantShield.get();
     }
 
     @Override
@@ -77,7 +64,6 @@ public class ZombieDarkguard extends Zombie {
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
         this.addBehaviourGoals();
-
     }
 
     @Override
@@ -93,150 +79,20 @@ public class ZombieDarkguard extends Zombie {
     }
 
     protected void attackGoal() {
-        this.goalSelector.addGoal(1, new MeleeGoal());
-        this.goalSelector.addGoal(4, new BlackguardAttackGoal());
-    }
-
-    class BlackguardAttackGoal extends MeleeAttackGoal {
-        private int delayCounter;
-        private static final float SPEED = 1.0F;
-
-        public BlackguardAttackGoal() {
-            super(ZombieDarkguard.this, SPEED, true);
-        }
-
-        @Override
-        public boolean canUse() {
-            return ZombieDarkguard.this.getTarget() != null
-                    && ZombieDarkguard.this.getTarget().isAlive();
-        }
-
-        @Override
-        public void start() {
-            ZombieDarkguard.this.setAggressive(true);
-            this.delayCounter = 0;
-        }
-
-        @Override
-        public void stop() {
-            ZombieDarkguard.this.getNavigation().stop();
-            if (ZombieDarkguard.this.getTarget() == null) {
-                ZombieDarkguard.this.setAggressive(false);
-            }
-        }
-
-        @Override
-        public void tick() {
-            LivingEntity livingentity = ZombieDarkguard.this.getTarget();
-            if (livingentity == null) {
-                return;
-            }
-
-            ZombieDarkguard.this.lookControl.setLookAt(livingentity, 30.0F, 30.0F);
-            double d0 = ZombieDarkguard.this.distanceToSqr(livingentity.getX(), livingentity.getY(),
-                    livingentity.getZ());
-
-            if (--this.delayCounter <= 0 && !ZombieDarkguard.this.targetClose(livingentity, d0)) {
-                this.delayCounter = 10;
-                ZombieDarkguard.this.getNavigation().moveTo(livingentity, SPEED);
-            }
-
-            this.checkAndPerformAttack(livingentity, ZombieDarkguard.this.distanceToSqr(livingentity.getX(),
-                    livingentity.getBoundingBox().minY, livingentity.getZ()));
-        }
-
-        @Override
-        protected void checkAndPerformAttack(LivingEntity enemy, double distToEnemySqr) {
-            if (ZombieDarkguard.this.targetClose(enemy, distToEnemySqr)) {
-                if (!ZombieDarkguard.this.isMeleeAttacking()) {
-                    ZombieDarkguard.this.setMeleeAttacking(true);
-                }
-            }
-        }
-    }
-
-    class MeleeGoal extends Goal {
-        public MeleeGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.LOOK, Goal.Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            return ZombieDarkguard.this.getTarget() != null
-                    && ZombieDarkguard.this.isMeleeAttacking();
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return ZombieDarkguard.this.isMeleeAttacking()
-                    && ZombieDarkguard.this.attackTick < MathHelper.secondsToTicks(1.42F);
-        }
-
-        @Override
-        public void start() {
-            ZombieDarkguard.this.setMeleeAttacking(true);
-            ZombieDarkguard.this.level().broadcastEntityEvent(ZombieDarkguard.this, (byte) 4);
-        }
-
-        @Override
-        public void stop() {
-            ZombieDarkguard.this.setMeleeAttacking(false);
-        }
-
-        @Override
-        public void tick() {
-            if (ZombieDarkguard.this.getTarget() != null) {
-                LivingEntity livingentity = ZombieDarkguard.this.getTarget();
-                MobUtil.instaLook(ZombieDarkguard.this, livingentity);
-                ZombieDarkguard.this.setYBodyRot(ZombieDarkguard.this.getYHeadRot());
-                ZombieDarkguard.this.setYRot(ZombieDarkguard.this.getYHeadRot());
-            }
-
-            if (ZombieDarkguard.this.attackTick == 1) {
+        this.goalSelector.addGoal(1, new ShieldedMeleeGoal(this) {
+            @Override
+            public void playPreAttack() {
                 ZombieDarkguard.this.playSound(ModSounds.BLACKGUARD_PRE_ATTACK.get(),
                         ZombieDarkguard.this.getSoundVolume() + 1.0F, ZombieDarkguard.this.getVoicePitch());
             }
-            if (ZombieDarkguard.this.attackTick == 9) {
+
+            @Override
+            public void playSmash() {
                 ZombieDarkguard.this.playSound(ModSounds.BLACKGUARD_SMASH.get(),
                         ZombieDarkguard.this.getSoundVolume() + 1.0F, ZombieDarkguard.this.getVoicePitch());
             }
-            if (ZombieDarkguard.this.attackTick == 14) {
-                double x = ZombieDarkguard.this.getX() + ZombieDarkguard.this.getHorizontalLookAngle().x * 2;
-                double z = ZombieDarkguard.this.getZ() + ZombieDarkguard.this.getHorizontalLookAngle().z * 2;
-                AABB aabb = MobUtil.makeAttackRange(x,
-                        ZombieDarkguard.this.getY(),
-                        z, 3, 3, 3);
-                for (LivingEntity target : ZombieDarkguard.this.level().getEntitiesOfClass(LivingEntity.class, aabb)) {
-                    if (target != ZombieDarkguard.this && !MobUtil.areAllies(target, ZombieDarkguard.this)
-                            && (target == ZombieDarkguard.this.getTarget()
-                                    || target.getLastHurtByMob() == ZombieDarkguard.this)) {
-                        ZombieDarkguard.this.doHurtTarget(target);
-                    }
-                }
-                if (ZombieDarkguard.this.level() instanceof ServerLevel serverLevel) {
-                    BlockPos blockPos = BlockPos.containing(x, ZombieDarkguard.this.getY() - 1.0F, z);
-                    BlockParticleOption option = new BlockParticleOption(ParticleTypes.BLOCK,
-                            serverLevel.getBlockState(blockPos));
-                    for (int i = 0; i < 2; ++i) {
-                        serverLevel.sendParticles(option,
-                                ZombieDarkguard.this.getX() + ZombieDarkguard.this.getHorizontalLookAngle().x * 2,
-                                ZombieDarkguard.this.getY() + 0.25D,
-                                ZombieDarkguard.this.getZ() + ZombieDarkguard.this.getHorizontalLookAngle().z * 2, 1,
-                                0.0D, 0.0D, 0.0D, 0.0D);
-                    }
-                    double groundY = BlockFinder.moveDownToGround(ZombieDarkguard.this);
-                    ColorUtil colorUtil = new ColorUtil(
-                            serverLevel.getBlockState(blockPos).getMapColor(serverLevel, blockPos).col);
-                    serverLevel.sendParticles(new CircleExplodeParticleOption(colorUtil.red(), colorUtil.green(),
-                            colorUtil.blue(), 1.5F, 1), x, groundY, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-                }
-            }
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
+        });
+        this.goalSelector.addGoal(4, new ShieldedPreMeleeGoal(this));
     }
 
     public static AttributeSupplier.Builder setCustomAttributes() {
@@ -246,6 +102,7 @@ public class ZombieDarkguard extends Zombie {
                 .add(Attributes.MOVEMENT_SPEED, 0.23F)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0F)
                 .add(Attributes.ATTACK_DAMAGE, AttributesConfig.BlackguardServantDamage.get())
+                .add(Attributes.ATTACK_KNOCKBACK, 1.5D)
                 .add(Attributes.ARMOR, AttributesConfig.BlackguardServantArmor.get())
                 .add(Attributes.ARMOR_TOUGHNESS, AttributesConfig.BlackguardServantToughness.get());
     }
@@ -257,75 +114,41 @@ public class ZombieDarkguard extends Zombie {
         this.entityData.define(DATA_FLAGS_ID, (byte) 0);
     }
 
+    @Override
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
-        if (pCompound.contains("hasShield")) {
-            this.setShield(pCompound.getBoolean("hasShield"));
-        }
-        if (pCompound.contains("ShieldHeath")) {
-            this.setShieldHealth(pCompound.getInt("ShieldHeath"));
-        }
+        this.readShieldedData(pCompound);
     }
 
+    @Override
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
-        pCompound.putBoolean("hasShield", this.hasShield());
-        pCompound.putInt("ShieldHeath", this.getShieldHealth());
+        this.addShieldedData(pCompound);
     }
 
+    @Override
     public boolean hasShield() {
         return this.entityData.get(HAS_SHIELD);
     }
 
+    @Override
     public void setShield(boolean shield) {
         this.entityData.set(HAS_SHIELD, shield);
     }
 
+    @Override
     public int getShieldHealth() {
         return this.shieldHealth;
     }
 
+    @Override
     public void setShieldHealth(int shieldHealth) {
         this.shieldHealth = shieldHealth;
     }
 
-    public boolean isStaying() {
-        return false;
-    }
-
-    public boolean isMoving() {
-        return this.getDeltaMovement().lengthSqr() > 0.01D;
-    }
-
-    public Vec3 getHorizontalLookAngle() {
-        return this.calculateViewVector(0, this.getYRot());
-    }
-
-    protected double getAttackReachSqr(LivingEntity enemy) {
-        return (double) (this.getBbWidth() * 6.0F * this.getBbWidth() * 6.0F + enemy.getBbWidth());
-    }
-
-    public boolean targetClose(LivingEntity enemy, double distToEnemySqr) {
-        return (distToEnemySqr <= this.getAttackReachSqr(enemy)
-                || this.getBoundingBox().intersects(enemy.getBoundingBox())) && this.hasLineOfSight(enemy);
-    }
-
-    public void destroyShield() {
-        if (this.hasShield()) {
-            if (this.getShieldHealth() > 1) {
-                this.setShieldHealth(this.getShieldHealth() - 1);
-                this.playSound(SoundEvents.SHIELD_BLOCK);
-            } else {
-                this.setShieldHealth(0);
-                this.setShield(false);
-                this.playSound(SoundEvents.SHIELD_BREAK);
-                if (this.level() instanceof ServerLevel serverLevel) {
-                    serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ANVIL)),
-                            this.getX(), this.getY() + 1.5D, this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
-                }
-                this.level().broadcastEntityEvent(this, (byte) 6);
-            }
-        }
+    @Override
+    public int getMaxShieldHealth() {
+        return AttributesConfig.BlackguardServantShield.get();
     }
 
     private boolean getFlag(int mask) {
@@ -344,14 +167,26 @@ public class ZombieDarkguard extends Zombie {
         this.entityData.set(DATA_FLAGS_ID, (byte) (i & 255));
     }
 
+    @Override
     public boolean isMeleeAttacking() {
         return this.getFlag(1);
     }
 
+    @Override
     public void setMeleeAttacking(boolean attacking) {
         this.setFlags(1, attacking);
         this.attackTick = 0;
         this.level().broadcastEntityEvent(this, (byte) 5);
+    }
+
+    @Override
+    public int getAttackTick() {
+        return this.attackTick;
+    }
+
+    @Override
+    public void setAttackTick(int tick) {
+        this.attackTick = tick;
     }
 
     public List<AnimationState> getAnimations() {
@@ -369,12 +204,39 @@ public class ZombieDarkguard extends Zombie {
     }
 
     @Override
+    public void animateAttack() {
+        this.stopAllAnimations();
+        this.attackAnimationState.start(this.tickCount);
+    }
+
+    public boolean isStaying() {
+        return false;
+    }
+
+    public boolean isMoving() {
+        return this.getDeltaMovement().lengthSqr() > 0.01D;
+    }
+
+    @Override
     protected SoundEvent getStepSound() {
         return ModSounds.BLACKGUARD_STEP.get();
     }
 
-    protected void playHurtSound(DamageSource p_21160_) {
-        super.playHurtSound(p_21160_);
+    @Override
+    protected void playHurtSound(DamageSource source) {
+        SoundEvent soundevent = this.getHurtSound(source);
+        if (soundevent != null) {
+            this.playSound(soundevent, 0.8F, this.getRandom().nextBoolean() ? 0.9F : 0.8F);
+        }
+        this.ambientSoundTime = -this.getAmbientSoundInterval();
+        this.playSound(ModSounds.DOUBLE_AXE_IMPACT_SHING.get(), 0.4F,
+                (float) this.getRandom().nextIntBetweenInclusive(5, 7) * 0.1F);
+        this.playSound(ModSounds.DIRT_SHATTER_THREE.get(),
+                0.2F * (float) this.getRandom().nextIntBetweenInclusive(7, 10) * 0.1F,
+                (float) this.getRandom().nextIntBetweenInclusive(7, 10) * 0.1F);
+        this.playSound(ModSounds.HAMMER_SHIMMER_IMPACT_FOUR.get(),
+                0.32000002F * (float) this.getRandom().nextIntBetweenInclusive(5, 10) * 0.1F,
+                (float) this.getRandom().nextIntBetweenInclusive(5, 7) * 0.1F);
         this.playSound(ModSounds.PLATE.get(), this.getSoundVolume(), this.getVoicePitch());
     }
 
@@ -385,6 +247,11 @@ public class ZombieDarkguard extends Zombie {
 
     @Override
     protected boolean isSunSensitive() {
+        return false;
+    }
+
+    @Override
+    protected boolean convertsInWater() {
         return false;
     }
 
@@ -402,35 +269,29 @@ public class ZombieDarkguard extends Zombie {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (!this.level().isClientSide) {
-            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-                this.destroyShield();
-                return false;
-            } else {
-                if (this.getTarget() != null) {
-                    if (source.getEntity() instanceof LivingEntity livingEntity) {
-                        double d0 = this.distanceTo(this.getTarget());
-                        double d1 = this.distanceTo(livingEntity);
-                        if (MobUtil.canAttack(this, livingEntity)) {
-                            if (d0 > d1) {
-                                this.setTarget(livingEntity);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return super.hurt(source, amount);
+        return this.hurtShielded(source, amount, () -> super.hurt(source, amount));
     }
 
     @Override
     public void die(DamageSource source) {
-        if (!this.level().isClientSide && source.getDirectEntity() != null &&
-                (source.getDirectEntity().getType().toString().contains("necro_bolt"))) {
+        if (!this.level().isClientSide && source.getDirectEntity() != null
+                && source.getDirectEntity().getType().toString().contains("necro_bolt")) {
             if (source.getEntity() instanceof Player player) {
                 this.convertToServant(player);
             }
         }
+        this.playSound(ModSounds.DOUBLE_AXE_IMPACT_SHING.get(),
+                0.75F * (float) this.getRandom().nextIntBetweenInclusive(5, 10) * 0.1F,
+                (this.getRandom().nextBoolean() ? 0.65F : 0.6F)
+                        * (float) this.getRandom().nextIntBetweenInclusive(5, 7) * 0.1F);
+        this.playSound(ModSounds.DIRT_SHATTER_THREE.get(),
+                0.375F * (float) this.getRandom().nextIntBetweenInclusive(7, 10) * 0.1F,
+                (this.getRandom().nextBoolean() ? 0.65F : 0.6F)
+                        * (float) this.getRandom().nextIntBetweenInclusive(7, 10) * 0.1F);
+        this.playSound(ModSounds.HAMMER_SHIMMER_IMPACT_FOUR.get(),
+                0.6F * (float) this.getRandom().nextIntBetweenInclusive(5, 10) * 0.1F,
+                (this.getRandom().nextBoolean() ? 0.65F : 0.6F)
+                        * (float) this.getRandom().nextIntBetweenInclusive(5, 7) * 0.1F);
         this.playSound(ModSounds.PLATE_DROP.get(), this.getSoundVolume(), this.getVoicePitch());
         super.die(source);
     }
@@ -442,39 +303,36 @@ public class ZombieDarkguard extends Zombie {
         }
     }
 
+    @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
-            if (this.isAlive()) {
-                this.idleAnimationState.animateWhen(!this.isMeleeAttacking() && !this.isStaying() && !this.isMoving(),
-                        this.tickCount);
-                this.standAnimationState.animateWhen(!this.isMeleeAttacking() && this.isStaying() && !this.isMoving(),
-                        this.tickCount);
-                if (!this.isMeleeAttacking()) {
-                    this.attackAnimationState.stop();
-                }
+        if (this.level().isClientSide && this.isAlive()) {
+            this.idleAnimationState.animateWhen(!this.isMeleeAttacking() && !this.isStaying() && !this.isMoving(),
+                    this.tickCount);
+            this.standAnimationState.animateWhen(!this.isMeleeAttacking() && this.isStaying() && !this.isMoving(),
+                    this.tickCount);
+            if (!this.isMeleeAttacking()) {
+                this.attackAnimationState.stop();
             }
         }
+
         if (this.isMeleeAttacking()) {
             ++this.attackTick;
-            if (this.attackTick > MathHelper.secondsToTicks(1.42F)) {
-                this.setMeleeAttacking(false);
-            }
         }
     }
 
     @Override
-    public void handleEntityEvent(byte p_21375_) {
-        if (p_21375_ == 4) {
-            this.stopAllAnimations();
-            this.attackAnimationState.start(this.tickCount);
-        } else if (p_21375_ == 5) {
-            this.attackTick = 0;
-        } else if (p_21375_ == 6) {
-            this.setShield(false);
+    public void handleEntityEvent(byte id) {
+        if (id != 4 && id != 5 && id != 6) {
+            super.handleEntityEvent(id);
         } else {
-            super.handleEntityEvent(p_21375_);
+            this.handleShieldedEvent(id);
         }
+    }
+
+    @Override
+    public int getExperienceReward() {
+        return 20;
     }
 
     private boolean convertToServant(Player player) {

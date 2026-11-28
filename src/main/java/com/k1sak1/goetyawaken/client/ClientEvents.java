@@ -3,6 +3,8 @@ package com.k1sak1.goetyawaken.client;
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.api.IAncientGlint;
 import com.k1sak1.goetyawaken.common.network.client.CClaymoreSweepPacket;
+import com.k1sak1.goetyawaken.common.network.client.CTransfigurationSelectPacket;
+import com.k1sak1.goetyawaken.common.items.magic.TransfigurationFocus;
 import com.k1sak1.goetyawaken.common.network.client.CWardenRoarPacket;
 import com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.WraithNecromancer;
 import com.k1sak1.goetyawaken.common.entities.hostile.MushroomMonstrosityHostile;
@@ -11,6 +13,8 @@ import com.k1sak1.goetyawaken.common.entities.hostile.illager.RubySorcerer;
 import com.k1sak1.goetyawaken.common.entities.hostile.illager.HostileRampartCaptain.HostileRampartCaptain;
 import com.k1sak1.goetyawaken.common.entities.hostile.HostileDrownedNecromancer;
 import com.k1sak1.goetyawaken.common.entities.hostile.illager.ArchIllusioner;
+import com.k1sak1.goetyawaken.common.entities.hostile.illager.FangMaster;
+import com.k1sak1.goetyawaken.common.entities.hostile.illager.TowerWitch;
 import com.k1sak1.goetyawaken.common.entities.ally.WitherServant;
 import com.k1sak1.goetyawaken.common.entities.ally.ender.EndersentServant;
 import com.k1sak1.goetyawaken.common.network.client.CAutoRideablePacket;
@@ -40,6 +44,7 @@ import net.minecraft.world.entity.Mob;
 import com.Polarice3.Goety.config.MainConfig;
 import com.Polarice3.Goety.init.ModTags;
 import com.Polarice3.Goety.utils.MiscCapHelper;
+import com.Polarice3.Goety.utils.MobUtil;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
@@ -50,6 +55,7 @@ public class ClientEvents {
     private static int autoRideableCooldown = 0;
     private static int witherRoarCooldown = 0;
     private static final int COOLDOWN_TIME = 5;
+    private static boolean transfigurationAttackReady = true;
     private static net.minecraft.client.resources.sounds.SoundInstance ancientMusicInstance = null;
     private static boolean hasPlayedPostMusic = false;
 
@@ -105,6 +111,9 @@ public class ClientEvents {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || !mc.options.keyAttack.isDown()) {
+                transfigurationAttackReady = true;
+            }
             Player player = mc.player;
 
             if (player != null && mc.isWindowActive()) {
@@ -231,6 +240,28 @@ public class ClientEvents {
                     }
 
                 }
+
+                var selectionFocus = TransfigurationFocus.getSelectionStack(player);
+                if (selectionFocus.getItem() instanceof TransfigurationFocus) {
+                    Entity aimed = MobUtil.getSingleTarget(player.level(), player,
+                            TransfigurationFocus.getSelectionRange(player), 3.0D,
+                            entity -> {
+                                LivingEntity living = MobUtil.getLivingTarget(entity);
+                                return living != null && TransfigurationFocus.canSelect(player, living);
+                            });
+                    LivingEntity selectionTarget = aimed != null ? MobUtil.getLivingTarget(aimed) : null;
+                    if (selectionTarget != null) {
+                        event.setCanceled(true);
+                        if (transfigurationAttackReady) {
+                            transfigurationAttackReady = false;
+                            GoetyAwaken.network.channel.send(
+                                    net.minecraftforge.network.PacketDistributor.SERVER.noArg(),
+                                    new CTransfigurationSelectPacket(selectionTarget.getId()));
+                        } else {
+                            event.setSwingHand(false);
+                        }
+                    }
+                }
             }
 
         }
@@ -338,6 +369,39 @@ public class ClientEvents {
                                     ModSounds.ARCH_ILLUSIONER_FIGHT.get(),
                                     ModSounds.ARCH_ILLUSIONER_POST.get(),
                                     archIllusioner, 0.75F, 1.0F);
+                        }
+                    }
+                    if (entity instanceof com.k1sak1.goetyawaken.common.entities.hostile.illager.prophet.Prophet prophet
+                            && !prophet.isNoAi()
+                            && prophet.isAggressive()
+                            && com.k1sak1.goetyawaken.Config.prophetBossMusic) {
+                        if (isTargetingPlayer) {
+                            playBossMusic(
+                                    ModSounds.PROPHET_THEME.get(),
+                                    ModSounds.PROPHET_END.get(),
+                                    prophet, 1.0F, 1.0F);
+                        }
+                    }
+                    if (entity instanceof FangMaster fangMaster
+                            && !fangMaster.isNoAi()
+                            && MiscCapHelper.getMobTarget(fangMaster) != null
+                            && com.k1sak1.goetyawaken.Config.FANG_MASTER_BOSS_MUSIC.get()) {
+                        if (isTargetingPlayer) {
+                            playBossMusic(
+                                    ModSounds.FANG_MASTER_FIGHT.get(),
+                                    ModSounds.FANG_MASTER_POST.get(),
+                                    fangMaster, 0.75F, 1.0F);
+                        }
+                    }
+                    if (entity instanceof TowerWitch towerWitch
+                            && !towerWitch.isNoAi()
+                            && towerWitch.isAggressive()
+                            && com.k1sak1.goetyawaken.Config.TOWER_WITCH_BOSS_MUSIC.get()) {
+                        if (isTargetingPlayer) {
+                            playBossMusic(
+                                    com.Polarice3.Goety.init.ModSounds.CRONE_THEME.get(),
+                                    com.Polarice3.Goety.init.ModSounds.CRONE_THEME_POST.get(),
+                                    towerWitch, 0.75F, 1.0F);
                         }
                     }
                     if (entity instanceof EndersentServant endersentServant

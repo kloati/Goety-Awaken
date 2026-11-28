@@ -265,6 +265,19 @@ public class ModSwordProjectile extends AbstractArrow implements ItemSupplier {
         this.playSound(soundevent, f2, 1.0F);
     }
 
+    @Override
+    protected EntityHitResult findHitEntity(Vec3 start, Vec3 end) {
+        if (!isFinite(this.position()) || !isFinite(this.getDeltaMovement())) {
+            this.discard();
+            return null;
+        }
+        return super.findHitEntity(start, end);
+    }
+
+    private static boolean isFinite(Vec3 vec) {
+        return Double.isFinite(vec.x) && Double.isFinite(vec.y) && Double.isFinite(vec.z);
+    }
+
     protected boolean canHitEntity(Entity pEntity) {
         if (this.getOwner() != null) {
             if (this.getOwner() instanceof Mob mob && mob.getTarget() == pEntity) {

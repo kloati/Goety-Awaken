@@ -1,0 +1,16 @@
+{
+  "name": "Cursechanter Servant",
+  "icon": "goetyawaken:cursechanter_servant_spawn_egg",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "text",
+      "text": "These mysterious illagers wield the arcane arts of cursing and enchantment. They bestow temporary magical enhancements upon nearby allies and weaken enemies with hexes."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:cursechanter_servant",
+      "text": "Bring an Enchanter Servant near an Ominous Pyre with the required blocks, after reading the Dominance Scroll, to train it into a Cursechanter Servant."
+    }
+  ]
+}

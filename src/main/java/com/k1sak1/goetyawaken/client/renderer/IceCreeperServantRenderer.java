@@ -17,9 +17,9 @@ import net.minecraft.util.Mth;
 
 public class IceCreeperServantRenderer extends MobRenderer<IceCreeperServant, IceCreeperServantModel> {
     private static final ResourceLocation ICE_CREEPER_SERVANT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/ice_creeper_servant.png");
+            "textures/entity/mob/wild/creeper/ice_creeper_servant.png");
     private static final ResourceLocation POLARICE3_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/polarice3.png");
+            "textures/entity/mob/wild/creeper/polarice3.png");
     private static final ResourceLocation POWERED_TEXTURE = new ResourceLocation(
             "textures/entity/creeper/creeper_armor.png");
 

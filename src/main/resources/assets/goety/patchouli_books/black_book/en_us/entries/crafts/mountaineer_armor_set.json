@@ -1,0 +1,17 @@
+{
+  "name": "Mountaineer Armor Set",
+  "icon": "goetyawaken:mountaineer_armor_set",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "A uniform woven with Pale Steel and wool, meant to arm the boldest of climbers. Use it on a Mountaineer, Mountaineer Servant or Zombie Mountaineer that belongs to you to awaken their Armor Enhancement: they shed all armor, gain unyielding protection, and take up a Reinforced Ice Axe if they hold nothing but a plain Iron Ice Axe."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:mountaineer_armor_set",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:mountaineer_armor_set":0}
+}

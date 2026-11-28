@@ -1,0 +1,63 @@
+{
+  "name": "Unholy Shard",
+  "icon": "goetyawaken:unholy_shard",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A \"sacred\" shard taken from the remains of a Prophet."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:firestream_arrow",
+      "text": "The Unholy Shard won't consumed."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:firestream_arrow_rain_focus"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:rift_eye_focus"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:unholy_fabric"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:unholy_blood"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:pure_unholy_blood"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_prophet_servant"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "By performing the Black Assembly at a Sabbath ritual, you can use the power of the Dark Domain to make a portion of the Nether surface in other dimensions. You must have a thorough mastery of the secret history of the Nether to activate this ritual."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:nether_conversion_8"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:nether_conversion_36"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:nether_conversion_64"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Of course, the Apostle also undoubtedly meets the conditions to activate the ritual, so you can give an Unholy Shard to your own Apostle and let it complete this ritual."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:unholy_shard": 0
+  }
+}

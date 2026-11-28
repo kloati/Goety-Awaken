@@ -18,6 +18,7 @@ import com.k1sak1.goetyawaken.api.IAncientGlint;
 import com.k1sak1.goetyawaken.common.entities.ModEntityType;
 import com.k1sak1.goetyawaken.common.entities.ally.undead.skeleton.VanguardChampion;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -93,7 +94,9 @@ public class ChampionSpell extends SummonSpell {
 
     @Override
     public void SpellResult(ServerLevel worldIn, LivingEntity caster, ItemStack staff, SpellStat spellStat) {
-        if (!(caster instanceof Player player) || !LichdomHelper.isLich(player)) {
+        boolean isGoetyTwilightLich = "goetytwilight:lich_servant"
+                .equals(BuiltInRegistries.ENTITY_TYPE.getKey(caster.getType()).toString());
+        if (!(caster instanceof Player player && LichdomHelper.isLich(player)) && !isGoetyTwilightLich) {
             if (worldIn.random.nextFloat() < 0.5F) {
                 VanguardSpell vanguardSpell = new VanguardSpell();
                 vanguardSpell.SpellResult(worldIn, caster, staff, spellStat);

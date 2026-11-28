@@ -15,10 +15,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class WraithNecromancerServantRenderer
                 extends MobRenderer<WraithNecromancerServant, WraithNecromancerModel<WraithNecromancerServant>> {
         private static final ResourceLocation WRAITH_NECROMANCER_SERVANT_TEXTURE = new ResourceLocation("goetyawaken",
-                        "textures/entity/undead/necromancer/wraith_necromancer_servant.png");
+                        "textures/entity/mob/undead/necromancer/wraith_necromancer_servant.png");
         private static final ResourceLocation WRAITH_NECROMANCER_SERVANT_GLOW_TEXTURE = new ResourceLocation(
                         "goetyawaken",
-                        "textures/entity/undead/necromancer/wraith_necromancer_servant_glow.png");
+                        "textures/entity/mob/undead/necromancer/wraith_necromancer_servant_glow.png");
 
         public WraithNecromancerServantRenderer(EntityRendererProvider.Context renderManagerIn) {
                 super(renderManagerIn,

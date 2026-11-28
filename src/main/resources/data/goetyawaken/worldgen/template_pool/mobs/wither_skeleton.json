@@ -1,0 +1,21 @@
+{
+  "name": "goetyawaken:mobs/wither_skeleton",
+
+  "fallback": "minecraft:empty",
+
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+
+        "location": "goetyawaken:mobs/wither_skeleton",
+
+        "processors": "minecraft:empty",
+
+        "projection": "rigid",
+
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

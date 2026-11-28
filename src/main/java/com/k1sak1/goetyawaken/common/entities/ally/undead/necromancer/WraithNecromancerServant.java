@@ -1,5 +1,7 @@
 package com.k1sak1.goetyawaken.common.entities.ally.undead.necromancer;
 
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractWraithNecromancer;
+
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;

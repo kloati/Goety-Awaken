@@ -73,9 +73,9 @@ public class VizierServantCapeLayer extends RenderLayer<VizierServant, VizierSer
         }
 
         if (HolidayUtil.isChristmasMonth() && MobsConfig.HolidaySkins.get()) {
-            return GoetyAwaken.location("textures/entity/illager/vizier/" + name + "_christmas.png");
+            return GoetyAwaken.location("textures/entity/mob/illager/vizier/" + name + "_christmas.png");
         }
 
-        return GoetyAwaken.location("textures/entity/illager/vizier/" + name + ".png");
+        return GoetyAwaken.location("textures/entity/mob/illager/vizier/" + name + ".png");
     }
 }

@@ -25,7 +25,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -157,10 +156,6 @@ public class TrialSpawner {
                     return Optional.empty();
                 } else {
                     BlockPos blockPos2 = BlockPos.containing(vec3);
-                    if (!SpawnPlacements.checkSpawnRules(optional.get(), serverLevel,
-                            MobSpawnType.MOB_SUMMONED, blockPos2, serverLevel.getRandom())) {
-                        return Optional.empty();
-                    }
                     Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, entityx -> {
                         entityx.moveTo(d, e, f, randomSource.nextFloat() * 360.0F, 0.0F);
                         return entityx;

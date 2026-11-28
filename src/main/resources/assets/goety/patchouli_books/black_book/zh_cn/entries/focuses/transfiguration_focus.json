@@ -1,0 +1,22 @@
+{
+  "name": "换形聚晶",
+  "icon": "goetyawaken:transfiguration_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "对于虚空而言，位置是非常容易操纵的东西。将聚晶装入主手魔杖后，在聚晶射程内左键点击视线所及的生物便可将其标记，至多这样标记两个生物；再次点击同一个生物即可取消对此生物的标记，而潜行右键可以移除所有标记。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "施法时：$(li)如果未标记任何生物且没有指向任何生物，则施法者会瞬移至目视之处；$(li)如果未标记任何生物且指向了某个目标生物，则施法者会与那个目标交换位置；$(li)如果标记了一个生物，则施法者与之交换位置；$(li)如果标记了两个生物，则令它们彼此对调位置。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:transfiguration_focus"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:transfiguration_focus": 2
+  }
+}

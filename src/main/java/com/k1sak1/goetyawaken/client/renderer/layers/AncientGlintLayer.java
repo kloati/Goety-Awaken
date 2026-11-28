@@ -23,6 +23,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 
+//Based on https://github.com/baguchan/EnchantWithMob-Forge, Original by bagu_chan (LGPL-3.0)
 @OnlyIn(Dist.CLIENT)
 public class AncientGlintLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
         protected static final RenderStateShard.LightmapStateShard LIGHTMAP = new RenderStateShard.LightmapStateShard(
@@ -51,9 +52,9 @@ public class AncientGlintLayer<T extends LivingEntity, M extends EntityModel<T>>
                         true, false);
 
         public static final ResourceLocation ANCIENT_GLINT_TEXTURE = GoetyAwaken
-                        .location("textures/entity/ancient_glint.png");
-        public static final ResourceLocation ENCHANT_GLINT_TEXTURE = GoetyAwaken
-                        .location("textures/entity/enchant_glint.png");
+                        .location("textures/entity/misc/glint/ancient_glint.png");
+        public static final ResourceLocation ENCHANT_GLINT_TEXTURE = GoetyAwaken.location(
+                        "textures/entity/misc/glint/enchant_glint.png");
 
         public AncientGlintLayer(RenderLayerParent<T, M> parent) {
                 super(parent);
@@ -65,7 +66,7 @@ public class AncientGlintLayer<T extends LivingEntity, M extends EntityModel<T>>
                         float headPitch) {
                 if (!livingEntity.isInvisible() && livingEntity instanceof IAncientGlint glint) {
                         if (glint.hasAncientGlint()) {
-                                float intensity = 0.5F;
+                                float intensity = 0.35F;
 
                                 EntityModel<T> entityModel = this.getParentModel();
                                 entityModel.prepareMobModel(livingEntity, limbSwing, limbSwingAmount, partialTicks);

@@ -17,7 +17,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class VanguardChampionShieldLayer
                 extends RenderLayer<VanguardChampion, VanguardChampionModel<VanguardChampion>> {
         private static final ResourceLocation SHIELD_OVERLAY_TEXTURE = new ResourceLocation("goetyawaken",
-                        "textures/entity/diagonal_line.png");
+                        "textures/entity/misc/diagonal_line.png");
 
         public VanguardChampionShieldLayer(
                         RenderLayerParent<VanguardChampion, VanguardChampionModel<VanguardChampion>> renderer) {

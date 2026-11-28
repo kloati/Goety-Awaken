@@ -15,23 +15,39 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class TowerWraithRenderer extends MobRenderer<AbstractTowerWraith, TowerWraithModel<AbstractTowerWraith>> {
     private static final ResourceLocation TOWER_WRAITH_ICE_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/tower_wraith/tower_wraith_ice.png");
+            "textures/entity/mob/undead/tower_wraith/tower_wraith_ice.png");
     private static final ResourceLocation TOWER_WRAITH_HELL_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/tower_wraith/tower_wraith_hell.png");
+            "textures/entity/mob/undead/tower_wraith/tower_wraith_hell.png");
     private static final ResourceLocation TOWER_WRAITH_MAGIC_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/tower_wraith/tower_wraith_magic.png");
+            "textures/entity/mob/undead/tower_wraith/tower_wraith_magic.png");
     private static final ResourceLocation TOWER_WRAITH_ACID_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/tower_wraith/tower_wraith_acid.png");
+            "textures/entity/mob/undead/tower_wraith/tower_wraith_acid.png");
+    private static final ResourceLocation TOWER_WRAITH_POISON_TEXTURE = new ResourceLocation("goetyawaken",
+            "textures/entity/mob/undead/tower_wraith/tower_wraith_poison.png");
+    private static final ResourceLocation TOWER_WRAITH_SNOW_TEXTURE = new ResourceLocation("goetyawaken",
+            "textures/entity/mob/undead/tower_wraith/tower_wraith_snow.png");
+    private static final ResourceLocation TOWER_WRAITH_OCEAN_TEXTURE = new ResourceLocation("goetyawaken",
+            "textures/entity/mob/undead/tower_wraith/tower_wraith_ocean.png");
+    private static final ResourceLocation TOWER_WRAITH_WIND_TEXTURE = new ResourceLocation("goetyawaken",
+            "textures/entity/mob/undead/tower_wraith/tower_wraith_wind.png");
     private static final ResourceLocation HOSTILE_TOWER_WRAITH_ICE_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/tower_wraith/hostile_tower_wraith_ice.png");
+            "textures/entity/mob/undead/tower_wraith/hostile_tower_wraith_ice.png");
     private static final ResourceLocation HOSTILE_TOWER_WRAITH_HELL_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/tower_wraith/hostile_tower_wraith_hell.png");
+            "textures/entity/mob/undead/tower_wraith/hostile_tower_wraith_hell.png");
     private static final ResourceLocation HOSTILE_TOWER_WRAITH_MAGIC_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/tower_wraith/hostile_tower_wraith_magic.png");
+            "textures/entity/mob/undead/tower_wraith/hostile_tower_wraith_magic.png");
     private static final ResourceLocation HOSTILE_TOWER_WRAITH_ACID_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/tower_wraith/hostile_tower_wraith_acid.png");
+            "textures/entity/mob/undead/tower_wraith/hostile_tower_wraith_acid.png");
+    private static final ResourceLocation HOSTILE_TOWER_WRAITH_POISON_TEXTURE = new ResourceLocation("goetyawaken",
+            "textures/entity/mob/undead/tower_wraith/hostile_tower_wraith_poison.png");
+    private static final ResourceLocation HOSTILE_TOWER_WRAITH_SNOW_TEXTURE = new ResourceLocation("goetyawaken",
+            "textures/entity/mob/undead/tower_wraith/hostile_tower_wraith_snow.png");
+    private static final ResourceLocation HOSTILE_TOWER_WRAITH_OCEAN_TEXTURE = new ResourceLocation("goetyawaken",
+            "textures/entity/mob/undead/tower_wraith/hostile_tower_wraith_ocean.png");
+    private static final ResourceLocation HOSTILE_TOWER_WRAITH_WIND_TEXTURE = new ResourceLocation("goetyawaken",
+            "textures/entity/mob/undead/tower_wraith/hostile_tower_wraith_wind.png");
     private static final ResourceLocation TOWER_WRAITH_GLOW_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/tower_wraith/tower_wraith_glow.png");
+            "textures/entity/mob/undead/tower_wraith/tower_wraith_glow.png");
 
     public TowerWraithRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn,
@@ -61,7 +77,7 @@ public class TowerWraithRenderer extends MobRenderer<AbstractTowerWraith, TowerW
 
         if (isHostile) {
             switch (mode) {
-                case "ice":
+                case "necro":
                     return HOSTILE_TOWER_WRAITH_ICE_TEXTURE;
                 case "hell":
                     return HOSTILE_TOWER_WRAITH_HELL_TEXTURE;
@@ -69,12 +85,20 @@ public class TowerWraithRenderer extends MobRenderer<AbstractTowerWraith, TowerW
                     return HOSTILE_TOWER_WRAITH_MAGIC_TEXTURE;
                 case "acid":
                     return HOSTILE_TOWER_WRAITH_ACID_TEXTURE;
+                case "poison":
+                    return HOSTILE_TOWER_WRAITH_POISON_TEXTURE;
+                case "snow":
+                    return HOSTILE_TOWER_WRAITH_SNOW_TEXTURE;
+                case "ocean":
+                    return HOSTILE_TOWER_WRAITH_OCEAN_TEXTURE;
+                case "wind":
+                    return HOSTILE_TOWER_WRAITH_WIND_TEXTURE;
                 default:
                     return HOSTILE_TOWER_WRAITH_ICE_TEXTURE;
             }
         } else {
             switch (mode) {
-                case "ice":
+                case "necro":
                     return TOWER_WRAITH_ICE_TEXTURE;
                 case "hell":
                     return TOWER_WRAITH_HELL_TEXTURE;
@@ -82,6 +106,14 @@ public class TowerWraithRenderer extends MobRenderer<AbstractTowerWraith, TowerW
                     return TOWER_WRAITH_MAGIC_TEXTURE;
                 case "acid":
                     return TOWER_WRAITH_ACID_TEXTURE;
+                case "poison":
+                    return TOWER_WRAITH_POISON_TEXTURE;
+                case "snow":
+                    return TOWER_WRAITH_SNOW_TEXTURE;
+                case "ocean":
+                    return TOWER_WRAITH_OCEAN_TEXTURE;
+                case "wind":
+                    return TOWER_WRAITH_WIND_TEXTURE;
                 default:
                     return TOWER_WRAITH_ICE_TEXTURE;
             }

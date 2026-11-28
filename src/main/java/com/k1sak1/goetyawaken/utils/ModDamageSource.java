@@ -22,6 +22,9 @@ public class ModDamageSource extends DamageSource {
     public static ResourceKey<DamageType> EXPLOSIVE_ARROW = create("explosive_arrow");
     public static ResourceKey<DamageType> DEATH_FIRE = create("death_fire");
     public static ResourceKey<DamageType> PURE_LIGHT = create("pure_light");
+    public static ResourceKey<DamageType> SEISMIC_WAVE = create("seismic_wave");
+    public static ResourceKey<DamageType> SULFUR_FIRE = create("sulfur_fire");
+    public static ResourceKey<DamageType> MELON_SEED = create("melon_seed");
 
     public ModDamageSource(Holder<DamageType> p_270906_, @Nullable Entity p_270796_, @Nullable Entity p_270459_,
             @Nullable Vec3 p_270623_) {
@@ -65,6 +68,11 @@ public class ModDamageSource extends DamageSource {
                 attacker, indirectAttacker);
     }
 
+    public static DamageSource melonSeed(Entity pSource, @Nullable Entity pIndirectEntity) {
+        return com.Polarice3.Goety.utils.ModDamageSource.noKnockbackDamageSource(pSource.level(), MELON_SEED, pSource,
+                pIndirectEntity);
+    }
+
     public static DamageSource mushroomMissile(Entity pSource, @Nullable Entity pIndirectEntity) {
         return indirectEntityDamageSource(pSource.level(), MUSHROOM_MISSILE, pSource, pIndirectEntity);
     }
@@ -88,6 +96,22 @@ public class ModDamageSource extends DamageSource {
 
     public static boolean isDeathFire(DamageSource source) {
         return source != null && source.is(DEATH_FIRE);
+    }
+
+    public static DamageSource seismicWave(Level level, Entity wave, @Nullable Entity owner) {
+        return new SeismicWaveDamageSource(
+                level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SEISMIC_WAVE),
+                wave, owner);
+    }
+
+    public static DamageSource sulfurFire(Level level, @Nullable Entity causingEntity, @Nullable Entity directEntity) {
+        return new SulfurFireDamageSource(
+                level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SULFUR_FIRE),
+                directEntity, causingEntity);
+    }
+
+    public static boolean isSulfurFire(DamageSource source) {
+        return source != null && source.is(SULFUR_FIRE);
     }
 
     public static boolean isPureLight(DamageSource source) {
@@ -126,5 +150,7 @@ public class ModDamageSource extends DamageSource {
         context.register(EXPLOSIVE_ARROW, new DamageType("goetyawaken.explosive_arrow", 0.0F));
         context.register(DEATH_FIRE, new DamageType("goetyawaken.death_fire", 0.0F));
         context.register(PURE_LIGHT, new DamageType("goetyawaken.pure_light", 0.0F));
+        context.register(SULFUR_FIRE, new DamageType("goetyawaken.sulfur_fire", 0.0F));
+        context.register(MELON_SEED, new DamageType("goetyawaken.melon_seed", 0.0F));
     }
 }

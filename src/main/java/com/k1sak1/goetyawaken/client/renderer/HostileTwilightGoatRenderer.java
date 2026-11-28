@@ -15,7 +15,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class HostileTwilightGoatRenderer
         extends MobRenderer<HostileTwilightGoat, TwilightGoatModel<HostileTwilightGoat>> {
     private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/twilight_goat.png");
+            "textures/entity/mob/wild/twilight_goat/twilight_goat.png");
 
     public HostileTwilightGoatRenderer(EntityRendererProvider.Context p_174153_) {
         super(p_174153_, new TwilightGoatModel<>(p_174153_.bakeLayer(ModelLayers.GOAT)), 0.7F);

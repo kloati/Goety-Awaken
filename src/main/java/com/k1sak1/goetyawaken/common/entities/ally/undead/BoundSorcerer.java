@@ -11,6 +11,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
@@ -50,13 +51,12 @@ import com.k1sak1.goetyawaken.common.entities.ai.SorcererCastingGoal;
 import com.k1sak1.goetyawaken.common.entities.ai.SorcererSpellAttackGoal;
 import java.util.Map;
 import java.util.HashMap;
-import com.Polarice3.Goety.common.items.ModItems;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
-public class BoundSorcerer extends AbstractBoundIllager implements SorcererSpellCaster {
+public class BoundSorcerer extends AbstractBoundIllager implements SorcererSpellCaster, RangedAttackMob {
     protected static final EntityDataAccessor<Byte> IS_CASTING_SPELL = SynchedEntityData.defineId(BoundSorcerer.class,
             EntityDataSerializers.BYTE);
     protected static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(BoundSorcerer.class,
@@ -93,6 +93,11 @@ public class BoundSorcerer extends AbstractBoundIllager implements SorcererSpell
 
     public void setCurrentSpellName(String name) {
         this.entityData.set(CURRENT_SPELL_NAME, name);
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.45F;
     }
 
     public static int MIN_LEVEL = 1;
@@ -386,11 +391,6 @@ public class BoundSorcerer extends AbstractBoundIllager implements SorcererSpell
     public void die(DamageSource pCause) {
         this.playSound(ModSounds.DEAD_MOAN.get(), 2.0F, 1.0F);
         super.die(pCause);
-    }
-
-    @Override
-    public float getVoicePitch() {
-        return 0.45F;
     }
 
     class CastingSpellGoal extends Goal {
@@ -853,5 +853,10 @@ public class BoundSorcerer extends AbstractBoundIllager implements SorcererSpell
             return true;
         }
         return false;
+    }
+
+    @Override
+    public void performRangedAttack(LivingEntity p_33317_, float p_33318_) {
+
     }
 }

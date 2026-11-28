@@ -1,0 +1,21 @@
+{
+  "name": "被绑定的恶妒者",
+  "icon": "goetyawaken:envioker_spawn_egg",
+  "category": "goety:goetyawaken_summons",
+  "pages": [
+    {
+      "type": "text",
+      "text": "恶妒者对力量的渴望甚至超越了死亡。穿着无名套装让恶妒者仆从逝去，它将以亡灵之姿继续作战，召唤折磨、唤出利齿与飞剑，将灾厄法术倾泻给敌人。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_bound_envioker",
+      "text": "当然，你也可以用仪式直接唤来一位被绑定的恶妒者。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:bound_envioker",
+      "text": "被绑定的恶妒者会用强大的法术为你战斗。"
+    }
+  ]
+}

@@ -1,11 +1,12 @@
 package com.k1sak1.goetyawaken.common.events;
 
+import com.Polarice3.Goety.common.entities.projectiles.FlyingItem;
 import com.k1sak1.goetyawaken.Config;
 import com.k1sak1.goetyawaken.common.items.ModItems;
 import com.k1sak1.goetyawaken.common.upgrades.ApostleUpgradeData;
 import com.k1sak1.goetyawaken.common.upgrades.ApostleUpgradeManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.event.entity.living.LivingConversionEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -117,18 +119,41 @@ public class ApostleUpgradeEvents {
     }
 
     private static void refundTear(ServerLevel level, RefundInfo info) {
-        ItemStack tear = new ItemStack(ModItems.OBSIDIAN_TEAR.get());
-        ServerPlayer owner = info.ownerUuid() == null ? null
-                : level.getServer().getPlayerList().getPlayer(info.ownerUuid());
-        if (owner != null && owner.getInventory().add(tear)) {
-            owner.displayClientMessage(
-                    Component.translatable("message.goetyawaken.apostle.tear_refunded"),
-                    true);
+        returnTear(level, info.pos(), info.ownerUuid());
+    }
+
+    private static void returnTear(ServerLevel level, Vec3 pos, UUID ownerUuid) {
+        BlockPos blockPos = BlockPos.containing(pos);
+        level.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+        if (ownerUuid == null) {
+            level.addFreshEntity(new ItemEntity(level, pos.x, pos.y, pos.z,
+                    new ItemStack(ModItems.OBSIDIAN_TEAR.get())));
             return;
         }
-        BlockPos pos = BlockPos.containing(info.pos());
-        level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
-        level.addFreshEntity(new ItemEntity(level, info.pos().x, info.pos().y, info.pos().z, tear));
+        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerUuid);
+        FlyingItem flyingItem = new FlyingItem(
+                com.Polarice3.Goety.common.entities.ModEntityType.FLYING_ITEM.get(),
+                level, pos.x, pos.y + 1.0D, pos.z);
+        if (owner != null) {
+            flyingItem.setOwner(owner);
+        } else {
+            flyingItem.setOwnerId(ownerUuid);
+        }
+        flyingItem.setItem(new ItemStack(ModItems.OBSIDIAN_TEAR.get()));
+        flyingItem.setParticle(ParticleTypes.SOUL);
+        level.addFreshEntity(flyingItem);
+    }
+
+    @SubscribeEvent
+    public static void onLivingConversion(LivingConversionEvent.Post event) {
+        LivingEntity original = event.getEntity();
+        if (original.level().isClientSide || !ApostleUpgradeManager.isMarkedForUpgrade(original)) {
+            return;
+        }
+        UUID ownerUuid = ApostleUpgradeManager.getUpgradeData(original).getMarkedBy();
+        pendingRefunds.remove(original.getUUID());
+        ApostleUpgradeManager.clearUpgradeData(original);
+        returnTear((ServerLevel) original.level(), event.getOutcome().position(), ownerUuid);
     }
 
     @SubscribeEvent
@@ -252,7 +277,6 @@ public class ApostleUpgradeEvents {
         if (changed) {
             ApostleUpgradeManager.saveUpgradeData(livingEntity, data);
         }
-        checkAndPerformUpgrade(livingEntity);
     }
 
     private static void updateVizierFollowerCount(LivingEntity vizier) {
@@ -289,112 +313,35 @@ public class ApostleUpgradeEvents {
         if (!ApostleUpgradeManager.isMarkedForUpgrade(entity)) {
             return false;
         }
-        ApostleUpgradeData data = ApostleUpgradeManager.getUpgradeData(entity);
-        double maxHealth = entity.getAttributeValue(Attributes.MAX_HEALTH);
-        if (data.getProgress("healAmount") >= maxHealth * Config.UPGRADE_HEAL_MULTIPLIER.get()) {
-            return true;
-        }
-        if (data.getProgress("damageDealt") >= maxHealth * Config.UPGRADE_DAMAGE_MULTIPLIER.get()) {
-            return true;
-        }
-        if (data.getBlightKills() >= Config.UPGRADE_BLIGHT_KILLS.get()) {
-            return true;
-        }
-        if (data.getWitherDamage() >= Config.UPGRADE_WITHER_DAMAGE.get()
-                && data.getWitherKills() >= Config.UPGRADE_WITHER_KILLS.get()) {
-            return true;
-        }
-        if (data.getWardenDamage() >= Config.UPGRADE_WARDEN_DAMAGE.get()
-                && data.getWardenKills() >= Config.UPGRADE_WARDEN_KILLS.get()) {
-            return true;
-        }
-        if (data.getPositiveEffects() >= Config.UPGRADE_POSITIVE_EFFECTS.get()
-                || data.getNegativeEffects() >= Config.UPGRADE_NEGATIVE_EFFECTS.get()) {
-            return true;
-        }
-        if (data.getBlazeKills() >= Config.UPGRADE_BLAZE_KILLS.get()) {
-            return true;
-        }
-        if (data.getTradingProgress() >= Config.UPGRADE_TRADING_EMERALDS.get()) {
-            return true;
-        }
-        if (data.getFrozenDamage() >= maxHealth * Config.UPGRADE_FROZEN_DAMAGE_MULTIPLIER.get()) {
-            return true;
-        }
-        if (data.getSwiftTicks() >= Config.UPGRADE_SWIFT_TICKS.get()) {
-            return true;
-        }
-        if (data.getCultistFollowers() >= Config.UPGRADE_FOLLOWER_COUNT.get()) {
-            return true;
-        }
-        if (data.getVillagerKills() >= Config.UPGRADE_VILLAGER_KILLS.get()) {
-            return true;
+        for (int titleNumber = 0; titleNumber < 12; titleNumber++) {
+            if (isTitleConditionMet(entity, titleNumber)) {
+                return true;
+            }
         }
         return false;
     }
 
-    public static int getUpgradeTitleNumber(LivingEntity entity) {
-        if (!ApostleUpgradeManager.isMarkedForUpgrade(entity)) {
-            return -1;
-        }
+    public static boolean isTitleConditionMet(LivingEntity entity, int titleNumber) {
         ApostleUpgradeData data = ApostleUpgradeManager.getUpgradeData(entity);
         double maxHealth = entity.getAttributeValue(Attributes.MAX_HEALTH);
-
-        if (data.getProgress("healAmount") >= maxHealth * Config.UPGRADE_HEAL_MULTIPLIER.get()) {
-            return 0;
-        }
-        if (data.getProgress("damageDealt") >= maxHealth * Config.UPGRADE_DAMAGE_MULTIPLIER.get()) {
-            return 1;
-        }
-        if (data.getBlightKills() >= Config.UPGRADE_BLIGHT_KILLS.get()) {
-            return 2;
-        }
-        if (data.getWitherDamage() >= Config.UPGRADE_WITHER_DAMAGE.get()
-                && data.getWitherKills() >= Config.UPGRADE_WITHER_KILLS.get()) {
-            return 3;
-        }
-        if (data.getWardenDamage() >= Config.UPGRADE_WARDEN_DAMAGE.get()
-                && data.getWardenKills() >= Config.UPGRADE_WARDEN_KILLS.get()) {
-            return 4;
-        }
-        if (data.getPositiveEffects() >= Config.UPGRADE_POSITIVE_EFFECTS.get()
-                || data.getNegativeEffects() >= Config.UPGRADE_NEGATIVE_EFFECTS.get()) {
-            return 5;
-        }
-        if (data.getBlazeKills() >= Config.UPGRADE_BLAZE_KILLS.get()) {
-            return 6;
-        }
-        if (data.getTradingProgress() >= Config.UPGRADE_TRADING_EMERALDS.get()) {
-            return 7;
-        }
-        if (data.getFrozenDamage() >= maxHealth * Config.UPGRADE_FROZEN_DAMAGE_MULTIPLIER.get()) {
-            return 8;
-        }
-        if (data.getSwiftTicks() >= Config.UPGRADE_SWIFT_TICKS.get()) {
-            return 9;
-        }
-        if (data.getCultistFollowers() >= Config.UPGRADE_FOLLOWER_COUNT.get()) {
-            return 10;
-        }
-        if (data.getVillagerKills() >= Config.UPGRADE_VILLAGER_KILLS.get()) {
-            return 11;
-        }
-        return -1;
-    }
-
-    public static void checkAndPerformUpgrade(LivingEntity entity) {
-        if (checkUpgradeConditions(entity)) {
-            int titleNumber = getUpgradeTitleNumber(entity);
-            performUpgrade(entity, titleNumber);
-            ApostleUpgradeManager.clearUpgradeData(entity);
-        }
-    }
-
-    private static void performUpgrade(LivingEntity entity, int titleNumber) {
-        if (entity.level().isClientSide) {
-            return;
-        }
-        com.k1sak1.goetyawaken.common.upgrades.ApostleServantConverter.convertToApostle(entity, titleNumber);
+        return switch (titleNumber) {
+            case 0 -> data.getHealAmount() >= maxHealth * Config.UPGRADE_HEAL_MULTIPLIER.get();
+            case 1 -> data.getDamageDealt() >= maxHealth * Config.UPGRADE_DAMAGE_MULTIPLIER.get();
+            case 2 -> data.getBlightKills() >= Config.UPGRADE_BLIGHT_KILLS.get();
+            case 3 -> data.getWitherDamage() >= Config.UPGRADE_WITHER_DAMAGE.get()
+                    && data.getWitherKills() >= Config.UPGRADE_WITHER_KILLS.get();
+            case 4 -> data.getWardenDamage() >= Config.UPGRADE_WARDEN_DAMAGE.get()
+                    && data.getWardenKills() >= Config.UPGRADE_WARDEN_KILLS.get();
+            case 5 -> data.getPositiveEffects() >= Config.UPGRADE_POSITIVE_EFFECTS.get()
+                    || data.getNegativeEffects() >= Config.UPGRADE_NEGATIVE_EFFECTS.get();
+            case 6 -> data.getBlazeKills() >= Config.UPGRADE_BLAZE_KILLS.get();
+            case 7 -> data.getTradingProgress() >= Config.UPGRADE_TRADING_EMERALDS.get();
+            case 8 -> data.getFrozenDamage() >= maxHealth * Config.UPGRADE_FROZEN_DAMAGE_MULTIPLIER.get();
+            case 9 -> data.getSwiftTicks() >= Config.UPGRADE_SWIFT_TICKS.get();
+            case 10 -> data.getCultistFollowers() >= Config.UPGRADE_FOLLOWER_COUNT.get();
+            case 11 -> data.getVillagerKills() >= Config.UPGRADE_VILLAGER_KILLS.get();
+            default -> false;
+        };
     }
 
     @SubscribeEvent

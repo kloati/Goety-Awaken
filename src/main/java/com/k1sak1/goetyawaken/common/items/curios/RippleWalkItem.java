@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.FluidTags;
 import javax.annotation.Nullable;
@@ -19,7 +20,7 @@ public class RippleWalkItem extends SingleStackItem {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
         super.appendHoverText(stack, worldIn, tooltip, flagIn);
-        tooltip.add(Component.translatable("info.goetyawaken.ripplewalk"));
+        tooltip.add(Component.translatable("info.goetyawaken.ripplewalk").withStyle(ChatFormatting.BLUE));
     }
 
     public static boolean hasRippleWalkItem(LivingEntity entity) {

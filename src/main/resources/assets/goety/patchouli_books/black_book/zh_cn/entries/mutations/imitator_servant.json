@@ -1,0 +1,22 @@
+{
+  "name": "模仿者",
+  "icon": "imitator:imitation_core",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:imitator_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "模仿者善于用变成其他生物的形态。以模仿核心为引进行转化仪式，你可以将这项技艺教给你的幻术师，将其变成听命于你的模仿者。它会施法化身成其他生物的模样，变身后依旧能接受你的指挥，直到法术结束或被击溃为止。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:imitator_servant",
+      "text": ""
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:imitator_servant",
+      "text": "千变万化"
+    }
+  ]
+}

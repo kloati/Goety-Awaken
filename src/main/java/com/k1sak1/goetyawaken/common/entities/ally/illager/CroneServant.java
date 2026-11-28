@@ -927,6 +927,9 @@ public class CroneServant extends CultistServant implements RangedAttackMob, Mer
     @Nullable
     @Override
     public Player getTradingPlayer() {
+        if (this.tradingPlayer != null && this.tradingPlayer.isRemoved()) {
+            this.tradingPlayer = null;
+        }
         return this.tradingPlayer;
     }
 

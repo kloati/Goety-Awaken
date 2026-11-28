@@ -91,6 +91,9 @@ public class TrackingFireball extends SpellHurtingProjectile implements ItemSupp
         if (target != null) {
             this.entityData.set(TARGET_UNIQUE_ID, java.util.Optional.of(target.getUUID()));
             this.entityData.set(TARGET_CLIENT_ID, target.getId());
+        } else {
+            this.entityData.set(TARGET_UNIQUE_ID, java.util.Optional.empty());
+            this.entityData.set(TARGET_CLIENT_ID, -1);
         }
     }
 
@@ -174,7 +177,9 @@ public class TrackingFireball extends SpellHurtingProjectile implements ItemSupp
             float damage = 4.0F + this.extraDamage;
             if (entity1 instanceof LivingEntity livingOwner) {
                 entity.hurt(this.damageSources().mobProjectile(this, livingOwner), damage);
-                this.doEnchantDamageEffects(livingOwner, entity);
+                if (entity instanceof LivingEntity livingTarget) {
+                    this.doEnchantDamageEffects(livingOwner, livingTarget);
+                }
             } else {
                 entity.hurt(this.damageSources().explosion(this, entity1), damage);
             }
@@ -231,6 +236,12 @@ public class TrackingFireball extends SpellHurtingProjectile implements ItemSupp
         if (this.age >= this.trackingDelay && !this.level().isClientSide) {
             LivingEntity target = this.getTarget();
             Entity owner = this.getOwner();
+            if (target != null && target.isRemoved()) {
+                target = null;
+                this.setTarget(null);
+                this.setTargetId(null);
+                this.setTargetClientId(-1);
+            }
             if (target == null || !target.isAlive() || (owner != null
                     && (target == owner || com.Polarice3.Goety.utils.MobUtil.areAllies(owner, target)))) {
                 if (owner instanceof net.minecraft.world.entity.Mob mobOwner) {
@@ -248,14 +259,20 @@ public class TrackingFireball extends SpellHurtingProjectile implements ItemSupp
                             || com.Polarice3.Goety.utils.MobUtil.areAllies(owner, target)) {
                         this.setTarget(null);
                         this.setTargetId(null);
+                        this.setTargetClientId(-1);
                         return;
                     }
                 }
-                Vec3 toTarget = target.position().subtract(this.position()).normalize();
+                Vec3 toTarget = target.getBoundingBox().getCenter().add(target.getDeltaMovement())
+                        .subtract(this.position()).normalize();
                 Vec3 currentMovement = this.getDeltaMovement();
                 double trackingStrength = 0.10;
                 Vec3 newMovement = currentMovement.lerp(toTarget.scale(1.5), trackingStrength);
                 this.setDeltaMovement(newMovement);
+                if (this.distanceToSqr(target) < 2.25D) {
+                    this.setTargetId(null);
+                    this.setTargetClientId(-1);
+                }
             } else {
                 Vec3 currentMovement = this.getDeltaMovement();
                 if (currentMovement.lengthSqr() > 0.001) {
@@ -315,7 +332,7 @@ public class TrackingFireball extends SpellHurtingProjectile implements ItemSupp
 
     @Override
     protected float getInertia() {
-        return 0.95F + this.boltSpeed;
+        return 1.0F;
     }
 
     @Override

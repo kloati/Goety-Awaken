@@ -21,7 +21,7 @@ import javax.annotation.Nullable;
 
 public class EndersentServantRenderer extends MobRenderer<EndersentServant, EndersentServantModel> {
     private static final ResourceLocation ENDERSENT_SERVANT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/ender/endersent_servant.png");
+            "textures/entity/mob/ender/endersent/endersent_servant.png");
 
     private static final ResourceLocation DEATH = new ResourceLocation("goety",
             "textures/entity/enderling/endersent_death.png");
@@ -84,7 +84,7 @@ public class EndersentServantRenderer extends MobRenderer<EndersentServant, Ende
 
     public static class GlowLayer extends EyesLayer<EndersentServant, EndersentServantModel> {
         private static final RenderType RENDER_TYPE = RenderType.eyes(new ResourceLocation(GoetyAwaken.MODID,
-                "textures/entity/ender/endersent_servant_glow.png"));
+                "textures/entity/mob/ender/endersent/endersent_servant_glow.png"));
 
         public GlowLayer(RenderLayerParent<EndersentServant, EndersentServantModel> p_i50919_1_) {
             super(p_i50919_1_);

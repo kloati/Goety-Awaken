@@ -1,0 +1,17 @@
+{
+  "name": "Vindicator Armor Set",
+  "icon": "goetyawaken:vindicator_armor_set",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "A uniform woven with Pale Steel and wool, meant to arm the fiercest of berserkers. Use it on a Vindicator, Vindicator Servant or Zombie Vindicator that belongs to you to awaken their Armor Enhancement: they shed all armor, gain unyielding protection, and take up the Double Axe if they hold nothing but a plain iron axe."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:vindicator_armor_set",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:vindicator_armor_set":0}
+}

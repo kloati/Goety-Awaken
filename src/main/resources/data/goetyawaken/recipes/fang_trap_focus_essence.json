@@ -1,0 +1,24 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:biting_focus"
+  },
+  "craftType": "magic",
+  "soulCost": 6,
+  "duration": 10,
+  "ingredients": [
+    {
+      "item": "goetyawaken:fang_essence"
+    },
+    {
+      "item": "goety:scatter_focus"
+    },
+    {
+      "item": "goety:savage_tooth"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:fang_trap_focus"
+  }
+}

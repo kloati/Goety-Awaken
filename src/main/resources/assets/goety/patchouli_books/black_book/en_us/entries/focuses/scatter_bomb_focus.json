@@ -1,0 +1,17 @@
+{
+  "name": "Scatter Bomb Focus",
+  "icon": "goetyawaken:scatter_bomb_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "text",
+      "text": "The Redstone Monstrosity's thunderous belch of scatter bombs is a true testament to the brutal elegance of golem machinery. Having already learned to replicate the Redstone Golem's mines through magic, why not go one step further and recreate the deadly armament of the ultimate war machine?"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:scatter_bomb_focus",
+      "text": "Craft the Scatter Bomb Focus."
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:scatter_bomb_focus":0}
+}

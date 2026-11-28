@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "goety:ice_cube"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:ice_ball"
+  }
+}

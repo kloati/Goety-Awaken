@@ -1,0 +1,33 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:blink_focus"
+  },
+  "craftType": "end",
+  "soulCost": 5,
+  "duration": 15,
+  "ingredients": [
+    {
+      "item": "goety:haunted_mirror"
+    },
+    {
+      "item": "goety:void_eye"
+    },
+    {
+      "item": "minecraft:recovery_compass"
+    },
+    {
+      "item": "minecraft:popped_chorus_fruit"
+    },
+    {
+      "item": "minecraft:popped_chorus_fruit"
+    },
+    {
+      "item": "minecraft:popped_chorus_fruit"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:transfiguration_focus"
+  }
+}

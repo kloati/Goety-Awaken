@@ -1,6 +1,6 @@
 package com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.namelessquotes;
 
-import com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.AbstractNamelessOne;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractNamelessOne;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;

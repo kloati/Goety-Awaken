@@ -18,11 +18,11 @@ import net.minecraft.resources.ResourceLocation;
 
 public class WitherServantRenderer extends MobRenderer<WitherServant, WitherServantModel> {
     private static final ResourceLocation WITHER_SERVANT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/wither_servant.png");
+            "textures/entity/mob/undead/wither/wither_servant.png");
     private static final ResourceLocation WITHER_INVULNERABLE_TEXTURE = new ResourceLocation(
             "textures/entity/wither/wither_invulnerable.png");
     private static final ResourceLocation WITHER_SERVANT_GLOW_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/wither_servant_glow.png");
+            "textures/entity/mob/undead/wither/wither_servant_glow.png");
 
     public WitherServantRenderer(EntityRendererProvider.Context context) {
         super(context, new WitherServantModel(context.bakeLayer(ClientEventHandler.WITHER_SERVANT_LAYER)), 1.0F);
@@ -41,7 +41,7 @@ public class WitherServantRenderer extends MobRenderer<WitherServant, WitherServ
 
     public static class WitherServantEyesLayer extends EyesLayer<WitherServant, WitherServantModel> {
         private static final RenderType WITHER_SERVANT_EYES = RenderType
-                .eyes(new ResourceLocation(GoetyAwaken.MODID, "textures/entity/wither_servant_glow.png"));
+                .eyes(new ResourceLocation(GoetyAwaken.MODID, "textures/entity/mob/undead/wither/wither_servant_glow.png"));
 
         public WitherServantEyesLayer(RenderLayerParent<WitherServant, WitherServantModel> renderer) {
             super(renderer);

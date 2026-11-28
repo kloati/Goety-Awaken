@@ -1,0 +1,33 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:scatter_focus"
+  },
+  "craftType": "geoturgy",
+  "soulCost": 12,
+  "duration": 8,
+  "ingredients": [
+    {
+      "item": "minecraft:piston"
+    },
+    {
+      "item": "minecraft:lava_bucket"
+    },
+    {
+      "item": "minecraft:redstone_block"
+    },
+    {
+      "item": "minecraft:tnt"
+    },
+    {
+      "tag": "forge:stone"
+    },
+    {
+      "item": "minecraft:magma_block"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:scatter_bomb_focus"
+  }
+}

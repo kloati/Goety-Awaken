@@ -1,0 +1,27 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goetyawaken:fang_trap_focus"
+  },
+  "craftType": "magic",
+  "soulCost": 8,
+  "duration": 14,
+  "ingredients": [
+    {
+      "item": "goetyawaken:fang_essence"
+    },
+    {
+      "item": "goety:venomous_fang"
+    },
+    {
+      "item": "goety:venomous_fang"
+    },
+    {
+      "item": "goety:mystic_core"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:serpentine_fang_focus"
+  }
+}

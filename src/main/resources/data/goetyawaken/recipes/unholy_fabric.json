@@ -1,0 +1,40 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goetyawaken:unholy_shard"
+  },
+  "craftType": "expert_nether",
+  "soulCost": 1,
+  "duration": 10,
+  "ingredients": [
+    {
+      "item": "goety:unholy_fabric"
+    },
+    {
+      "item": "goety:unholy_fabric"
+    },
+    {
+      "item": "goety:unholy_fabric"
+    },
+    {
+      "item": "goety:unholy_fabric"
+    },
+    {
+      "item": "goety:dark_fabric"
+    },
+    {
+      "item": "goety:dark_fabric"
+    },
+    {
+      "item": "goety:dark_fabric"
+    },
+    {
+      "item": "goety:dark_fabric"
+    }
+  ],
+  "result": {
+    "item": "goety:unholy_fabric",
+    "count": 8
+  }
+}

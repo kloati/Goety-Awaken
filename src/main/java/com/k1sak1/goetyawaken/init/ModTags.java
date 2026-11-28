@@ -20,6 +20,9 @@ public class ModTags {
         public static final TagKey<EntityType<?>> ZOMBIE_DARKGUARD_ALLY = tag("zombie_darkguard_ally");
         public static final TagKey<EntityType<?>> SKELETON_VANGUARD_ALLY = tag("skeleton_vanguard_ally");
         public static final TagKey<EntityType<?>> HIGHER_NECROMANCER = tag("higher_necromancer");
+        public static final TagKey<EntityType<?>> ROYAL_GUARDS = tag("royal_guards");
+        public static final TagKey<EntityType<?>> GOETY_ROYAL_GUARDS = create(
+                new ResourceLocation("goety", "royal_guards"));
 
         private static TagKey<EntityType<?>> tag(String name) {
             return create(GoetyAwaken.location(name));

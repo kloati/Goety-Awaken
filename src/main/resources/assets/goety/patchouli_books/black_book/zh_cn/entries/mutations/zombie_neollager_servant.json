@@ -1,0 +1,16 @@
+{
+  "name": "僵尸新刌民",
+  "icon": "goetyawaken:zombie_neollager_spawn_egg",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "text",
+      "text": "死亡并非新刌民的终点。当属于你的新刌民倒下而无法复活时，无名套装会将它的躯体从坟墓中拽回。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:zombie_neollager_servant",
+      "text": "倒下的新刌民，以亡灵之姿重生。"
+    }
+  ]
+}

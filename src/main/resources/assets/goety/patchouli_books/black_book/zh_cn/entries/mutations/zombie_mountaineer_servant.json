@@ -1,0 +1,16 @@
+{
+  "name": "僵尸登山者",
+  "icon": "goetyawaken:zombie_mountaineer_spawn_egg",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "text",
+      "text": "死亡无法动摇登山者的忠诚。当你穿着无名套装时，若你的登山者仆从倒下且无法复活，它将以僵尸登山者之姿重获新生，行动更迟缓，却依旧能挥舞冰霜铁斧攀上陡峭崖壁。用死灵束击杀敌对登山者，也能将其化作属于你的亡灵仆从。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:zombie_mountaineer_servant",
+      "text": "拒绝安息的登山者。"
+    }
+  ]
+}

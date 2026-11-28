@@ -1,0 +1,19 @@
+{
+  "name": "尖牙艺术",
+  "icon": "goetyawaken:fang_art",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "以尖牙精华与兽牙串成的项链。佩戴时，你与你的仆从施展的尖牙类法术都会被强化。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:fang_art",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:fang_art": 1
+  }
+}

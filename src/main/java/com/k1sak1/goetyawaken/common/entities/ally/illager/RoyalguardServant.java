@@ -1,5 +1,7 @@
 package com.k1sak1.goetyawaken.common.entities.ally.illager;
 
+import com.k1sak1.goetyawaken.common.entities.ModEntityType;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.zombie.ZombieRoyalGuardServant;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import com.Polarice3.Goety.api.entities.ICustomAttributes;
 import com.Polarice3.Goety.common.entities.ally.Summoned;
@@ -10,7 +12,9 @@ import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.utils.MobUtil;
 import com.Polarice3.Goety.utils.BlockFinder;
 import com.Polarice3.Goety.utils.ColorUtil;
+import com.Polarice3.Goety.utils.CuriosFinder;
 import com.Polarice3.Goety.utils.ServerParticleUtil;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -57,11 +61,13 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
     public int attackTick;
     public float shieldHealth = 0;
     private int shieldInvulnTime = 0;
+    public int shieldRegenTimer = 0;
     public AnimationState idleAnimationState = new AnimationState();
     public AnimationState standAnimationState = new AnimationState();
     public AnimationState attackAnimationState = new AnimationState();
     public AnimationState walkAnimationState = new AnimationState();
     public AnimationState patrolWalkAnimationState = new AnimationState();
+    public AnimationState celebrationAnimationState = new AnimationState();
 
     public int baseAnimTransitionTick = 0;
     public static final int BASE_ANIM_TRANSITION_DURATION = 5;
@@ -133,6 +139,10 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
             this.setItemSlot(equipmentslot, ItemStack.EMPTY);
         }
         this.setHealth(this.getMaxHealth());
+        this.setShield(true);
+        this.setShieldHidden(false);
+        this.setShieldHealth(this.getShieldCapacity());
+        this.shieldRegenTimer = 0;
         return pSpawnData;
     }
 
@@ -153,6 +163,9 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
         if (pCompound.contains("ShieldInvulnTime")) {
             this.shieldInvulnTime = pCompound.getInt("ShieldInvulnTime");
         }
+        if (pCompound.contains("ShieldRegenTimer")) {
+            this.shieldRegenTimer = pCompound.getInt("ShieldRegenTimer");
+        }
     }
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
@@ -161,6 +174,7 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
         pCompound.putFloat("ShieldHeath", this.getShieldHealth());
         pCompound.putBoolean("ShieldHidden", this.isShieldHidden());
         pCompound.putInt("ShieldInvulnTime", this.shieldInvulnTime);
+        pCompound.putInt("ShieldRegenTimer", this.shieldRegenTimer);
     }
 
     @Override
@@ -208,6 +222,10 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
         this.shieldHealth = shieldHealth;
     }
 
+    public float getShieldCapacity() {
+        return AttributesConfig.RoyalguardServantShieldCapacity.get().floatValue();
+    }
+
     public void destroyShield() {
         if (this.hasShield()) {
             this.setShieldHealth(0);
@@ -223,6 +241,16 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
         }
     }
 
+    public void regenerateShield() {
+        if (!this.hasShield()) {
+            this.setShield(true);
+            this.setShieldHealth(this.getShieldCapacity());
+            this.setShieldHidden(false);
+            this.shieldRegenTimer = 0;
+            this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC, 1.0F, 1.0F);
+        }
+    }
+
     protected float getDamageAfterArmorReduce(DamageSource source, float amount) {
         if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
             amount = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(amount,
@@ -233,10 +261,8 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
     }
 
     public void absorbDamageWithShield(float amount) {
-        float currentShieldHealth = this.getShieldHealth();
-        float shieldCapacity = AttributesConfig.RoyalguardServantShieldCapacity.get().floatValue();
-        float newShieldHealth = currentShieldHealth + amount;
-        if (newShieldHealth >= shieldCapacity) {
+        float newShieldHealth = this.getShieldHealth() - amount;
+        if (newShieldHealth <= 0.0F) {
             this.destroyShield();
         } else {
             this.setShieldHealth(newShieldHealth);
@@ -269,6 +295,7 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
         animationStates.add(this.attackAnimationState);
         animationStates.add(this.walkAnimationState);
         animationStates.add(this.patrolWalkAnimationState);
+        animationStates.add(this.celebrationAnimationState);
         return animationStates;
     }
 
@@ -300,6 +327,31 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
     @Override
     public void die(DamageSource pDamageSource) {
         this.playSound(ModSounds.PLATE_DROP.get(), this.getSoundVolume(), this.getVoicePitch());
+        if (!this.level().isClientSide) {
+            if (this.getIdol() == null) {
+                if (this.getTrueOwner() != null) {
+                    if (CuriosFinder.hasNamelessSet(this.getTrueOwner())) {
+                        ZombieRoyalGuardServant servant = this
+                                .convertTo(ModEntityType.ZOMBIE_ROYAL_GUARD_SERVANT.get(), true);
+                        if (servant != null) {
+                            servant.setTrueOwner(this.getTrueOwner());
+                            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                                servant.setItemSlot(slot, this.getItemBySlot(slot).copy());
+                            }
+                            servant.setShield(this.hasShield());
+                            servant.setShieldHealth(this.getShieldHealth());
+                            servant.setShieldHidden(this.isShieldHidden());
+                            servant.shieldInvulnTime = this.shieldInvulnTime;
+                            servant.shieldRegenTimer = this.shieldRegenTimer;
+                            ForgeEventFactory.onLivingConvert(this, servant);
+                            if (!this.isSilent()) {
+                                this.level().levelEvent(null, 1026, this.blockPosition(), 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         super.die(pDamageSource);
     }
 
@@ -310,6 +362,21 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
     @Override
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
         this.playSound(this.getStepSound(), 0.15F, 1.0F);
+    }
+
+    protected void playServantIdleSound() {
+        this.playSound(com.k1sak1.goetyawaken.init.ModSounds.ROYAL_GUARD_IDLE.get(), this.getSoundVolume() * 0.8F,
+                this.getVoicePitch());
+    }
+
+    protected void playAttackPrepSound() {
+        this.playSound(com.k1sak1.goetyawaken.init.ModSounds.ROYAL_GUARD_ATTACK.get(),
+                this.getSoundVolume() + 1.0F, this.getVoicePitch());
+    }
+
+    protected void playAttackSmashSound() {
+        this.playSound(com.k1sak1.goetyawaken.init.ModSounds.ROYAL_GUARD_SMASH.get(),
+                this.getSoundVolume() + 1.0F, this.getVoicePitch());
     }
 
     @Override
@@ -326,6 +393,16 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
         super.tick();
         if (this.shieldInvulnTime > 0) {
             this.shieldInvulnTime--;
+        }
+        if (!this.level().isClientSide) {
+            if (!this.hasShield()) {
+                this.shieldRegenTimer++;
+                if (this.shieldRegenTimer >= 2400) {
+                    this.regenerateShield();
+                }
+            } else {
+                this.shieldRegenTimer = 0;
+            }
         }
         if (this.level().isClientSide && this.isAlive()) {
             if (this.baseAnimTransitionTick > 0) {
@@ -368,8 +445,7 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
 
         if (this.tickCount % 100 == 0 && this.random.nextInt(3) == 0 && !this.isMeleeAttacking() && this.isAlive() &&
                 !this.isMoving() && this.getTarget() == null) {
-            this.playSound(com.k1sak1.goetyawaken.init.ModSounds.ROYAL_GUARD_IDLE.get(), this.getSoundVolume() * 0.8F,
-                    this.getVoicePitch());
+            this.playServantIdleSound();
         }
     }
 
@@ -377,13 +453,15 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
         if (this.isMeleeAttacking())
             return "action_attack";
 
-        if (this.isStaying())
-            return "base_stand";
+        if (this.isCelebrating())
+            return "base_celebration";
         if (this.isMoving()) {
             if (this.walkAnimation.speed() <= 0.5F)
                 return "base_patrol_walk";
             return "base_walk";
         }
+        if (this.isStaying())
+            return "base_stand";
         return "base_idle";
     }
 
@@ -404,6 +482,9 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
             case "action_attack":
                 this.attackAnimationState.startIfStopped(this.tickCount);
                 break;
+            case "base_celebration":
+                this.celebrationAnimationState.startIfStopped(this.tickCount);
+                break;
         }
     }
 
@@ -418,6 +499,8 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
             this.patrolWalkAnimationState.stop();
         if (!key.equals("action_attack"))
             this.attackAnimationState.stop();
+        if (!key.equals("base_celebration"))
+            this.celebrationAnimationState.stop();
     }
 
     @Override
@@ -427,23 +510,12 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
             if (this.hasShield() && this.shieldInvulnTime > 0) {
                 return false;
             }
-            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_SHIELD)
+                    && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 float finalDamage = this.getDamageAfterArmorReduce(source, amount);
                 this.absorbDamageWithShield(finalDamage);
                 this.shieldInvulnTime = 10;
                 return false;
-            }
-            if (this.getTarget() != null) {
-                if (source.getEntity() instanceof LivingEntity livingEntity) {
-                    LivingEntity target = this.getTarget();
-                    double d0 = target != null ? this.distanceTo(target) : 0.0D;
-                    double d1 = this.distanceTo(livingEntity);
-                    if (MobUtil.ownedCanAttack(this, livingEntity) && livingEntity != this.getTrueOwner()) {
-                        if (d0 > d1) {
-                            this.setTarget(livingEntity);
-                        }
-                    }
-                }
             }
         }
 
@@ -467,7 +539,7 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
             this.attackTick = 0;
         } else if (p_21375_ == 6) {
             this.setShield(true);
-            this.setShieldHealth(0);
+            this.setShieldHealth(this.getShieldCapacity());
             this.setShieldHidden(false);
         } else {
             super.handleEntityEvent(p_21375_);
@@ -539,7 +611,7 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
                             itemstack.shrink(1);
                         }
                         this.setShield(true);
-                        this.setShieldHealth(0);
+                        this.setShieldHealth(this.getShieldCapacity());
                         this.setShieldHidden(false);
                         this.level().broadcastEntityEvent(this, (byte) 6);
                         this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC, 1.0F, 1.0F);
@@ -582,6 +654,7 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
         this.entityData.define(HAS_SHIELD, true);
         this.entityData.define(SHIELD_HIDDEN, false);
         this.entityData.define(DATA_FLAGS_ID, (byte) 0);
+        this.shieldHealth = AttributesConfig.RoyalguardServantShieldCapacity.get().floatValue();
     }
 
     @Override
@@ -703,14 +776,10 @@ public class RoyalguardServant extends AbstractIllagerServant implements ICustom
             }
 
             if (RoyalguardServant.this.attackTick == 1) {
-                RoyalguardServant.this.playSound(
-                        com.k1sak1.goetyawaken.init.ModSounds.ROYAL_GUARD_ATTACK.get(),
-                        RoyalguardServant.this.getSoundVolume() + 1.0F, RoyalguardServant.this.getVoicePitch());
+                RoyalguardServant.this.playAttackPrepSound();
             }
             if (RoyalguardServant.this.attackTick == 9) {
-                RoyalguardServant.this.playSound(
-                        com.k1sak1.goetyawaken.init.ModSounds.ROYAL_GUARD_SMASH.get(),
-                        RoyalguardServant.this.getSoundVolume() + 1.0F, RoyalguardServant.this.getVoicePitch());
+                RoyalguardServant.this.playAttackSmashSound();
             }
             if (RoyalguardServant.this.attackTick == 14) {
                 double x = RoyalguardServant.this.getX() + RoyalguardServant.this.getHorizontalLookAngle().x * 2;

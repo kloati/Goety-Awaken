@@ -2,6 +2,7 @@ package com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer;
 
 import com.Polarice3.Goety.common.network.ModServerBossInfo;
 import com.k1sak1.goetyawaken.GoetyAwaken;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractNamelessOne;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;

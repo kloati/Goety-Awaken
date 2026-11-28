@@ -1,0 +1,17 @@
+{
+  "name": "The Slicer",
+  "icon": "goetyawaken:the_slicer",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "The peak of mischievous Illager engineering. Bolts fired from this crossbow pierce through enemy, and its swift loading lets it strike before foes can react."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:the_slicer",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:the_slicer":0}
+}

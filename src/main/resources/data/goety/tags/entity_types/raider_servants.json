@@ -17,6 +17,10 @@
     "goetyawaken:heresiarch_servant",
     "goetyawaken:rampart_captain",
     "goetyawaken:tower_witch_servant",
+    "goetyawaken:fang_master_servant",
+    "goetyawaken:angler_servant",
+    "goetyawaken:soul_bound_royalguard_servant",
+    "goetyawaken:prophet_servant",
     {
       "id": "goetyawaken:masquerader_servant",
       "required": false
@@ -31,6 +35,26 @@
     },
     {
       "id": "goetyawaken:legioner_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:imitator_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:bulwark_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:commando_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:fusilier_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:hunter_servant",
       "required": false
     }
   ]

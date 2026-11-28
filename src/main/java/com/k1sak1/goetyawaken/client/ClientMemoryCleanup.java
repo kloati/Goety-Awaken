@@ -6,6 +6,7 @@ import com.k1sak1.goetyawaken.client.events.CustomBossBarHandler;
 import com.k1sak1.goetyawaken.client.events.MushroomBossBarEvent;
 import com.k1sak1.goetyawaken.client.events.NamelessOneBossBarEvent;
 import com.k1sak1.goetyawaken.client.events.MasqueraderBossBarEvent;
+import com.k1sak1.goetyawaken.client.events.MiniBossBarEvents;
 import com.k1sak1.goetyawaken.client.events.ClientTrailHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -47,6 +48,7 @@ public class ClientMemoryCleanup {
         NamelessOneBossBarEvent.clearAll();
         MushroomBossBarEvent.clearAll();
         MasqueraderBossBarEvent.clearAll();
+        MiniBossBarEvents.clearAll();
         ClientEvents.clearAllBossMusic();
         ClientTrailHandler.clearAllTrailManagers();
 

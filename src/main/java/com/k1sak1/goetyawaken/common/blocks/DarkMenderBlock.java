@@ -4,6 +4,7 @@ import com.Polarice3.Goety.api.items.magic.ITotem;
 import com.Polarice3.Goety.common.crafting.CursedInfuserRecipes;
 import com.Polarice3.Goety.common.crafting.ModRecipeSerializer;
 import com.k1sak1.goetyawaken.common.blocks.entity.DarkMenderBlockEntity;
+import com.k1sak1.goetyawaken.utils.ExtraDurabilityHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -65,7 +66,7 @@ public class DarkMenderBlock extends BaseEntityBlock implements SimpleWaterlogge
         if (tileentity instanceof DarkMenderBlockEntity blockEntity) {
             ItemStack itemstack = pPlayer.getItemInHand(pHand);
 
-            if ((itemstack.isDamaged() && itemstack.isRepairable()) || itemstack.getItem() instanceof ITotem) {
+            if (ExtraDurabilityHelper.isRepairModeItem(itemstack) || itemstack.getItem() instanceof ITotem) {
                 if (!pLevel.isClientSide
                         && blockEntity.placeItem(pPlayer.getAbilities().instabuild ? itemstack.copy() : itemstack)) {
                     return InteractionResult.SUCCESS;

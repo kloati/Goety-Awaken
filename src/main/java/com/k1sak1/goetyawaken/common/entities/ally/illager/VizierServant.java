@@ -34,6 +34,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.network.chat.Component;
 import com.Polarice3.Goety.config.MobsConfig;
 import com.k1sak1.goetyawaken.common.entities.ModEntityType;
@@ -51,6 +53,8 @@ import com.Polarice3.Goety.common.entities.ally.illager.AbstractIllagerServant;
 import com.Polarice3.Goety.common.entities.ally.illager.raider.RaiderServant;
 import net.minecraft.world.entity.monster.AbstractIllager;
 import com.Polarice3.Goety.api.entities.IOwned;
+import com.Polarice3.Goety.api.blocks.ISeat;
+import com.Polarice3.Goety.common.entities.vehicle.SeatEntity;
 import net.minecraft.world.entity.Mob;
 import com.Polarice3.Goety.common.effects.GoetyEffects;
 import net.minecraft.world.InteractionResult;
@@ -58,8 +62,24 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkHooks;
+import net.minecraft.world.item.enchantment.Enchantment;
+import com.Polarice3.Goety.api.items.magic.IFocus;
+import com.Polarice3.Goety.api.magic.ISpell;
+import com.Polarice3.Goety.api.magic.SpellType;
+import com.Polarice3.Goety.common.magic.Spell;
+import com.k1sak1.goetyawaken.common.magic.sorcerer.SorcererSpellCaster;
+import com.k1sak1.goetyawaken.common.magic.sorcerer.SorcererSpellData;
+import com.k1sak1.goetyawaken.common.magic.focus.FocusBagHandler;
+import com.k1sak1.goetyawaken.common.magic.focus.FocusBagHolder;
 
-public class VizierServant extends SpellcasterIllagerServant implements net.minecraft.world.entity.PowerableMob {
+public class VizierServant extends SpellcasterIllagerServant
+        implements net.minecraft.world.entity.PowerableMob, SorcererSpellCaster, FocusBagHolder {
+    protected static final EntityDataAccessor<Byte> IS_CASTING_SPELL = SynchedEntityData.defineId(VizierServant.class,
+            EntityDataSerializers.BYTE);
+    public SorcererSpellData spellData = new SorcererSpellData();
     private static final EntityDataAccessor<String> VIZIER_NAME = SynchedEntityData.defineId(VizierServant.class,
             EntityDataSerializers.STRING);
     protected static final EntityDataAccessor<Byte> VIZIER_FLAGS = SynchedEntityData.defineId(VizierServant.class,
@@ -81,6 +101,18 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
             "azmodan", "belia", "calamity", "cirno", "kalif", "malak",
             "mephisto", "praetor", "reiziv", "samaier", "sophos", "morven"
     };
+    private static final float CIRNO_NAME_CHANCE = 0.01F;
+
+    private String getRandomVizierName() {
+        if (this.random.nextFloat() < CIRNO_NAME_CHANCE) {
+            return "cirno";
+        }
+        String name;
+        do {
+            name = VIZIER_NAME_KEYS[this.random.nextInt(VIZIER_NAME_KEYS.length)];
+        } while ("cirno".equals(name));
+        return name;
+    }
 
     public String getNameTranslationKey() {
         return "name.goety.vizier." + this.getVizierName();
@@ -122,6 +154,12 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
     private double cachedGroundY = 0.0D;
     private java.util.List<LivingEntity> enhancedTargets = new java.util.ArrayList<>();
     private int targetScanTimer = 0;
+
+    private final FocusBagHandler focusBag = new FocusBagHandler(10, this::isFocusAllowed);
+    public int focusCastCoolDown;
+    private final java.util.Map<Item, Integer> focusSpellCooldowns = new java.util.HashMap<>();
+    private boolean shoot;
+    private String currentSpellName = "";
 
     public boolean isFangsEnhanced() {
         return this.entityData.get(FANGS_ENHANCED);
@@ -188,6 +226,12 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
     }
 
     @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        this.spellData.decrementCastingTime();
+    }
+
+    @Override
     public void tick() {
         if (this.getInvulnerableTicks() > 0) {
             this.setAnimationState("intro");
@@ -234,9 +278,10 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
                 net.minecraft.util.Mth.sqrt((float) getHorizontalDistanceSqr(this.getDeltaMovement())));
 
         this.bob += (f - this.bob) * 0.4F;
-        if (!this.isSpellcasting()) {
+        if (!this.isSpellcasting() || this.isFocusCasting()) {
             this.setCasting(this.getCasting() + 1);
-        } else {
+        }
+        if (this.isSpellcasting()) {
             if (this.getCastTimes() == 3) {
                 this.setDeltaMovement(Vec3.ZERO);
             } else {
@@ -357,6 +402,10 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
             this.getMoveControl().setWantedPosition(this.getX(), targetY, this.getZ(), 0.8F);
         }
 
+        if (!this.level().isClientSide) {
+            this.tickFocusTimers();
+        }
+
         this.servantTick();
 
         this.applyPotionEffectsToAllies();
@@ -369,6 +418,9 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
     public void commandMode() {
         if (!this.isCommanded()) {
             return;
+        }
+        if (this.getVehicle() instanceof SeatEntity) {
+            this.stopRiding();
         }
         BlockPos targetPos = this.getCommandPos();
         Entity targetEntity = this.getCommandPosEntity();
@@ -401,6 +453,18 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
             }
             if (this.isGuardingArea()) {
                 this.setBoundPos(targetPos);
+            }
+            if (targetPos != null && this.level().getBlockState(targetPos).getBlock() instanceof ISeat seat) {
+                BlockState blockState = this.level().getBlockState(targetPos);
+                if (!this.isPassenger() && !ISeat.isSeatOccupied(this.level(), targetPos)) {
+                    BlockPos blockPos = targetPos;
+                    if (blockState.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+                        if (blockState.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
+                            blockPos = targetPos.below();
+                        }
+                    }
+                    seat.placeSeat(this.level(), blockPos, this);
+                }
             }
             this.getNavigation().stop();
             this.getMoveControl().strafe(0.0F, 0.0F);
@@ -470,6 +534,8 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         this.goalSelector.addGoal(1, new HealGoal());
         this.goalSelector.addGoal(1, new SpikesGoal());
         this.goalSelector.addGoal(1, new MoveRandomGoal());
+        this.goalSelector.addGoal(2,
+                new com.k1sak1.goetyawaken.common.entities.ai.VizierFocusCastGoal(this));
         this.goalSelector.addGoal(4, new ChargeAttackGoal());
         this.goalSelector.addGoal(9, new net.minecraft.world.entity.ai.goal.LookAtPlayerGoal(this,
                 net.minecraft.world.entity.player.Player.class, 3.0F, 1.0F) {
@@ -513,6 +579,7 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         this.entityData.define(ANIM_STATE, 0);
         this.entityData.define(STAYING, false);
         this.entityData.define(FANGS_ENHANCED, false);
+        this.entityData.define(IS_CASTING_SPELL, (byte) 0);
     }
 
     @Override
@@ -540,6 +607,9 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         if (compound.contains(TAG_FANGS_ENHANCED)) {
             this.setFangsEnhanced(compound.getBoolean(TAG_FANGS_ENHANCED));
         }
+        if (compound.contains("VizierFocusBag")) {
+            this.focusBag.deserializeNBT(compound.getCompound("VizierFocusBag"));
+        }
     }
 
     @Override
@@ -557,6 +627,7 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         compound.putLong("LastCloneSpawnTime", this.lastCloneSpawnTime);
         compound.putBoolean("Staying", this.isStaying());
         compound.putBoolean(TAG_FANGS_ENHANCED, this.isFangsEnhanced());
+        compound.put("VizierFocusBag", this.focusBag.serializeNBT());
     }
 
     @Override
@@ -702,6 +773,27 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
                 net.minecraft.world.entity.item.ItemEntity itemEntity = this.spawnAtLocation(fakeAppointment);
                 if (itemEntity != null) {
                     itemEntity.setExtendedLifetime();
+                }
+            }
+            if (!this.isFocusBagEmpty()) {
+                ItemStack focusBagDrop = this.createFocusBagDrop();
+                if (this.getTrueOwner() != null) {
+                    com.Polarice3.Goety.common.entities.projectiles.FlyingItem bagItem = new com.Polarice3.Goety.common.entities.projectiles.FlyingItem(
+                            com.Polarice3.Goety.common.entities.ModEntityType.FLYING_ITEM.get(),
+                            this.level(),
+                            this.getX(),
+                            this.getY() + 1.0D,
+                            this.getZ());
+                    bagItem.setOwner(this.getTrueOwner());
+                    bagItem.setItem(focusBagDrop);
+                    bagItem.setParticle(ParticleTypes.SOUL);
+                    bagItem.setSecondsCool(30);
+                    this.level().addFreshEntity(bagItem);
+                } else {
+                    net.minecraft.world.entity.item.ItemEntity bagEntity = this.spawnAtLocation(focusBagDrop);
+                    if (bagEntity != null) {
+                        bagEntity.setExtendedLifetime();
+                    }
                 }
             }
         }
@@ -952,7 +1044,7 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         this.populateDefaultEquipmentSlots(p_37856_.getRandom(), p_37857_);
         this.populateDefaultEquipmentEnchantments(p_37856_.getRandom(), p_37857_);
         if (this.getVizierName().isEmpty()) {
-            this.setVizierName(VIZIER_NAME_KEYS[this.random.nextInt(VIZIER_NAME_KEYS.length)]);
+            this.setVizierName(this.getRandomVizierName());
         }
         java.time.LocalDate currentDate = java.time.LocalDate.now();
         if (currentDate.getMonthValue() == 12 && currentDate.getDayOfMonth() == 25) {
@@ -1027,6 +1119,14 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         }
 
         public boolean canUse() {
+            return VizierServant.this.getCasting() >= 200
+                    && VizierServant.this.getTarget() != null
+                    && !VizierServant.this.isCharging()
+                    && !VizierServant.this.isSpellcasting()
+                    && VizierServant.this.getCastTimes() == 0;
+        }
+
+        public boolean canContinueToUse() {
             return VizierServant.this.getCasting() >= 200
                     && VizierServant.this.getTarget() != null
                     && !VizierServant.this.isCharging()
@@ -1109,7 +1209,8 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
                     double d2 = livingEntity.getZ() - VizierServant.this.getZ();
                     double d3 = (double) Mth.sqrt((float) (d0 * d0 + d2 * d2));
                     swordProjectile.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-                    swordProjectile.shoot(d0, d1 + d3 * (double) 0.2F, d2, 1.6F, 1.0F);
+                    swordProjectile.shoot(d0, d1 + d3 * (double) 0.2F, d2, VizierServant.this.getSwordShotVelocity(),
+                            1.0F);
                     if (!VizierServant.this.getSensing().hasLineOfSight(livingEntity)) {
                         swordProjectile.setNoPhysics(true);
                     }
@@ -1142,7 +1243,8 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
                     double d2 = livingEntity.getZ() - VizierServant.this.getZ();
                     double d3 = (double) Mth.sqrt((float) (d0 * d0 + d2 * d2));
                     swordProjectile.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-                    swordProjectile.shoot(d0, d1 + d3 * (double) 0.2F, d2, 1.6F, 1.0F);
+                    swordProjectile.shoot(d0, d1 + d3 * (double) 0.2F, d2, VizierServant.this.getSwordShotVelocity(),
+                            1.0F);
                     if (!VizierServant.this.getSensing().hasLineOfSight(livingEntity)) {
                         swordProjectile.setNoPhysics(true);
                     }
@@ -1196,10 +1298,19 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
             } while (blockpos.getY() >= Mth.floor(p_190876_7_) - 4);
 
             if (flag) {
-                VizierServant.this.level()
-                        .addFreshEntity(new net.minecraft.world.entity.projectile.EvokerFangs(
-                                VizierServant.this.level(), p_190876_1_, (double) blockpos.getY() + d0, p_190876_3_,
-                                p_190876_9_, p_190876_10_, VizierServant.this));
+                com.Polarice3.Goety.common.entities.projectiles.Fangs fangs = new com.Polarice3.Goety.common.entities.projectiles.Fangs(
+                        VizierServant.this.level(), p_190876_1_, (double) blockpos.getY() + d0, p_190876_3_,
+                        p_190876_9_, p_190876_10_, VizierServant.this);
+                ItemStack feastFocus = VizierServant.this.getBagFocusForSpell(
+                        com.Polarice3.Goety.common.magic.spells.FeastSpell.class);
+                if (feastFocus != null) {
+                    fangs.setDamage(VizierServant.this.getBagPotencyLevel(feastFocus));
+                    fangs.setBurning(VizierServant.this.getBagEnchantLevel(feastFocus,
+                            com.Polarice3.Goety.common.enchantments.ModEnchantments.BURNING.get()));
+                    fangs.setAbsorbing(VizierServant.this.getBagEnchantLevel(feastFocus,
+                            com.Polarice3.Goety.common.enchantments.ModEnchantments.ABSORB.get()) > 0);
+                }
+                VizierServant.this.level().addFreshEntity(fangs);
             }
         }
     }
@@ -1209,6 +1320,14 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         }
 
         public boolean canUse() {
+            return VizierServant.this.getTarget() != null
+                    && !VizierServant.this.isCharging()
+                    && !VizierServant.this.isSpellcasting()
+                    && VizierServant.this.getCasting() >= 100
+                    && VizierServant.this.getCastTimes() == 2;
+        }
+
+        public boolean canContinueToUse() {
             return VizierServant.this.getTarget() != null
                     && !VizierServant.this.isCharging()
                     && VizierServant.this.getCasting() >= 100
@@ -1289,6 +1408,15 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         public boolean canUse() {
             return VizierServant.this.getTarget() != null
                     && !VizierServant.this.isCharging()
+                    && !VizierServant.this.isSpellcasting()
+                    && VizierServant.this.getCasting() >= 100
+                    && VizierServant.this.getCastTimes() == 3;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return VizierServant.this.getTarget() != null
+                    && !VizierServant.this.isCharging()
                     && VizierServant.this.getCasting() >= 100
                     && VizierServant.this.getCastTimes() == 3;
         }
@@ -1326,18 +1454,26 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
                     }
                     if (this.duration >= 40) {
                         if (VizierServant.this.airBound < 40) {
-                            for (int l = 0; l < 16; ++l) {
+                            ItemStack spikeFocus = VizierServant.this.getBagFocusForSpell(
+                                    com.Polarice3.Goety.common.magic.spells.SpikeSpell.class);
+                            int spikeRange = 16 + (spikeFocus != null
+                                    ? VizierServant.this.getBagEnchantLevel(spikeFocus,
+                                            com.Polarice3.Goety.common.enchantments.ModEnchantments.RANGE.get()) * 2
+                                    : 0);
+                            for (int l = 0; l < spikeRange; ++l) {
                                 double d2 = 1.25D * (double) (l + 1);
                                 this.createSpellEntity(VizierServant.this.getX() + (double) Mth.cos(f) * d2,
-                                        VizierServant.this.getZ() + (double) Mth.sin(f) * d2, d0, d1, f, l * 2);
+                                        VizierServant.this.getZ() + (double) Mth.sin(f) * d2, d0, d1, f, l * 2,
+                                        spikeFocus);
                                 if (MobUtil.healthIsHalved(VizierServant.this)) {
                                     float fleft = f + 0.2F;
                                     float fright = f - 0.2F;
                                     this.createSpellEntity(VizierServant.this.getX() + (double) Mth.cos(fleft) * d2,
-                                            VizierServant.this.getZ() + (double) Mth.sin(fleft) * d2, d0, d1, fleft, l);
+                                            VizierServant.this.getZ() + (double) Mth.sin(fleft) * d2, d0, d1, fleft, l,
+                                            spikeFocus);
                                     this.createSpellEntity(VizierServant.this.getX() + (double) Mth.cos(fright) * d2,
                                             VizierServant.this.getZ() + (double) Mth.sin(fright) * d2, d0, d1, fright,
-                                            l);
+                                            l, spikeFocus);
                                 }
                             }
                         } else {
@@ -1351,7 +1487,8 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
                                 double d3 = (double) Mth.sqrt((float) (d4 * d4 + d2 * d2));
                                 swordProjectile.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                                 swordProjectile.shoot(d4 + VizierServant.this.random.nextGaussian(),
-                                        d5 + d3 * (double) 0.2F, d2 + VizierServant.this.random.nextGaussian(), 1.6F,
+                                        d5 + d3 * (double) 0.2F, d2 + VizierServant.this.random.nextGaussian(),
+                                        VizierServant.this.getSwordShotVelocity(),
                                         0.6F);
                                 if (!VizierServant.this.getSensing().hasLineOfSight(livingentity)) {
                                     swordProjectile.setNoPhysics(true);
@@ -1375,7 +1512,7 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         }
 
         private void createSpellEntity(double p_190876_1_, double p_190876_3_, double p_190876_5_, double p_190876_7_,
-                float p_190876_9_, int p_190876_10_) {
+                float p_190876_9_, int p_190876_10_, ItemStack spikeFocus) {
             BlockPos blockpos = BlockPos.containing(p_190876_1_, p_190876_7_, p_190876_3_);
             boolean flag = false;
             double d0 = 0.0D;
@@ -1404,6 +1541,13 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
                         VizierServant.this.level(), p_190876_1_, (double) blockpos.getY() + d0, p_190876_3_,
                         p_190876_9_, p_190876_10_, VizierServant.this);
                 spikeEntity.setOwner(VizierServant.this);
+                if (spikeFocus != null) {
+                    spikeEntity.setExtraDamage((float) VizierServant.this.getBagPotencyLevel(spikeFocus));
+                    spikeEntity.setBurning(VizierServant.this.getBagEnchantLevel(spikeFocus,
+                            com.Polarice3.Goety.common.enchantments.ModEnchantments.BURNING.get()));
+                    spikeEntity.setSoulEater(VizierServant.this.getBagEnchantLevel(spikeFocus,
+                            com.Polarice3.Goety.common.enchantments.ModEnchantments.SOUL_EATER.get()));
+                }
                 VizierServant.this.level().addFreshEntity(spikeEntity);
             }
         }
@@ -1547,6 +1691,7 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
 
             return VizierServant.this.getHealth() <= VizierServant.this.getMaxHealth() / 2
                     && VizierServant.this.getTarget() != null
+                    && !VizierServant.this.isSpellcasting()
                     && (!VizierServant.this.spawnClones || cooldownExpired);
         }
 
@@ -1743,6 +1888,18 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
         Item item = itemstack.getItem();
         ItemStack itemstack2 = this.getMainHandItem();
         if (this.getTrueOwner() != null && pPlayer == this.getTrueOwner()) {
+            if (pHand == InteractionHand.MAIN_HAND && itemstack.isEmpty()
+                    && (pPlayer.isShiftKeyDown() || pPlayer.isCrouching())) {
+                if (!this.level().isClientSide && pPlayer instanceof ServerPlayer serverPlayer) {
+                    NetworkHooks.openScreen(serverPlayer,
+                            new SimpleMenuProvider(
+                                    (id, inventory, player) -> new com.k1sak1.goetyawaken.common.container.EntityFocusBagMenu(
+                                            id, inventory, this),
+                                    this.getFocusBagTitle()),
+                            buffer -> buffer.writeVarInt(this.getId()));
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
             if (!(pPlayer.getOffhandItem().getItem() instanceof com.Polarice3.Goety.api.items.magic.IWand)) {
                 if (item instanceof SwordItem || itemstack.is(ItemTags.SWORDS)) {
                     this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC, 1.0F, 1.0F);
@@ -1760,21 +1917,6 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
                         itemstack.shrink(1);
                     }
                     return InteractionResult.SUCCESS;
-                }
-            }
-            if (itemstack.getItem() == com.Polarice3.Goety.common.items.ModItems.FEAST_FOCUS.get()) {
-                if (!this.isFangsEnhanced()) {
-                    if (!pPlayer.getAbilities().instabuild) {
-                        itemstack.shrink(1);
-                    }
-                    this.setFangsEnhanced(true);
-                    this.playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 1.0F);
-                    if (this.level() instanceof ServerLevel serverLevel) {
-                        serverLevel.sendParticles(ParticleTypes.ENCHANT, this.getX(), this.getY() + 1.0D, this.getZ(),
-                                30,
-                                0.5D, 0.5D, 0.5D, 0.1D);
-                    }
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
                 }
             }
         }
@@ -1796,4 +1938,182 @@ public class VizierServant extends SpellcasterIllagerServant implements net.mine
     public boolean isMainWeapon(ItemStack itemStack) {
         return itemStack.getItem() instanceof SwordItem || itemStack.is(ItemTags.SWORDS);
     }
+
+    @Override
+    public FocusBagHandler getFocusBag() {
+        return this.focusBag;
+    }
+
+    @Override
+    public Component getFocusBagTitle() {
+        return Component.translatable("container.goetyawaken.entity_focus_bag", this.getDisplayName());
+    }
+
+    public boolean isFocusAllowed(ItemStack stack) {
+        if (stack.getItem() instanceof IFocus focus) {
+            ISpell spell = focus.getSpell();
+            return spell != null
+                    && (spell.getSpellType() == SpellType.NONE || spell.getSpellType() == SpellType.ILL);
+        }
+        return false;
+    }
+
+    public boolean isFocusCasting() {
+        return this.isCastingSpell2();
+    }
+
+    public Mob self() {
+        return this;
+    }
+
+    public int getSorcererLevel() {
+        return 6;
+    }
+
+    public boolean shouldReduceCastTime() {
+        return false;
+    }
+
+    public boolean isCastingSpell2() {
+        if (this.level().isClientSide) {
+            return this.entityData.get(IS_CASTING_SPELL) > 0;
+        } else {
+            return this.spellData.castingTime > 0;
+        }
+    }
+
+    public void setIsCastingSpell(int id) {
+        this.entityData.set(IS_CASTING_SPELL, (byte) id);
+    }
+
+    public boolean isShoot() {
+        return this.shoot;
+    }
+
+    public void setShoot(boolean shoot) {
+        this.shoot = shoot;
+    }
+
+    public String getCurrentSpellName() {
+        return this.currentSpellName;
+    }
+
+    public void setCurrentSpellName(String name) {
+        this.currentSpellName = name;
+    }
+
+    public SorcererSpellData getSpellData() {
+        return this.spellData;
+    }
+
+    @Override
+    public boolean isUsingItem() {
+        return (this.isCastingSpell2() && !this.spellData.virtualWand.isEmpty()) || super.isUsingItem();
+    }
+
+    @Override
+    public ItemStack getUseItem() {
+        if (this.isCastingSpell2() && !this.spellData.virtualWand.isEmpty()) {
+            return this.spellData.virtualWand;
+        }
+        return super.getUseItem();
+    }
+
+    @Override
+    public int getUseItemRemainingTicks() {
+        if (this.isCastingSpell2()) {
+            return Math.max(0, this.spellData.spellUseTimeRemaining);
+        }
+        return super.getUseItemRemainingTicks();
+    }
+
+    public int getFocusSpellCooldown(ItemStack focus) {
+        if (focus.isEmpty()) {
+            return 0;
+        }
+        return this.focusSpellCooldowns.getOrDefault(focus.getItem(), 0);
+    }
+
+    public void setFocusSpellCooldown(ItemStack focus, int ticks) {
+        if (focus.isEmpty() || ticks <= 0) {
+            return;
+        }
+        this.focusSpellCooldowns.put(focus.getItem(), ticks);
+    }
+
+    private void tickFocusTimers() {
+        if (this.focusCastCoolDown > 0) {
+            --this.focusCastCoolDown;
+        }
+        if (!this.focusSpellCooldowns.isEmpty()) {
+            java.util.Iterator<java.util.Map.Entry<Item, Integer>> iterator = this.focusSpellCooldowns.entrySet()
+                    .iterator();
+            while (iterator.hasNext()) {
+                java.util.Map.Entry<Item, Integer> entry = iterator.next();
+                if (entry.getValue() <= 1) {
+                    iterator.remove();
+                } else {
+                    entry.setValue(entry.getValue() - 1);
+                }
+            }
+        }
+    }
+
+    @Nullable
+    public ItemStack getBagFocusForSpell(Class<? extends Spell> spellClass) {
+        for (int i = 0; i < this.focusBag.getSlots(); i++) {
+            ItemStack stack = this.focusBag.getStackInSlot(i);
+            if (stack.isEmpty() || !(stack.getItem() instanceof IFocus focus)) {
+                continue;
+            }
+            if (spellClass.isInstance(focus.getSpell())) {
+                return stack;
+            }
+        }
+        return null;
+    }
+
+    public int getBagEnchantLevel(ItemStack focus, Enchantment enchantment) {
+        if (focus == null || focus.isEmpty()) {
+            return 0;
+        }
+        return focus.getEnchantmentLevel(enchantment);
+    }
+
+    public int getBagPotencyLevel(ItemStack focus) {
+        return this.getBagEnchantLevel(focus, com.Polarice3.Goety.common.enchantments.ModEnchantments.POTENCY.get())
+                * com.Polarice3.Goety.config.SpellConfig.PotencyPower.get();
+    }
+
+    public float getSwordShotVelocity() {
+        ItemStack swordFocus = this.getBagFocusForSpell(com.Polarice3.Goety.common.magic.spells.SwordSpell.class);
+        if (swordFocus == null) {
+            return 1.6F;
+        }
+        return 1.6F + this.getBagEnchantLevel(swordFocus,
+                com.Polarice3.Goety.common.enchantments.ModEnchantments.VELOCITY.get()) / 3.0F;
+    }
+
+    private boolean isFocusBagEmpty() {
+        for (int i = 0; i < this.focusBag.getSlots(); i++) {
+            if (!this.focusBag.getStackInSlot(i).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private ItemStack createFocusBagDrop() {
+        ItemStack bag = new ItemStack(com.Polarice3.Goety.common.items.ModItems.FOCUS_BAG.get());
+        com.Polarice3.Goety.common.items.handler.FocusBagItemHandler handler = com.Polarice3.Goety.common.items.handler.FocusBagItemHandler
+                .get(bag);
+        for (int i = 0; i < this.focusBag.getSlots() && i + 1 < handler.getSlots(); i++) {
+            ItemStack stack = this.focusBag.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                handler.setStackInSlot(i + 1, stack.copy());
+            }
+        }
+        return bag;
+    }
+
 }

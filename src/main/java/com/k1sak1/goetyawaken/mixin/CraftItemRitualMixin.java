@@ -36,7 +36,7 @@ public abstract class CraftItemRitualMixin {
         }
         newStack.setCount(1);
         long worldSeed = world instanceof ServerLevel serverLevel ? serverLevel.getSeed() : 0L;
-        long seed = worldSeed ^ GrimoireAffixHelper.hashInput(newStack, tileEntity.consumedIngredients);
+        long seed = GrimoireAffixHelper.ritualSeed(newStack, tileEntity.consumedIngredients, worldSeed);
         GrimoireAffixHelper.rollAndAppend(newStack, tileEntity.consumedIngredients, seed, 0.2D, true);
         handler.extractItem(0, 64, false);
         handler.insertItem(0, newStack, false);

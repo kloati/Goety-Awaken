@@ -27,6 +27,7 @@ import com.k1sak1.goetyawaken.common.world.structures.ModStructurePlacementTypes
 import com.k1sak1.goetyawaken.common.entities.ally.illager.train.GoetyAwakenIllagerType;
 import com.k1sak1.goetyawaken.common.ModIntegrationRegistry;
 import com.k1sak1.goetyawaken.common.entities.ModEntityType;
+import com.k1sak1.goetyawaken.common.ritual.ModRituals;
 import com.k1sak1.goetyawaken.init.ModArgumentTypes;
 import com.k1sak1.goetyawaken.init.ModPaintings;
 import com.k1sak1.goetyawaken.init.ModParticleTypes;
@@ -119,12 +120,14 @@ public class GoetyAwaken {
                 ModStructurePlacementTypes.STRUCTURE_PLACEMENT_TYPE.register(modEventBus);
                 ModBlocks.init();
                 ModEntities.init();
+                com.k1sak1.goetyawaken.common.items.food.ModFoodItems.init();
                 ModEffects.init();
                 ModAttributeRegistry.init();
                 ModRecipeSerializers.init();
                 ModPaintings.init();
                 ModTags.init();
                 ModArgumentTypes.COMMAND_ARGUMENT_TYPES.register(modEventBus);
+                ModRituals.RITUALS.register(modEventBus);
 
                 ModParticleTypes.PARTICLE_TYPES.register(modEventBus);
 
@@ -140,6 +143,12 @@ public class GoetyAwaken {
                                 com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.namelessquotes.KillSpecialEnemyQuoteHandler.class);
                 MinecraftForge.EVENT_BUS
                                 .register(com.k1sak1.goetyawaken.common.events.eliteassault.EliteAssaultListener.class);
+
+                if (com.k1sak1.goetyawaken.common.compat.ModLoadedUtil
+                                .isModLoaded(com.k1sak1.goetyawaken.common.compat.ModLoadedUtil.IMMERSIVE_ENGINEERING)) {
+                        MinecraftForge.EVENT_BUS.register(
+                                        com.k1sak1.goetyawaken.common.events.ImmersiveEngineeringCombatEvents.class);
+                }
 
                 MinecraftForge.EVENT_BUS.register(com.k1sak1.goetyawaken.init.MobCommandInit.class);
                 MinecraftForge.EVENT_BUS
@@ -161,6 +170,7 @@ public class GoetyAwaken {
                 event.enqueueWork(() -> {
                         com.Polarice3.Goety.common.research.ResearchList.registerResearch("royal",
                                         com.k1sak1.goetyawaken.common.research.ResearchList.ROYAL);
+                        com.k1sak1.goetyawaken.common.items.IceBallItem.registerDispenserBehavior();
 
                         // com.k1sak1.goetyawaken.common.compat.tetra.TetraCompat.initIfPresent();
                         // com.k1sak1.goetyawaken.common.compat.tetra.TetraCompat.registerEventHandlers();

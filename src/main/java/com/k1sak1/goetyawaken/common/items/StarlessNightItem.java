@@ -9,7 +9,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -101,6 +100,7 @@ public class StarlessNightItem extends SwordItem implements ISoulRepair, IFocus 
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         boolean result = super.hurtEnemy(stack, target, attacker);
         target.addEffect(new MobEffectInstance(GoetyEffects.WANE.get(), 100, 0));
+        target.addEffect(new MobEffectInstance(GoetyEffects.VOID_TOUCHED.get(), 40, 0));
         return result;
     }
 

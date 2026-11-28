@@ -7,11 +7,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,6 +41,7 @@ import com.Polarice3.Goety.api.magic.IChargingSpell;
 import com.Polarice3.Goety.api.magic.IBreathingSpell;
 import com.Polarice3.Goety.common.effects.GoetyEffects;
 import com.Polarice3.Goety.utils.WandUtil;
+import com.k1sak1.goetyawaken.common.entities.ally.illager.train.GoetyAwakenIllagerType;
 import com.k1sak1.goetyawaken.common.magic.sorcerer.SorcererSpellCaster;
 import com.k1sak1.goetyawaken.common.magic.sorcerer.SorcererSpellConfig;
 import com.k1sak1.goetyawaken.common.magic.sorcerer.SorcererSpellEntry;
@@ -65,7 +68,8 @@ import com.Polarice3.Goety.common.entities.ModEntityType;
 import net.minecraft.core.particles.ParticleTypes;
 import com.k1sak1.goetyawaken.common.upgrades.SpecialServantHandlers;
 
-public class SorcererServant extends SpellcasterIllagerServant implements Merchant, SorcererSpellCaster {
+public class SorcererServant extends SpellcasterIllagerServant
+        implements Merchant, SorcererSpellCaster, RangedAttackMob {
     protected static final EntityDataAccessor<Byte> IS_CASTING_SPELL = SynchedEntityData.defineId(SorcererServant.class,
             EntityDataSerializers.BYTE);
     protected static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(SorcererServant.class,
@@ -121,6 +125,10 @@ public class SorcererServant extends SpellcasterIllagerServant implements Mercha
     public int coolDown = 0;
     public int castTimeCounter;
     public boolean hasSpawned;
+    private int trainEnvCheckTick = -1;
+    private BlockPos trainEnvCheckPos;
+    private int trainEnvCheckLevel = -1;
+    private boolean trainEnvCheckResult;
     public static int MIN_LEVEL = 1;
     public static int MAX_LEVEL = 6;
 
@@ -437,6 +445,31 @@ public class SorcererServant extends SpellcasterIllagerServant implements Mercha
             }
         }
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
+    }
+
+    @Override
+    public boolean canTrain(Level level, BlockPos blockPos, EntityType entityType) {
+        if (!super.canTrain(level, blockPos, entityType)) {
+            return false;
+        }
+        if (entityType != com.k1sak1.goetyawaken.common.entities.ModEntityType.SORCERER_SERVANT.get()) {
+            return true;
+        }
+        int nextLevel = this.getSorcererLevel() + 1;
+        if (nextLevel > 5) {
+            return false;
+        }
+        if (this.tickCount - this.trainEnvCheckTick < 100
+                && this.trainEnvCheckLevel == nextLevel
+                && blockPos.equals(this.trainEnvCheckPos)) {
+            return this.trainEnvCheckResult;
+        }
+        this.trainEnvCheckResult = GoetyAwakenIllagerType.checkSorcererLevelEnvironment(level, blockPos, 8,
+                nextLevel);
+        this.trainEnvCheckTick = this.tickCount;
+        this.trainEnvCheckPos = blockPos;
+        this.trainEnvCheckLevel = nextLevel;
+        return this.trainEnvCheckResult;
     }
 
     @Override
@@ -1010,6 +1043,9 @@ public class SorcererServant extends SpellcasterIllagerServant implements Mercha
     @Nullable
     @Override
     public Player getTradingPlayer() {
+        if (this.tradingPlayer != null && this.tradingPlayer.isRemoved()) {
+            this.tradingPlayer = null;
+        }
         return this.tradingPlayer;
     }
 
@@ -1180,5 +1216,10 @@ public class SorcererServant extends SpellcasterIllagerServant implements Mercha
                         this.canRestock());
             }
         }
+    }
+
+    @Override
+    public void performRangedAttack(LivingEntity p_33317_, float p_33318_) {
+
     }
 }

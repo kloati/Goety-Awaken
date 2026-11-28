@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "goetyawaken:block/hell_fire_trap_top",
+    "bottom": "goetyawaken:block/hell_fire_trap_bottom",
+    "side": "goetyawaken:block/hell_fire_trap_side"
+  }
+}

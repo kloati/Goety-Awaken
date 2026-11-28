@@ -12,11 +12,33 @@
       "text": "The method of summoning a Wither servant is similar to the usual way of summoning a Wither, but the core steps are different: First, arrange soul sand and the Nether Reactor Core in a T-shaped structure, with the Nether Reactor Core in the center and three pieces of soul sand around it. Then place three Wither Skeleton skulls at the top. Finally, right-click the central Nether Reactor Core to awaken a Wither servant under your control."
     },
     {
+      "type": "text",
+      "text": "A long-forgotten mysterious structure; the truth of this ritual can only be pieced together from hidden history unknown to anyone......"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Nether Reactor",
+      "multiblock": {
+        "pattern": [
+          [ " B ", "BBB", " B " ],
+          [ "B B", " 0 ", "B B" ],
+          [ "ABA", "BBB", "ABA" ]
+        ],
+        "mapping": {
+          "A": "minecraft:gold_block",
+          "B": "minecraft:cobblestone",
+          "0": "goetyawaken:nether_reactor_core"
+        },
+        "symmetrical": true
+      },
+      "enable_visualize": true
+    },
+    {
       "type": "goety:ritual",
       "recipe": "goetyawaken:nether_reactor_core",
       "text": "Craft the Nether Reactor Core."
     }
   ],
   "advancement": "minecraft:nether/summon_wither",
-  "extra_recipe_mappings": {"goetyawaken:nether_reactor_core":0}
+  "extra_recipe_mappings": {"goetyawaken:nether_reactor_core": 4}
 }

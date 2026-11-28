@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobbled_deepslate",
+    "minecraft:blackstone",
+    "goety:cobbled_ominous_stone",
+    "goety:snowy_cobbled_siltstone",
+    "goety:cobbled_end_stone",
+    "goety:mossy_cobbled_siltstone",
+    "goety:cobbled_siltstone",
+    "goetyawaken:cobblestone_sandstone",
+    "goetyawaken:taboo_stone"
+  ]
+}

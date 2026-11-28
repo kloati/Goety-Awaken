@@ -1,0 +1,30 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "minecraft:string"
+  },
+  "craftType": "forge",
+  "soulCost": 12,
+  "duration": 20,
+  "ingredients": [
+    {
+      "item": "goetyawaken:fang_essence"
+    },
+    {
+      "item": "goety:savage_tooth"
+    },
+    {
+      "item": "goety:savage_tooth"
+    },
+    {
+      "item": "goety:magic_emerald"
+    },
+    {
+      "item": "goety:pale_steel_ingot"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:fang_art"
+  }
+}

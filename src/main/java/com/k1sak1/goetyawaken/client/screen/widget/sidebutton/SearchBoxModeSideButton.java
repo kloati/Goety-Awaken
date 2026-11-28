@@ -3,7 +3,7 @@ package com.k1sak1.goetyawaken.client.screen.widget.sidebutton;
 import com.k1sak1.goetyawaken.client.screen.widget.SearchWidget;
 import com.k1sak1.goetyawaken.common.network.ModNetwork;
 import com.k1sak1.goetyawaken.common.storage.network.message.GridSettingUpdateMessage;
-import com.k1sak1.goetyawaken.integration.jei.JeiIntegration;
+import com.k1sak1.goetyawaken.common.compat.jei.JeiIntegration;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;

@@ -255,7 +255,6 @@ public class SorcererSpellConfig {
         defaults.add(new SorcererSpellEntry("goety:tidal_focus", 5, 6, true, "none", 0, 10));
         defaults.add(new SorcererSpellEntry("goety:biomine_focus", 5, 6, true, "goety:abyss_staff", 6, 10));
         defaults.add(new SorcererSpellEntry("goety:blossoming_focus", 6, 6, true, "goety:wild_staff", 6, 10));
-        defaults.add(new SorcererSpellEntry("goety:magma_bomb_focus", 6, 6, true, "goety:nether_staff", 6, 10));
         defaults.add(new SorcererSpellEntry("goety:razor_wind_focus", 6, 6, true, "goety:wind_staff", 6, 10));
         defaults.add(new SorcererSpellEntry("goety:weakening_focus", 5, 6, true, "none", 0, 10));
         defaults.add(new SorcererSpellEntry("goety:magic_bolt_focus", 6, 6, false, "none", 0, 10));

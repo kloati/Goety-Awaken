@@ -12,11 +12,33 @@
       "text": "召唤凋灵仆从的方法与寻常召唤凋灵类似，然其核心步骤有所不同：首先，将灵魂沙与下界反应核心摆放成T字形结构，下界反应核心置于正中，三块灵魂沙位于周围。随后于顶端放置三枚凋零骷髅头颅。最后，右键点击中央的下界反应核心，便可唤醒一位受你掌控的凋灵仆从。"
     },
     {
+      "type": "text",
+      "text": "一种早已被遗忘的神秘结构，恐怕得从无人知晓的隐秘历史中才能拼凑出这种仪式的真相......"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "下界反应器",
+      "multiblock": {
+        "pattern": [
+          [ " B ", "BBB", " B " ],
+          [ "B B", " 0 ", "B B" ],
+          [ "ABA", "BBB", "ABA" ]
+        ],
+        "mapping": {
+          "A": "minecraft:gold_block",
+          "B": "minecraft:cobblestone",
+          "0": "goetyawaken:nether_reactor_core"
+        },
+        "symmetrical": true
+      },
+      "enable_visualize": true
+    },
+    {
       "type": "goety:ritual",
       "recipe": "goetyawaken:nether_reactor_core",
       "text": "制作下界反应核心。"
     }
   ],
   "advancement": "minecraft:nether/summon_wither",
-  "extra_recipe_mappings": {"goetyawaken:nether_reactor_core":0}
+  "extra_recipe_mappings": {"goetyawaken:nether_reactor_core": 4}
 }

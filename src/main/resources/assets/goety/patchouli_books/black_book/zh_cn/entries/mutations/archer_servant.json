@@ -1,0 +1,17 @@
+{
+  "name": "远弓手仆从",
+  "icon": "minecraft:bow",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:takesapillage_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "远弓手是灾厄村民中的猎手。他们用耐心和距离消磨猎物，绝不会轻易让敌人近身。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:archer_servant",
+      "text": "将新刌民带到备有标靶、南瓜、围栏与不祥石的不祥火炬旁，即可训练为远弓手仆从。$(br)$(9)需要安装 It Takes a Pillage 模组"
+    }
+  ]
+}

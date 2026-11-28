@@ -37,43 +37,20 @@ public class PaleGolemModel extends EntityModel<PaleGolemServant> {
     public void setupAnim(PaleGolemServant entity, float limbSwing, float limbSwingAmount, float ageInTicks,
             float netHeadYaw,
             float headPitch) {
-        root.resetPose();
-
         this.head.yRot = netHeadYaw * ((float) Math.PI / 180F);
         this.head.xRot = headPitch * ((float) Math.PI / 180F);
-
         this.rightLeg.xRot = -1.5F * Mth.triangleWave(limbSwing, 13.0F) * limbSwingAmount;
         this.leftLeg.xRot = 1.5F * Mth.triangleWave(limbSwing, 13.0F) * limbSwingAmount;
         this.rightLeg.yRot = 0.0F;
         this.leftLeg.yRot = 0.0F;
-
-        if (this.riding) {
-            this.rightLeg.xRot = -1.4137167F;
-            this.rightLeg.yRot = ((float) Math.PI / 10F);
-            this.rightLeg.zRot = 0.07853982F;
-            this.leftLeg.xRot = -1.4137167F;
-            this.leftLeg.yRot = (-(float) Math.PI / 10F);
-            this.leftLeg.zRot = -0.07853982F;
-        }
     }
 
     @Override
     public void prepareMobModel(PaleGolemServant entity, float limbSwing, float limbSwingAmount, float partialTick) {
-        boolean hasWeapon = !entity.getMainHandItem().isEmpty();
-
-        int atkTick = entity.getAttackAnimationTick();
-        if (atkTick > 0) {
-            float attackProgress = atkTick - partialTick;
-            this.rightArm.xRot = -2.0F + 1.5F * Mth.triangleWave(attackProgress, 10.0F);
-            this.leftArm.xRot = -2.0F + 1.5F * Mth.triangleWave(attackProgress, 10.0F);
-        } else if (entity.isAggressive()) {
-            if (hasWeapon) {
-                this.rightArm.xRot = -1.8f;
-                this.leftArm.xRot = 0;
-            } else {
-                this.rightArm.xRot = (-0.2F + 1.5F * Mth.triangleWave(limbSwing, 13.0F)) * limbSwingAmount;
-                this.leftArm.xRot = (-0.2F - 1.5F * Mth.triangleWave(limbSwing, 13.0F)) * limbSwingAmount;
-            }
+        int i = entity.getAttackAnimationTick();
+        if (i > 0) {
+            this.rightArm.xRot = -2.0F + 1.5F * Mth.triangleWave((float) i - partialTick, 10.0F);
+            this.leftArm.xRot = -2.0F + 1.5F * Mth.triangleWave((float) i - partialTick, 10.0F);
         } else {
             this.rightArm.xRot = (-0.2F + 1.5F * Mth.triangleWave(limbSwing, 13.0F)) * limbSwingAmount;
             this.leftArm.xRot = (-0.2F - 1.5F * Mth.triangleWave(limbSwing, 13.0F)) * limbSwingAmount;

@@ -1,5 +1,6 @@
 package com.k1sak1.goetyawaken.utils;
 
+import com.Polarice3.Goety.api.magic.GolemType;
 import com.Polarice3.Goety.api.magic.IMold;
 import com.Polarice3.Goety.common.blocks.entities.AnimatorBlockEntity;
 import com.Polarice3.Goety.common.blocks.entities.CursedCageBlockEntity;
@@ -97,7 +98,13 @@ public class AnimatorBlockEntityHelper {
                                 }
                             } else if (GolemTypeHelper.getEnhancedGolemList().containsKey(blockState)) {
                                 IMold mold = GolemTypeHelper.getEnhancedGolemList().get(blockState);
-                                if (mold.spawnServant(getOwner(animator), itemStack, level, position.pos())) {
+                                boolean spawned = mold != null && mold.isStructureValid(level, position.pos())
+                                        && mold.spawnServant(getOwner(animator), itemStack, level, position.pos());
+                                if (!spawned && hasValidGoetyMold(level, blockState, position.pos())) {
+                                    spawned = GolemType.spawnServant(getOwner(animator), itemStack, level,
+                                            position.pos());
+                                }
+                                if (spawned) {
                                     level.playSound(null, animator.getBlockPos(), ModSounds.SUMMON_SPELL.get(),
                                             SoundSource.BLOCKS, 1.0F, 1.0F);
                                     level.playSound(null, position.pos(), ModSounds.SUMMON_SPELL.get(),
@@ -174,6 +181,15 @@ public class AnimatorBlockEntityHelper {
 
         }
         return null;
+    }
+
+    private static boolean hasValidGoetyMold(Level level, BlockState blockState, BlockPos blockPos) {
+        for (Object object : GolemType.getMolds(blockState)) {
+            if (object instanceof IMold mold && mold.isStructureValid(level, blockPos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void generateManyParticles(AnimatorBlockEntity animator) {

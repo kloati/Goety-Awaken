@@ -15,7 +15,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class SkeletonVanguardRenderer extends MobRenderer<SkeletonVanguard, SkeletonVanguardModel> {
     private static final ResourceLocation SKELETON_VANGUARD_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/skeleton/skeleton_vanguard.png");
+            "textures/entity/mob/undead/skeleton/skeleton_vanguard.png");
 
     public SkeletonVanguardRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn,

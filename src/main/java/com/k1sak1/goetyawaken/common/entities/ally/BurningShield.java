@@ -6,7 +6,6 @@ import com.Polarice3.Goety.common.entities.neutral.Owned;
 import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.utils.MobUtil;
 import com.Polarice3.Goety.utils.ModDamageSource;
-import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import com.Polarice3.Goety.init.ModMobType;
 import net.minecraft.core.BlockPos;
@@ -31,15 +30,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import javax.annotation.Nullable;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = GoetyAwaken.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class BurningShield extends Summoned implements IServant {
 
     public static final float DEFAULT_ORBIT_RADIUS = 2.4F;
@@ -424,8 +420,7 @@ public class BurningShield extends Summoned implements IServant {
         return false;
     }
 
-    @SubscribeEvent
-    public static void onOwnerHurt(LivingHurtEvent event) {
+    public static void handleOwnerHurt(LivingHurtEvent event) {
         LivingEntity owner = event.getEntity();
 
         if (owner instanceof BurningShield) {

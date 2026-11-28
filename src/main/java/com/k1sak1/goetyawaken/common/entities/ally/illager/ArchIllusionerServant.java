@@ -1,14 +1,18 @@
 package com.k1sak1.goetyawaken.common.entities.ally.illager;
 
 import com.Polarice3.Goety.utils.ModelSnapshot;
+import com.k1sak1.goetyawaken.common.items.ModItems;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import com.k1sak1.goetyawaken.utils.MobEffectUtils;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.authlib.GameProfile;
 import javax.annotation.Nullable;
 import com.Polarice3.Goety.common.effects.GoetyEffects;
 import com.Polarice3.Goety.client.particles.ShootIndicatorParticleOption;
+import com.Polarice3.Goety.common.entities.ModEntityType;
 import com.Polarice3.Goety.common.entities.ally.illager.AbstractIllagerServant;
 import com.Polarice3.Goety.common.entities.ally.illager.SpellcasterIllagerServant;
+import com.Polarice3.Goety.common.entities.projectiles.FlyingItem;
 import com.Polarice3.Goety.common.entities.util.ShootIndicatorOwner;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -22,6 +26,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -41,6 +46,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -49,12 +56,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import com.k1sak1.goetyawaken.init.ModSounds;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.joml.Vector3f;
+import com.k1sak1.goetyawaken.common.particle.RingParticleData;
+import com.k1sak1.goetyawaken.common.particle.RingBehavior;
 
 public class ArchIllusionerServant extends SpellcasterIllagerServant implements RangedAttackMob, ShootIndicatorOwner {
     private static final int NUM_ILLUSIONS = 4;
@@ -81,6 +91,15 @@ public class ArchIllusionerServant extends SpellcasterIllagerServant implements 
     private static final EntityDataAccessor<Float> SHOOT_INDICATOR_PROGRESS = SynchedEntityData.defineId(
             ArchIllusionerServant.class,
             EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<String> DISGUISE_NAME = SynchedEntityData.defineId(
+            ArchIllusionerServant.class,
+            EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DISGUISE_ID = SynchedEntityData.defineId(
+            ArchIllusionerServant.class,
+            EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DISGUISE_TEXTURES = SynchedEntityData.defineId(
+            ArchIllusionerServant.class,
+            EntityDataSerializers.STRING);
     public float clientShootIndicatorProgress, oClientShootIndicatorProgress;
     public Vec3 clientShootIndicatorEnd = Vec3.ZERO, oClientShootIndicatorEnd = Vec3.ZERO;
 
@@ -134,6 +153,9 @@ public class ArchIllusionerServant extends SpellcasterIllagerServant implements 
         this.entityData.define(START_TELEPORTING, false);
         this.entityData.define(SHOOT_INDICATOR_END, new Vector3f(0.0F, 0.0F, 0.0F));
         this.entityData.define(SHOOT_INDICATOR_PROGRESS, -1.0F);
+        this.entityData.define(DISGUISE_NAME, "");
+        this.entityData.define(DISGUISE_ID, "");
+        this.entityData.define(DISGUISE_TEXTURES, "");
     }
 
     public void setStartTeleporting(boolean startTeleporting) {
@@ -150,6 +172,11 @@ public class ArchIllusionerServant extends SpellcasterIllagerServant implements 
         compound.putBoolean("IsIllusion", this.isIllusion);
         compound.putInt("IllusionHitCount", this.illusionHitCount);
         compound.putInt("IllusionLifetime", this.illusionLifetime);
+        if (this.isDisguised()) {
+            compound.putString("DisguiseName", this.getDisguiseName());
+            compound.putString("DisguiseId", this.getDisguiseId());
+            compound.putString("DisguiseTextures", this.getDisguiseTextures());
+        }
     }
 
     @Override
@@ -164,6 +191,9 @@ public class ArchIllusionerServant extends SpellcasterIllagerServant implements 
         if (compound.contains("IllusionLifetime")) {
             this.illusionLifetime = compound.getInt("IllusionLifetime");
         }
+        this.entityData.set(DISGUISE_NAME, compound.getString("DisguiseName"));
+        this.entityData.set(DISGUISE_ID, compound.getString("DisguiseId"));
+        this.entityData.set(DISGUISE_TEXTURES, compound.getString("DisguiseTextures"));
     }
 
     public boolean isIllusion() {
@@ -172,6 +202,77 @@ public class ArchIllusionerServant extends SpellcasterIllagerServant implements 
 
     public void setIllusion(boolean illusion) {
         this.isIllusion = illusion;
+    }
+
+    public boolean isDisguised() {
+        return !this.entityData.get(DISGUISE_NAME).isEmpty();
+    }
+
+    public String getDisguiseName() {
+        return this.entityData.get(DISGUISE_NAME);
+    }
+
+    public String getDisguiseId() {
+        return this.entityData.get(DISGUISE_ID);
+    }
+
+    public String getDisguiseTextures() {
+        return this.entityData.get(DISGUISE_TEXTURES);
+    }
+
+    public void applyDisguise(GameProfile profile) {
+        String name = profile.getName();
+        if (name == null || name.isEmpty()) {
+            return;
+        }
+        String textures = "";
+        var properties = profile.getProperties().get("textures");
+        if (properties != null && !properties.isEmpty()) {
+            textures = properties.iterator().next().getValue();
+        }
+        this.entityData.set(DISGUISE_NAME, name);
+        this.entityData.set(DISGUISE_ID, profile.getId() == null ? "" : profile.getId().toString());
+        this.entityData.set(DISGUISE_TEXTURES, textures);
+        super.setCustomName(Component.literal(name));
+    }
+
+    public void clearDisguise() {
+        this.entityData.set(DISGUISE_NAME, "");
+        this.entityData.set(DISGUISE_ID, "");
+        this.entityData.set(DISGUISE_TEXTURES, "");
+    }
+
+    public void copyDisguiseFrom(ArchIllusionerServant source) {
+        if (!source.isDisguised()) {
+            return;
+        }
+        this.entityData.set(DISGUISE_NAME, source.getDisguiseName());
+        this.entityData.set(DISGUISE_ID, source.getDisguiseId());
+        this.entityData.set(DISGUISE_TEXTURES, source.getDisguiseTextures());
+        Component name = source.getCustomName();
+        if (name != null) {
+            super.setCustomName(name.copy());
+        }
+    }
+
+    @Override
+    public void setCustomName(@Nullable Component name) {
+        if (this.isDisguised()
+                && (name == null || !name.getString().equals(this.getDisguiseName()))) {
+            this.clearDisguise();
+        }
+        super.setCustomName(name);
+    }
+
+    private static GameProfile getHeadProfile(ItemStack stack, Player player) {
+        CompoundTag tag = stack.getTag();
+        if (tag != null && tag.contains(SkullBlockEntity.TAG_SKULL_OWNER, 10)) {
+            GameProfile profile = NbtUtils.readGameProfile(tag.getCompound(SkullBlockEntity.TAG_SKULL_OWNER));
+            if (profile != null && profile.getName() != null && !profile.getName().isEmpty()) {
+                return profile;
+            }
+        }
+        return player.getGameProfile();
     }
 
     public int getIllusionHitCount() {
@@ -378,6 +479,23 @@ public class ArchIllusionerServant extends SpellcasterIllagerServant implements 
             return;
         }
         super.die(pDamageSource);
+        if (this.isDeadOrDying() && !this.canRevive(pDamageSource) && !this.level().isClientSide) {
+            ItemStack fragment = new ItemStack(ModItems.DELUSIVE_FRAGMENT.get());
+            if (this.getTrueOwner() != null) {
+                FlyingItem flyingItem = new FlyingItem(ModEntityType.FLYING_ITEM.get(), this.level(), this.getX(),
+                        this.getY() + 1.0D, this.getZ());
+                flyingItem.setOwner(this.getTrueOwner());
+                flyingItem.setItem(fragment);
+                flyingItem.setParticle(ParticleTypes.CLOUD);
+                flyingItem.setSecondsCool(30);
+                this.level().addFreshEntity(flyingItem);
+            } else {
+                ItemEntity itemEntity = this.spawnAtLocation(fragment);
+                if (itemEntity != null) {
+                    itemEntity.setExtendedLifetime();
+                }
+            }
+        }
     }
 
     public Vec3[] getIllusionOffsets(float pPartialTick) {
@@ -618,17 +736,17 @@ public class ArchIllusionerServant extends SpellcasterIllagerServant implements 
     }
 
     private void spawnTeleportRings(net.minecraft.server.level.ServerLevel serverLevel, Vec3 from, Vec3 to) {
-        com.k1sak1.goetyawaken.client.particle.RingParticle.EnumRingBehavior shrink = com.k1sak1.goetyawaken.client.particle.RingParticle.EnumRingBehavior.SHRINK;
-        com.k1sak1.goetyawaken.client.particle.RingParticle.EnumRingBehavior grow = com.k1sak1.goetyawaken.client.particle.RingParticle.EnumRingBehavior.GROW;
+        com.k1sak1.goetyawaken.common.particle.RingBehavior shrink = com.k1sak1.goetyawaken.common.particle.RingBehavior.SHRINK;
+        com.k1sak1.goetyawaken.common.particle.RingBehavior grow = com.k1sak1.goetyawaken.common.particle.RingBehavior.GROW;
         for (float scale : new float[] { 20.0F, 30.0F, 40.0F }) {
             serverLevel.sendParticles(
-                    new com.k1sak1.goetyawaken.client.particle.RingParticle.RingData(
-                            0.0F, (float) Math.PI / 2, 80, 0.75F, 0.65F, 0.85F, 0.8F, scale,
+                    new com.k1sak1.goetyawaken.common.particle.RingParticleData(
+                            0.0F, (float) Math.PI / 2, 30, 0.75F, 0.65F, 0.85F, 0.8F, scale,
                             false, shrink),
                     from.x, from.y + 1.0D, from.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             serverLevel.sendParticles(
-                    new com.k1sak1.goetyawaken.client.particle.RingParticle.RingData(
-                            0.0F, (float) Math.PI / 2, 80, 0.75F, 0.65F, 0.85F, 0.8F, scale,
+                    new com.k1sak1.goetyawaken.common.particle.RingParticleData(
+                            0.0F, (float) Math.PI / 2, 30, 0.75F, 0.65F, 0.85F, 0.8F, scale,
                             false, grow),
                     to.x, to.y + 1.0D, to.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
@@ -805,6 +923,15 @@ public class ArchIllusionerServant extends SpellcasterIllagerServant implements 
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         ItemStack currentMainHandItem = this.getMainHandItem();
         if (this.getTrueOwner() != null && pPlayer == this.getTrueOwner()) {
+            if (itemstack.is(Items.PLAYER_HEAD)) {
+                if (!this.level().isClientSide) {
+                    GameProfile profile = getHeadProfile(itemstack, pPlayer);
+                    if (profile != null) {
+                        this.applyDisguise(profile);
+                    }
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
             if (itemstack.getItem() instanceof BowItem) {
                 this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC, 1.0F, 1.0F);
                 this.setItemSlot(EquipmentSlot.MAINHAND, itemstack.copy());
@@ -934,6 +1061,7 @@ public class ArchIllusionerServant extends SpellcasterIllagerServant implements 
                             illusion.setItemSlot(slot, ItemStack.EMPTY);
                         }
                     }
+                    illusion.copyDisguiseFrom(ArchIllusionerServant.this);
 
                     ArchIllusionerServant.this.level().addFreshEntity(illusion);
                 }

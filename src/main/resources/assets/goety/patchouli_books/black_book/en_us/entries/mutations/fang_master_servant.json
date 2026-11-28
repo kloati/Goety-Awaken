@@ -1,0 +1,21 @@
+{
+  "name": "Fang Master Servant",
+  "icon": "goetyawaken:fang_master_servant_spawn_egg",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "With Fang Essence as the catalyst, you can reshape an Envioker into a Fang Master. Its study of fangs far exceeds that of its kin: columns of fangs, traps beneath your enemies' feet, gathering vortices, and the Tormentors it calls to tear at them all answer to your command."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:convert_envioker_to_fang_master_servant",
+      "text": "Convert an Envioker into a Fang Master"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:fang_master_servant",
+      "text": "Master of Fangs"
+    }
+  ]
+}

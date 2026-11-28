@@ -1,0 +1,6 @@
+{
+  "parent": "goetyawaken:item/the_slicer",
+  "textures": {
+    "layer0": "goetyawaken:item/the_slicer_pulling_0"
+  }
+}

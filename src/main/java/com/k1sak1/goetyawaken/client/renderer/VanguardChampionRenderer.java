@@ -22,13 +22,13 @@ import org.jetbrains.annotations.NotNull;
 
 public class VanguardChampionRenderer extends MobRenderer<VanguardChampion, VanguardChampionModel<VanguardChampion>> {
         private static final ResourceLocation TEXTURE = new ResourceLocation("goetyawaken",
-                        "textures/entity/undead/skeleton/vanguard_champion_servant.png");
+                        "textures/entity/mob/undead/skeleton/vanguard_champion_servant.png");
         private static final ResourceLocation HOSTILE_TEXTURE = new ResourceLocation("goetyawaken",
-                        "textures/entity/undead/skeleton/vanguard_champion.png");
+                        "textures/entity/mob/undead/skeleton/vanguard_champion.png");
         private static final ResourceLocation GLOW_TEXTURE = new ResourceLocation("goetyawaken",
-                        "textures/entity/undead/skeleton/vanguard_champion_glow.png");
+                        "textures/entity/mob/undead/skeleton/vanguard_champion_glow.png");
         private static final ResourceLocation CHAIN_TEXTURE = new ResourceLocation("goetyawaken",
-                        "textures/entity/nameless_chain.png");
+                        "textures/entity/misc/nameless_chain.png");
         private static final RenderType CHAIN_RENDER_TYPE = RenderType.entityCutoutNoCull(CHAIN_TEXTURE, false);
 
         public VanguardChampionRenderer(EntityRendererProvider.Context context) {
@@ -52,7 +52,7 @@ public class VanguardChampionRenderer extends MobRenderer<VanguardChampion, Vang
                         MultiBufferSource pBuffer, int pPackedLight) {
                 LivingEntity trueOwner = pEntity.getTrueOwner();
                 if (trueOwner != null
-                                && trueOwner instanceof com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer.AbstractNamelessOne) {
+                                && trueOwner instanceof com.k1sak1.goetyawaken.common.entities.neutral.AbstractNamelessOne) {
                         pMatrixStack.pushPose();
                         Vec3 camPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
                         Vec3 start = new Vec3(

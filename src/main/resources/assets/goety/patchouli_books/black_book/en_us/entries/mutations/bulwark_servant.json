@@ -1,0 +1,17 @@
+{
+  "name": "Bulwark Servant",
+  "icon": "immersiveengineering:chemthrower",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:immersiveengineering_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A Bulwark wears enough plate to shrug off a crossbow bolt, carries a shield in one hand and drags a Chemical Thrower with the other. Slow, yes—but the ground it leaves behind is burning."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:bulwark_servant",
+      "text": "Bring a Royal Guard to an Ominous Pyre ringed by a Coke Oven, Immersive Engineering Blast Furnace, Alloy Kiln and Industrial Fermenter, and offer a Chemical Thrower upon a pedestal to train a Bulwark Servant.$(br)$(9)Requires the Immersive Engineering mod"
+    }
+  ]
+}

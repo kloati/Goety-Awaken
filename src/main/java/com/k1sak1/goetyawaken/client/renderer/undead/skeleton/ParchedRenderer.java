@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 public class ParchedRenderer extends HumanoidMobRenderer<Parched, ParchedModel<Parched>> {
 
     private static final ResourceLocation PARCHED_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/parched.png");
+            "textures/entity/mob/undead/parched/parched.png");
 
     public ParchedRenderer(EntityRendererProvider.Context renderManager) {
         this(renderManager, ParchedModel.LAYER_LOCATION, ModelLayers.SKELETON_INNER_ARMOR,

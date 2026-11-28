@@ -26,11 +26,11 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class NamelessOneRenderer
         extends MobRenderer<NamelessOne, NamelessOneModel<NamelessOne>> {
     private static final ResourceLocation NAMELESS_ONE_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/necromancer/nameless_one.png");
+            "textures/entity/mob/undead/necromancer/nameless_one.png");
     private static final ResourceLocation NAMELESS_ONE_NEW_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/necromancer/false_king.png");
+            "textures/entity/mob/undead/necromancer/false_king.png");
     private static final ResourceLocation NAMELESS_ONE_NEW_GLOW_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/necromancer/nameless_king_glow.png");
+            "textures/entity/mob/undead/necromancer/nameless_king_glow.png");
 
     private static final ResourceLocation AFTERIMAGE_TEXTURE = NAMELESS_ONE_NEW_TEXTURE;
     private static final RenderType AFTERIMAGE_RENDER_TYPE = ModRenderTypes

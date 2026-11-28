@@ -17,7 +17,7 @@ public class PoisonousPotatoSkeletonServantRenderer
         extends HumanoidMobRenderer<PoisonousPotatoSkeletonServant, SkeletonModel<PoisonousPotatoSkeletonServant>> {
 
     private static final ResourceLocation TEXTURE = new ResourceLocation(
-            GoetyAwaken.MODID, "textures/entity/undead/skeleton/poisonous_skeleton_potato.png");
+            GoetyAwaken.MODID, "textures/entity/mob/undead/skeleton/poisonous_skeleton_potato.png");
 
     public PoisonousPotatoSkeletonServantRenderer(EntityRendererProvider.Context context) {
         this(context, ModelLayers.SKELETON, ModelLayers.SKELETON_INNER_ARMOR, ModelLayers.SKELETON_OUTER_ARMOR);

@@ -22,7 +22,7 @@
           },
           "block_entity_modifier": {
             "type": "minecraft:append_loot",
-            "loot_table": "goetyawaken:chests/shelter"
+            "loot_table": "goetyawaken:chests/chaos_prison"
           }
         },
         {
@@ -38,7 +38,7 @@
           },
           "block_entity_modifier": {
             "type": "minecraft:append_loot",
-            "loot_table": "goetyawaken:chests/shelter"
+            "loot_table": "goetyawaken:chests/chaos_prison"
           }
         },
         {
@@ -54,7 +54,7 @@
           },
           "block_entity_modifier": {
             "type": "minecraft:append_loot",
-            "loot_table": "goetyawaken:chests/shelter"
+            "loot_table": "goetyawaken:chests/chaos_prison"
           }
         },
         {
@@ -73,7 +73,7 @@
           },
           "block_entity_modifier": {
             "type": "minecraft:append_loot",
-            "loot_table": "goetyawaken:chests/shelter"
+            "loot_table": "goetyawaken:chests/chaos_prison"
           }
         }
       ]

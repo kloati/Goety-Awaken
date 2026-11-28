@@ -1,0 +1,29 @@
+{
+  "name": "先知",
+  "icon": "goetyawaken:unholy_shard",
+  "category": "goety:world/enemies",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "先知是下界异教的高级成员。他们四处传教，宣扬神圣之火的教义，也撰写了相当一部分教团经文与典籍。他说出的话被人抄下、传读，最终成了教团典籍的一部分，所以他们从不在意听众是否就在眼前。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "他们停留得够久的地方，黑暗领域的力量会逐渐渗透，一些不属于此界的生物也会投来灼热的视线。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_prophet"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:prophet"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "goetyawaken:unholy_shard",
+      "title": "不洁碎片",
+      "text": "或许是虔诚的信仰打动了神明，或许只是窃取了狱界的力量，他们模仿着“真正的圣人”，竟也获得了一些亵渎的力量。杀死一位“先知”，你就能篡夺他的神圣，得到不洁碎片。"
+    }
+  ]
+}

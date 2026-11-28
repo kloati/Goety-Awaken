@@ -16,25 +16,25 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 public class GiantGhastRenderer extends MobRenderer<GiantGhast, GiantGhastModel<GiantGhast>> {
-    private static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/giant_ghast.png");
+    private static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/mob/nether/giant_ghast/giant_ghast.png");
     public static final ResourceLocation OUTPOURING_TEXTURE = GoetyAwaken
-            .location("textures/entity/giant_ghast_outpouring.png");
-    private static final ResourceLocation TEXTURE_GLOW = GoetyAwaken.location("textures/entity/giant_ghast_glow.png");
+            .location("textures/entity/mob/nether/giant_ghast/giant_ghast_outpouring.png");
+    private static final ResourceLocation TEXTURE_GLOW = GoetyAwaken.location("textures/entity/mob/nether/giant_ghast/giant_ghast_glow.png");
 
     private static final ResourceLocation OUTPOURING_TEXTURE_GLOW = GoetyAwaken
-            .location("textures/entity/giant_ghast_outpouring_glow.png");
+            .location("textures/entity/mob/nether/giant_ghast/giant_ghast_outpouring_glow.png");
 
     private static final ResourceLocation SERVANT_TEXTURE = GoetyAwaken
-            .location("textures/entity/additional_giant_ghast_servant.png");
+            .location("textures/entity/mob/nether/giant_ghast/additional_giant_ghast_servant.png");
     private static final ResourceLocation SIDE_ATTACK_TEXTURE_1 = GoetyAwaken
-            .location("textures/entity/giant_ghast_attack1.png");
+            .location("textures/entity/mob/nether/giant_ghast/giant_ghast_attack1.png");
     private static final ResourceLocation SIDE_ATTACK_TEXTURE_1_GLOW = GoetyAwaken
-            .location("textures/entity/giant_ghast_attack1_glow.png");
+            .location("textures/entity/mob/nether/giant_ghast/giant_ghast_attack1_glow.png");
     private static final ResourceLocation SIDE_ATTACK_TEXTURE_2 = GoetyAwaken
-            .location("textures/entity/giant_ghast_attack2.png");
+            .location("textures/entity/mob/nether/giant_ghast/giant_ghast_attack2.png");
     private static final ResourceLocation SIDE_ATTACK_TEXTURE_2_GLOW = GoetyAwaken
-            .location("textures/entity/giant_ghast_attack2_glow.png");
-    private static final ResourceLocation SIDE_TEXTURE = GoetyAwaken.location("textures/entity/giant_ghast_side.png");
+            .location("textures/entity/mob/nether/giant_ghast/giant_ghast_attack2_glow.png");
+    private static final ResourceLocation SIDE_TEXTURE = GoetyAwaken.location("textures/entity/mob/nether/giant_ghast/giant_ghast_side.png");
 
     public GiantGhastRenderer(EntityRendererProvider.Context context) {
         super(context, new GiantGhastModel<>(context.bakeLayer(ClientEventHandler.GIANT_GHAST_LAYER)), 2.0F);

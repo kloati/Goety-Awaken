@@ -57,6 +57,7 @@ public class WindCaller extends HuntingIllagerEntity implements ICustomAttribute
 
     public WindCaller(EntityType<? extends HuntingIllagerEntity> type, Level worldIn) {
         super(type, worldIn);
+        this.xpReward = 10;
     }
 
     protected void registerGoals() {
@@ -184,10 +185,6 @@ public class WindCaller extends HuntingIllagerEntity implements ICustomAttribute
     public boolean isAttacking() {
         return this.getCurrentAnimation() == this.getAnimationState(BLAST)
                 || this.getCurrentAnimation() == this.getAnimationState(UPDRAFT);
-    }
-
-    public int xpReward() {
-        return 10;
     }
 
     public SoundEvent getCelebrateSound() {

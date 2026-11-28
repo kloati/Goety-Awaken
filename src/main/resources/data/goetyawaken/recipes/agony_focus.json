@@ -2,7 +2,7 @@
   "type": "goety:ritual",
   "ritual_type": "goety:craft",
   "activation_item": {
-    "item": "goety:wither_skull_focus"
+    "item": "goety:lavaball_focus"
   },
   "craftType": "expert_nether",
   "soulCost": 50,
@@ -13,10 +13,10 @@
       "item": "goety:ominous_shackles"
     },
     {
-      "item": "goety:ominous_shackles"
+      "item": "goety:tall_skull"
     },
     {
-      "item": "goety:lavaball_focus"
+      "item": "goety:unholy_blood"
     },
     {
       "item": "goety:flame_capture"

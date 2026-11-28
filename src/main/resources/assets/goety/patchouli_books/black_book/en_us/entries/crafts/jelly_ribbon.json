@@ -1,0 +1,17 @@
+{
+  "name": "Jelly Ribbon",
+  "icon": "goetyawaken:jelly_ribbon",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A slime's body is soft and elastic, remaining unharmed no matter how it is struck or thrown around. Inspired by this, the Jelly Ribbon allows the wearer to jump higher, bounce away when falling at high speed or hitting a block, and greatly reduces the impact damage and fall damage they take. The spell projectiles they fire are also springy; the wearer's slime servants are also immune to fall damage and can jump higher."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:jelly_ribbon",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:jelly_ribbon":0}
+}

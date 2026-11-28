@@ -6,15 +6,23 @@ import com.Polarice3.Goety.common.entities.ModEntityType;
 import com.Polarice3.Goety.common.entities.ai.FloatSwimGoal;
 import com.Polarice3.Goety.common.entities.ally.Summoned;
 import com.Polarice3.Goety.common.entities.projectiles.AcidPool;
+import com.Polarice3.Goety.common.entities.projectiles.HailCloud;
+import com.Polarice3.Goety.common.entities.projectiles.TidalSurge;
+import com.Polarice3.Goety.common.entities.util.AlliedEffectCloud;
+import com.Polarice3.Goety.common.entities.util.UpdraftBlast;
 import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.utils.MobUtil;
+import com.k1sak1.goetyawaken.common.entities.projectiles.VenomAcidPool;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,6 +41,7 @@ import com.Polarice3.Goety.config.SpellConfig;
 import com.Polarice3.Goety.utils.BlockFinder;
 import com.Polarice3.Goety.utils.MathHelper;
 import com.Polarice3.Goety.utils.WandUtil;
+import java.util.EnumSet;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -63,6 +72,16 @@ import net.minecraftforge.event.entity.EntityTeleportEvent;
 import javax.annotation.Nullable;
 
 public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
+    public static final String MODE_NECRO = "necro";
+    public static final String MODE_HELL = "hell";
+    public static final String MODE_MAGIC = "magic";
+    public static final String MODE_ACID = "acid";
+    public static final String MODE_POISON = "poison";
+    public static final String MODE_SNOW = "snow";
+    public static final String MODE_OCEAN = "ocean";
+    public static final String MODE_WIND = "wind";
+    private static final String[] MODES = new String[] { MODE_NECRO, MODE_HELL, MODE_MAGIC, MODE_ACID, MODE_POISON,
+            MODE_SNOW, MODE_OCEAN, MODE_WIND };
     private static final EntityDataAccessor<String> DATA_MODE_ID = SynchedEntityData.defineId(AbstractTowerWraith.class,
             EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> DATA_INTERESTED_ID = SynchedEntityData
@@ -153,7 +172,7 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(DATA_MODE_ID, "ice");
+        this.entityData.define(DATA_MODE_ID, MODE_NECRO);
         this.entityData.define(DATA_INTERESTED_ID, false);
         this.entityData.define(FLAGS, (byte) 0);
         this.entityData.define(DATA_CHANGE_TICK, 0);
@@ -173,7 +192,11 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
     @Override
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
-        this.setMode(pCompound.getString("Mode"));
+        String mode = pCompound.getString("Mode");
+        if ("ice".equals(mode)) {
+            mode = MODE_NECRO;
+        }
+        this.setMode(mode);
         this.fireTick = pCompound.getInt("fireTick");
         this.fireCooldown = pCompound.getInt("fireCooldown");
         this.teleportTime2 = pCompound.getInt("teleportTime2");
@@ -555,26 +578,34 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
     public void magicFire(LivingEntity livingEntity) {
         String mode = this.getMode();
         float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) / 2;
-        if ("ice".equals(mode)) {
+        if (MODE_NECRO.equals(mode)) {
             if (this.level().random.nextFloat() <= 0.05F) {
                 WandUtil.spawnCrossIceBouquet(this.level(), livingEntity.position(), this);
             } else {
                 WandUtil.spawnIceBouquet(this.level(), livingEntity.position(), this);
             }
-        } else if ("hell".equals(mode)) {
+        } else if (MODE_HELL.equals(mode)) {
             if (this.level().random.nextFloat() <= 0.05F) {
                 this.spawnCrossHellfire(this.level(), livingEntity.position(), this, damage);
             } else {
                 this.spawn3x3Hellfire(this.level(), livingEntity.position(), this, damage);
             }
-        } else if ("magic".equals(mode)) {
+        } else if (MODE_MAGIC.equals(mode)) {
             if (this.level().random.nextFloat() <= 0.05F) {
                 this.spawnCrossMagicFire(this.level(), livingEntity.position(), this, damage);
             } else {
                 this.spawn3x3MagicFire(this.level(), livingEntity.position(), this, damage);
             }
-        } else if ("acid".equals(mode)) {
+        } else if (MODE_ACID.equals(mode)) {
             this.acidpool(livingEntity);
+        } else if (MODE_POISON.equals(mode)) {
+            this.venomAcidPool(livingEntity);
+        } else if (MODE_SNOW.equals(mode)) {
+            this.snowAttack(livingEntity);
+        } else if (MODE_OCEAN.equals(mode)) {
+            this.tidalSurgeAttack(livingEntity);
+        } else if (MODE_WIND.equals(mode)) {
+            this.updraftBlastAttack(livingEntity);
         }
     }
 
@@ -697,6 +728,10 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
 
     }
 
+    private boolean usesAcidAnimation() {
+        return MODE_ACID.equals(this.getMode()) || MODE_POISON.equals(this.getMode());
+    }
+
     public ParticleOptions getFireParticles() {
         return (ParticleOptions) ModParticleTypes.WRAITH.get();
     }
@@ -709,12 +744,17 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
         super.handleEntityEvent(pId);
         if (pId == 4) {
             this.setIsFiring(true);
-            this.attackAnimationState.start(this.tickCount);
+            if (this.usesAcidAnimation()) {
+                this.acidAnimationState.start(this.tickCount);
+            } else {
+                this.attackAnimationState.start(this.tickCount);
+            }
         }
 
         if (pId == 5) {
             this.setIsFiring(false);
             this.attackAnimationState.stop();
+            this.acidAnimationState.stop();
         }
 
         if (pId == 6) {
@@ -728,7 +768,11 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
 
         if (pId == 8) {
             this.modechangeAnimationState.start(this.tickCount);
-            this.setChangeTick(36);
+            this.setChangeTick(ModeChangeGoal.CHANGE_TICK_START);
+        }
+
+        if (pId == 9) {
+            this.modechangeAnimationState.stop();
         }
 
         if (pId == 100) {
@@ -866,6 +910,99 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
         }
     }
 
+    public void venomAcidPool(LivingEntity livingEntity) {
+        VenomAcidPool acidPool = new VenomAcidPool(ModEntityType.ACID_POOL.get(), this.level());
+        acidPool.setColor(0x9ACD32);
+        acidPool.setWarmupColor(0xCDE8A8);
+        acidPool.setPos(livingEntity.position());
+        acidPool.setRadius(2.0F);
+        acidPool.setDamage((float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        acidPool.setWarmupDelayTicks(MathHelper.secondsToTicks(0.7F));
+        acidPool.setDuration(MathHelper.secondsToTicks(3.0F));
+        acidPool.setOwner(this);
+        acidPool.setSoundEvent(ModSounds.TOWER_WRAITH_ACID_VOCAL.get().getLocation().toString());
+        if (!livingEntity.isInWater()) {
+            MobUtil.moveDownToGround(acidPool);
+        }
+        if (this.level().addFreshEntity(acidPool)) {
+            acidPool.playSound(ModSounds.TOWER_WRAITH_ACID.get(), 1.0F, this.getVoicePitch());
+            this.venomCloud(acidPool.position());
+        }
+    }
+
+    private void venomCloud(Vec3 pos) {
+        AlliedEffectCloud cloud = new AlliedEffectCloud(this.level(), pos.x(), pos.y(), pos.z());
+        cloud.setOwner(this);
+        cloud.setRadius(1.5F);
+        cloud.setWaitTime(10);
+        cloud.setDuration(MathHelper.secondsToTicks(3.0F));
+        cloud.setRadiusPerTick(-cloud.getRadius() / (float) cloud.getDuration());
+        cloud.addEffect(new MobEffectInstance(MobEffects.POISON, MathHelper.secondsToTicks(11.0F), 0));
+        this.level().addFreshEntity(cloud);
+    }
+
+    public void snowAttack(LivingEntity livingEntity) {
+        AlliedEffectCloud cloud = new AlliedEffectCloud(this.level(), livingEntity.getX(), livingEntity.getY(),
+                livingEntity.getZ());
+        cloud.setOwner(this);
+        cloud.setRadius(1.0F);
+        cloud.setWaitTime(10);
+        cloud.setDuration(MathHelper.secondsToTicks(6.0F));
+        cloud.setRadiusPerTick(-cloud.getRadius() / (float) cloud.getDuration());
+        cloud.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, MathHelper.secondsToTicks(5.0F), 0));
+        if (!livingEntity.isInWater()) {
+            MobUtil.moveDownToGround(cloud);
+        }
+        this.level().addFreshEntity(cloud);
+
+        HailCloud hailCloud = new HailCloud(this.level(), this, livingEntity);
+        hailCloud.setRadius(1.5F);
+        hailCloud.setLifeSpan(MathHelper.secondsToTicks(8.0F));
+        this.level().addFreshEntity(hailCloud);
+    }
+
+    public void tidalSurgeAttack(LivingEntity livingEntity) {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        double d0 = livingEntity.getX() - this.getX();
+        double d1 = livingEntity.getZ() - this.getZ();
+        float yRot = -((float) Mth.atan2(d0, d1)) * (180F / (float) Math.PI);
+        float rad = yRot * ((float) Math.PI / 180F);
+        double x = this.getX() - Mth.sin(rad) * 1.5D;
+        double z = this.getZ() + Mth.cos(rad) * 1.5D;
+
+        TidalSurge tidalSurge = new TidalSurge(serverLevel, this);
+        tidalSurge.setPos(x, this.getY(), z);
+        tidalSurge.setYRot(yRot);
+        tidalSurge.setLifespan(Mth.floor(Math.sqrt(this.distanceToSqr(livingEntity))) + 10);
+        tidalSurge.setWaveScale(this.tidalWaveScale());
+        serverLevel.addFreshEntity(tidalSurge);
+        serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED,
+                this.getSoundSource(), 1.0F, 1.0F);
+    }
+
+    private float tidalWaveScale() {
+        double baseDamage = AttributesConfig.TowerWraithDamage.get();
+        double attackDamage = this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        float increase = baseDamage > 0.0D ? (float) (attackDamage / baseDamage - 1.0D) * 0.25F : 0.0F;
+        return Mth.clamp(1.0F + increase, 1.0F, 2.0F);
+    }
+
+    public void updraftBlastAttack(LivingEntity livingEntity) {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        UpdraftBlast updraftBlast = new UpdraftBlast(serverLevel, livingEntity.getX(), livingEntity.getY(),
+                livingEntity.getZ());
+        updraftBlast.setOwner(this);
+        updraftBlast.setDamage(4.0F + (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        updraftBlast.setAreaOfEffect(2.0F);
+        serverLevel.addFreshEntity(updraftBlast);
+    }
+
     public InteractionResult mobInteract(Player pPlayer, InteractionHand pHand) {
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         if (this.getTrueOwner() != null && pPlayer == this.getTrueOwner()) {
@@ -963,17 +1100,14 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
     }
 
     private void setRandomMode() {
-        String[] modes = new String[] { "ice", "hell", "magic", "acid" };
-        String randomMode = modes[this.random.nextInt(modes.length)];
-        this.setMode(randomMode);
+        this.setMode(MODES[this.random.nextInt(MODES.length)]);
     }
 
     public void changeToDifferentMode() {
         String currentMode = this.getMode();
-        String[] modes = new String[] { "ice", "hell", "magic", "acid" };
         String newMode;
         do {
-            newMode = modes[this.random.nextInt(modes.length)];
+            newMode = MODES[this.random.nextInt(MODES.length)];
         } while (newMode.equals(currentMode));
 
         this.setMode(newMode);
@@ -991,7 +1125,7 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
         double z = this.getZ();
 
         switch (mode) {
-            case "ice":
+            case MODE_NECRO:
                 for (int i = 0; i < 20; ++i) {
                     serverLevel.sendParticles(
                             net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
@@ -1001,7 +1135,7 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
                             1, 0.0, 0.0, 0.0, 0.1);
                 }
                 break;
-            case "magic":
+            case MODE_MAGIC:
                 for (int i = 0; i < 20; ++i) {
                     serverLevel.sendParticles(
                             net.minecraft.core.particles.ParticleTypes.PORTAL,
@@ -1011,7 +1145,7 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
                             1, 0.0, 0.0, 0.0, 0.1);
                 }
                 break;
-            case "hell":
+            case MODE_HELL:
                 for (int i = 0; i < 20; ++i) {
                     serverLevel.sendParticles(
                             net.minecraft.core.particles.ParticleTypes.LAVA,
@@ -1021,10 +1155,50 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
                             1, 0.0, 0.0, 0.0, 0.1);
                 }
                 break;
-            case "acid":
+            case MODE_ACID:
                 for (int i = 0; i < 20; ++i) {
                     serverLevel.sendParticles(
                             net.minecraft.core.particles.ParticleTypes.EFFECT,
+                            x + (this.random.nextDouble() - 0.5) * 2.0,
+                            y + (this.random.nextDouble() - 0.5) * 2.0,
+                            z + (this.random.nextDouble() - 0.5) * 2.0,
+                            1, 0.0, 0.0, 0.0, 0.1);
+                }
+                break;
+            case MODE_POISON:
+                for (int i = 0; i < 20; ++i) {
+                    serverLevel.sendParticles(
+                            net.minecraft.core.particles.ParticleTypes.SNEEZE,
+                            x + (this.random.nextDouble() - 0.5) * 2.0,
+                            y + (this.random.nextDouble() - 0.5) * 2.0,
+                            z + (this.random.nextDouble() - 0.5) * 2.0,
+                            1, 0.0, 0.0, 0.0, 0.1);
+                }
+                break;
+            case MODE_SNOW:
+                for (int i = 0; i < 20; ++i) {
+                    serverLevel.sendParticles(
+                            net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
+                            x + (this.random.nextDouble() - 0.5) * 2.0,
+                            y + (this.random.nextDouble() - 0.5) * 2.0,
+                            z + (this.random.nextDouble() - 0.5) * 2.0,
+                            1, 0.0, 0.0, 0.0, 0.1);
+                }
+                break;
+            case MODE_OCEAN:
+                for (int i = 0; i < 20; ++i) {
+                    serverLevel.sendParticles(
+                            net.minecraft.core.particles.ParticleTypes.SPLASH,
+                            x + (this.random.nextDouble() - 0.5) * 2.0,
+                            y + (this.random.nextDouble() - 0.5) * 2.0,
+                            z + (this.random.nextDouble() - 0.5) * 2.0,
+                            1, 0.0, 0.0, 0.0, 0.1);
+                }
+                break;
+            case MODE_WIND:
+                for (int i = 0; i < 20; ++i) {
+                    serverLevel.sendParticles(
+                            net.minecraft.core.particles.ParticleTypes.CLOUD,
                             x + (this.random.nextDouble() - 0.5) * 2.0,
                             y + (this.random.nextDouble() - 0.5) * 2.0,
                             z + (this.random.nextDouble() - 0.5) * 2.0,
@@ -1037,10 +1211,11 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
     public static class ModeChangeGoal extends net.minecraft.world.entity.ai.goal.Goal {
         private final AbstractTowerWraith wraith;
         private static final int COOLDOWN_TICKS = 100;
-        private static final int CHANGE_TICK_START = 36;
+        private static final int CHANGE_TICK_START = 38;
 
         public ModeChangeGoal(AbstractTowerWraith wraith) {
             this.wraith = wraith;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP, Flag.LOOK));
         }
 
         @Override
@@ -1065,12 +1240,20 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
                 wraith.level().broadcastEntityEvent(wraith, (byte) 8);
             }
             wraith.setChangeTick(CHANGE_TICK_START);
+            this.freeze();
+        }
+
+        private void freeze() {
+            wraith.getNavigation().stop();
+            wraith.getMoveControl().setWantedPosition(wraith.getX(), wraith.getY(), wraith.getZ(), 0.0D);
+            wraith.setDeltaMovement(0.0D, wraith.getDeltaMovement().y, 0.0D);
         }
 
         @Override
         public void tick() {
             int changeTick = wraith.getChangeTick();
             if (changeTick > 0) {
+                this.freeze();
                 if (changeTick == 18) {
                     wraith.changeToDifferentMode();
                     wraith.playSound((SoundEvent) ModSounds.TOWER_WRAITH_AMBIENT.get(), 1.0F, 2.0F);
@@ -1086,6 +1269,9 @@ public class AbstractTowerWraith extends Summoned implements ICustomAttributes {
         @Override
         public void stop() {
             wraith.modechangeAnimationState.stop();
+            if (!wraith.level().isClientSide) {
+                wraith.level().broadcastEntityEvent(wraith, (byte) 9);
+            }
             wraith.modeChangeCooldown = COOLDOWN_TICKS;
             wraith.setChangeTick(0);
         }

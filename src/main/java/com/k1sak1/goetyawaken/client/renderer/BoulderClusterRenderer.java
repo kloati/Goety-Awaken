@@ -1,6 +1,6 @@
 package com.k1sak1.goetyawaken.client.renderer;
 
-import com.k1sak1.goetyawaken.client.entity.ClientBlockClusterEntity;
+import com.k1sak1.goetyawaken.client.entity.IClusterRenderData;
 import com.k1sak1.goetyawaken.common.entities.projectiles.BlockClusterEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -33,28 +33,29 @@ public class BoulderClusterRenderer extends EntityRenderer<BlockClusterEntity> {
     @Override
     public void render(BlockClusterEntity cluster, float yaw, float partialTicks,
             PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        if (!(cluster instanceof ClientBlockClusterEntity entity)) return;
+        if (!(cluster instanceof IClusterRenderData entity))
+            return;
 
         poseStack.pushPose();
 
-        float wx = Mth.lerp(partialTicks, entity.previousWobble.x, entity.currentWobble.x);
-        float wz = Mth.lerp(partialTicks, entity.previousWobble.y, entity.currentWobble.y);
-        double halfH = entity.getBoundingBox().getYsize() / 2.0D;
+        float wx = Mth.lerp(partialTicks, cluster.previousWobble.x, cluster.currentWobble.x);
+        float wz = Mth.lerp(partialTicks, cluster.previousWobble.y, cluster.currentWobble.y);
+        double halfH = cluster.getBoundingBox().getYsize() / 2.0D;
 
         poseStack.translate(0.0D, halfH, 0.0D);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-entity.getClusterYRot(partialTicks) - wx * WOBBLE_X_AMPLITUDE));
-        poseStack.mulPose(Axis.XP.rotationDegrees(entity.getClusterXRot(partialTicks) - wz * WOBBLE_Z_AMPLITUDE));
+        poseStack.mulPose(Axis.YP.rotationDegrees(-cluster.getClusterYRot(partialTicks) - wx * WOBBLE_X_AMPLITUDE));
+        poseStack.mulPose(Axis.XP.rotationDegrees(cluster.getClusterXRot(partialTicks) - wz * WOBBLE_Z_AMPLITUDE));
         poseStack.translate(0.0D, -halfH, 0.0D);
 
-        double xo = -0.5D + (Math.round(entity.getBoundingBox().getXsize()) % 2L == 0L ? -0.5D : 0.0D);
-        double yo = -0.5D + (Math.round(entity.getBoundingBox().getYsize()) % 2L == 0L ? -0.5D : 0.0D);
-        double zo = -0.5D + (Math.round(entity.getBoundingBox().getZsize()) % 2L == 0L ? -0.5D : 0.0D);
+        double xo = -0.5D + (Math.round(cluster.getBoundingBox().getXsize()) % 2L == 0L ? -0.5D : 0.0D);
+        double yo = -0.5D + (Math.round(cluster.getBoundingBox().getYsize()) % 2L == 0L ? -0.5D : 0.0D);
+        double zo = -0.5D + (Math.round(cluster.getBoundingBox().getZsize()) % 2L == 0L ? -0.5D : 0.0D);
         poseStack.translate(xo, yo, zo);
 
         float fade = entity.getFadeAmount(partialTicks);
         float sc = Math.max(0.8F, fade * 0.5F + 0.5F);
         poseStack.scale(sc, sc, sc);
-        poseStack.translate((double)wx, 0.0D, (double)wz);
+        poseStack.translate((double) wx, 0.0D, (double) wz);
 
         BlockRenderDispatcher brd = Minecraft.getInstance().getBlockRenderer();
         BlockAndTintGetter getter = entity.getBlockGetter();
@@ -66,7 +67,7 @@ public class BoulderClusterRenderer extends EntityRenderer<BlockClusterEntity> {
                 BlockPos rp = blockEntry.getKey();
                 poseStack.pushPose();
                 poseStack.translate(rp.getX(), rp.getY() + halfH, rp.getZ());
-                brd.renderBatched(state, rp.offset(entity.getAnchorPosition()), getter,
+                brd.renderBatched(state, rp.offset(cluster.getAnchorPosition()), getter,
                         poseStack, buffer.getBuffer(rt), false,
                         RandomSource.create(rp.asLong()),
                         net.minecraftforge.client.model.data.ModelData.EMPTY, rt);
@@ -75,7 +76,7 @@ public class BoulderClusterRenderer extends EntityRenderer<BlockClusterEntity> {
         }
 
         poseStack.popPose();
-        super.render(entity, yaw, partialTicks, poseStack, buffer, packedLight);
+        super.render(cluster, yaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     @Override

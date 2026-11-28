@@ -1,0 +1,21 @@
+{
+  "name": "尖牙主宰仆从",
+  "icon": "goetyawaken:fang_master_servant_spawn_egg",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "以尖牙精华为引，你可以将一名恶妒者转化为尖牙主宰。它对尖牙的钻研远超同僚：成列的尖牙、脚下的陷阱、收束的涡旋，以及被唤来撕咬敌人的折磨者，都会听命于你。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:convert_envioker_to_fang_master_servant",
+      "text": "将恶妒者转化为尖牙主宰"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:fang_master_servant",
+      "text": "尖牙大师"
+    }
+  ]
+}

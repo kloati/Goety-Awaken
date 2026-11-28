@@ -9,6 +9,11 @@ import com.k1sak1.goetyawaken.common.entities.ally.Integration.FortunaDameCardEn
 import com.k1sak1.goetyawaken.common.entities.ally.Integration.MaidFairyServant;
 import com.k1sak1.goetyawaken.common.entities.ally.Integration.MasqueraderServant;
 import com.k1sak1.goetyawaken.common.entities.ally.Integration.MasqueraderServantClone;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.ImitatorServant;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.BulwarkServant;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.CommandoServant;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.FusilierServant;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.HunterServant;
 import com.k1sak1.goetyawaken.common.entities.ally.Integration.ModProjectileLineEntity;
 import com.k1sak1.goetyawaken.common.entities.ally.Integration.ModProjectileTargetedEntity;
 import com.k1sak1.goetyawaken.common.entities.ally.Integration.RosalyneServant;
@@ -63,6 +68,7 @@ public class ModIntegrationRegistry {
         // Masquerader 实体
         public static final RegistryObject<EntityType<MasqueraderServant>> MASQUERADER_SERVANT;
         public static final RegistryObject<EntityType<MasqueraderServantClone>> MASQUERADER_SERVANT_CLONE;
+        public static final RegistryObject<EntityType<ImitatorServant>> IMITATOR_SERVANT;
 
         // TouhouLittleMaid 实体
         public static final RegistryObject<EntityType<MaidFairyServant>> MAID_FAIRY_SERVANT;
@@ -71,6 +77,13 @@ public class ModIntegrationRegistry {
         public static final RegistryObject<EntityType<ArcherServant>> ARCHER_SERVANT;
         public static final RegistryObject<EntityType<SkirmisherServant>> SKIRMISHER_SERVANT;
         public static final RegistryObject<EntityType<LegionerServant>> LEGIONER_SERVANT;
+
+        public static final RegistryObject<EntityType<BulwarkServant>> BULWARK_SERVANT;
+        public static final RegistryObject<EntityType<CommandoServant>> COMMANDO_SERVANT;
+        public static final RegistryObject<EntityType<FusilierServant>> FUSILIER_SERVANT;
+
+        // HuntersReturn 实体
+        public static final RegistryObject<EntityType<HunterServant>> HUNTER_SERVANT;
 
         // MeetYourFight 物品
         public static final RegistryObject<Item> SWAMP_MINE_FOCUS;
@@ -85,6 +98,7 @@ public class ModIntegrationRegistry {
 
         // Masquerader 物品
         public static final RegistryObject<Item> MASQUERADER_SERVANT_SPAWN_EGG;
+        public static final RegistryObject<Item> IMITATOR_SERVANT_SPAWN_EGG;
 
         // TouhouLittleMaid 物品
         public static final RegistryObject<Item> FAIRY_FOCUS;
@@ -102,6 +116,13 @@ public class ModIntegrationRegistry {
         public static final RegistryObject<Item> ARCHER_SERVANT_SPAWN_EGG;
         public static final RegistryObject<Item> SKIRMISHER_SERVANT_SPAWN_EGG;
         public static final RegistryObject<Item> LEGIONER_SERVANT_SPAWN_EGG;
+
+        public static final RegistryObject<Item> BULWARK_SERVANT_SPAWN_EGG;
+        public static final RegistryObject<Item> COMMANDO_SERVANT_SPAWN_EGG;
+        public static final RegistryObject<Item> FUSILIER_SERVANT_SPAWN_EGG;
+
+        // HuntersReturn 物品
+        public static final RegistryObject<Item> HUNTER_SERVANT_SPAWN_EGG;
 
         // DeeperDarker 物品
         public static final RegistryObject<Item> DEEPDARK_VERMIN_FOCUS;
@@ -355,6 +376,64 @@ public class ModIntegrationRegistry {
                         SHATTERED_FOCUS = null;
                         SCULK_SPORE = null;
                         STALKER_SERVANT_SPAWN_EGG = null;
+                }
+
+                if (ModLoadedUtil.isModLoaded(ModLoadedUtil.IMITATOR)) {
+                        IMITATOR_SERVANT = INTEGRATION_ENTITY_TYPES.register("imitator_servant",
+                                        () -> EntityType.Builder.of(ImitatorServant::new, MobCategory.MONSTER)
+                                                        .sized(0.6F, 1.95F).clientTrackingRange(8)
+                                                        .build("imitator_servant"));
+                        IMITATOR_SERVANT_SPAWN_EGG = INTEGRATION_ITEMS.register("imitator_servant_spawn_egg",
+                                        () -> new ServantSpawnEggItem(IMITATOR_SERVANT, 9804699, 16777215,
+                                                        new Item.Properties()));
+                } else {
+                        IMITATOR_SERVANT = null;
+                        IMITATOR_SERVANT_SPAWN_EGG = null;
+                }
+
+                if (ModLoadedUtil.isModLoaded(ModLoadedUtil.IMMERSIVE_ENGINEERING)) {
+                        BULWARK_SERVANT = INTEGRATION_ENTITY_TYPES.register("bulwark_servant",
+                                        () -> EntityType.Builder.of(BulwarkServant::new, MobCategory.MONSTER)
+                                                        .sized(0.7F, 2.25F).clientTrackingRange(8)
+                                                        .build("bulwark_servant"));
+                        COMMANDO_SERVANT = INTEGRATION_ENTITY_TYPES.register("commando_servant",
+                                        () -> EntityType.Builder.of(CommandoServant::new, MobCategory.MONSTER)
+                                                        .sized(0.6F, 1.95F).clientTrackingRange(8)
+                                                        .build("commando_servant"));
+                        FUSILIER_SERVANT = INTEGRATION_ENTITY_TYPES.register("fusilier_servant",
+                                        () -> EntityType.Builder.of(FusilierServant::new, MobCategory.MONSTER)
+                                                        .sized(0.6F, 1.95F).clientTrackingRange(8)
+                                                        .build("fusilier_servant"));
+
+                        BULWARK_SERVANT_SPAWN_EGG = INTEGRATION_ITEMS.register("bulwark_servant_spawn_egg",
+                                        () -> new ServantSpawnEggItem(BULWARK_SERVANT, 9804699, 13063480,
+                                                        new Item.Properties()));
+                        COMMANDO_SERVANT_SPAWN_EGG = INTEGRATION_ITEMS.register("commando_servant_spawn_egg",
+                                        () -> new ServantSpawnEggItem(COMMANDO_SERVANT, 2701854, 9804699,
+                                                        new Item.Properties()));
+                        FUSILIER_SERVANT_SPAWN_EGG = INTEGRATION_ITEMS.register("fusilier_servant_spawn_egg",
+                                        () -> new ServantSpawnEggItem(FUSILIER_SERVANT, 9804699, 11495270,
+                                                        new Item.Properties()));
+                } else {
+                        BULWARK_SERVANT = null;
+                        COMMANDO_SERVANT = null;
+                        FUSILIER_SERVANT = null;
+                        BULWARK_SERVANT_SPAWN_EGG = null;
+                        COMMANDO_SERVANT_SPAWN_EGG = null;
+                        FUSILIER_SERVANT_SPAWN_EGG = null;
+                }
+
+                if (ModLoadedUtil.isModLoaded(ModLoadedUtil.HUNTERS_RETURN)) {
+                        HUNTER_SERVANT = INTEGRATION_ENTITY_TYPES.register("hunter_servant",
+                                        () -> EntityType.Builder.of(HunterServant::new, MobCategory.MONSTER)
+                                                        .sized(0.6F, 1.95F).clientTrackingRange(8)
+                                                        .build("hunter_servant"));
+                        HUNTER_SERVANT_SPAWN_EGG = INTEGRATION_ITEMS.register("hunter_servant_spawn_egg",
+                                        () -> new ServantSpawnEggItem(HUNTER_SERVANT, 0x4A3B2A, 0xC9A227,
+                                                        new Item.Properties()));
+                } else {
+                        HUNTER_SERVANT = null;
+                        HUNTER_SERVANT_SPAWN_EGG = null;
                 }
         }
 }

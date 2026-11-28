@@ -6,6 +6,23 @@
     "goetyawaken:mushroom_monstrosity",
     "goetyawaken:vizier_servant",
     "goetyawaken:ender_keeper_servant",
-    "goetyawaken:apostle_servant"
+    "goetyawaken:apostle_servant",
+    "goetyawaken:giant_ghast",
+    {
+      "id": "goetyawaken:imitator_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:masquerader_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:rosalyne_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:dame_fortuna_servant",
+      "required": false
+    }
   ]
 }

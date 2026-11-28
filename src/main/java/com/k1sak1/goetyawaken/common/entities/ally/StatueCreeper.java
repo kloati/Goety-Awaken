@@ -2,12 +2,18 @@ package com.k1sak1.goetyawaken.common.entities.ally;
 
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.config.AttributesConfig;
+import com.k1sak1.goetyawaken.common.blocks.CreeperStatueBlock;
+import com.k1sak1.goetyawaken.common.blocks.ModBlocks;
+import com.k1sak1.goetyawaken.common.blocks.entity.CreeperStatueBlockEntity;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractCreeperServant;
 import com.Polarice3.Goety.client.particles.CircleExplodeParticleOption;
 import com.Polarice3.Goety.client.particles.SphereExplodeParticleOption;
 import com.Polarice3.Goety.client.particles.VerticalCircleExplodeParticleOption;
 import com.Polarice3.Goety.common.entities.neutral.Owned;
 import com.Polarice3.Goety.common.effects.GoetyEffects;
 import com.Polarice3.Goety.utils.MobUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +21,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -24,15 +32,19 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
+import java.util.EnumSet;
 
 public class StatueCreeper extends AbstractCreeperServant {
     private static final EntityDataAccessor<Integer> DATA_SWELL_DIR = SynchedEntityData.defineId(StatueCreeper.class,
@@ -61,12 +73,28 @@ public class StatueCreeper extends AbstractCreeperServant {
 
     private int awakeningTick = 0;
     private static final int AWAKEN_DURATION = 30;
+    private static final int NO_TARGET_TICKS_TO_RETURN = 1200;
+    private static final int RETURN_TIMEOUT_TICKS = 600;
+    @Nullable
+    private BlockPos statueOriginPos;
+    @Nullable
+    private String statueOriginDimension;
+    private Direction statueFacing = Direction.NORTH;
+    private int noTargetTicks;
+    private int returnTicks;
+    private boolean returningToStatue;
 
     public StatueCreeper(EntityType<? extends Owned> type, Level worldIn) {
         super(type, worldIn);
         this.explosionRadius = 2;
         this.maxSwell = 45;
         this.setState(StatueState.STATUE);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(0, new ReturnToStatueGoal());
     }
 
     @Override
@@ -177,6 +205,21 @@ public class StatueCreeper extends AbstractCreeperServant {
         }
     }
 
+    public void setStatueOrigin(BlockPos pos, Direction facing) {
+        this.statueOriginPos = pos.immutable();
+        this.statueFacing = facing;
+        this.statueOriginDimension = this.level().dimension().location().toString();
+    }
+
+    @Nullable
+    public BlockPos getStatueOriginPos() {
+        return this.statueOriginPos;
+    }
+
+    public Direction getStatueFacing() {
+        return this.statueFacing;
+    }
+
     private void updateServerLogic() {
         StatueState state = this.getState();
 
@@ -185,6 +228,192 @@ public class StatueCreeper extends AbstractCreeperServant {
             if (this.awakeningTick >= AWAKEN_DURATION) {
                 this.setState(StatueState.ACTIVE);
                 this.awakeningTick = 0;
+            }
+        }
+
+        if (state != StatueState.ACTIVE) {
+            this.noTargetTicks = 0;
+            if (this.returningToStatue) {
+                this.cancelReturn();
+            }
+            return;
+        }
+
+        LivingEntity target = this.getTarget();
+        boolean hasTarget = target != null && target.isAlive() && !target.isRemoved();
+        if (hasTarget || this.swell > 0 || this.isIgnited()) {
+            this.noTargetTicks = 0;
+            if (this.returningToStatue) {
+                this.cancelReturn();
+            }
+            return;
+        }
+
+        if (this.returningToStatue) {
+            this.tickReturnToStatue();
+            return;
+        }
+
+        this.noTargetTicks++;
+        if (this.noTargetTicks >= NO_TARGET_TICKS_TO_RETURN && this.statueOriginPos != null) {
+            this.startReturnToStatue();
+        }
+    }
+
+    private void startReturnToStatue() {
+        if (this.statueOriginPos == null) {
+            return;
+        }
+        if (!this.isOriginDimensionValid() || !this.canPlaceStatue(this.statueOriginPos)) {
+            this.becomeStatue(true);
+            return;
+        }
+        this.returningToStatue = true;
+        this.returnTicks = 0;
+        this.noTargetTicks = 0;
+        BlockPos origin = this.statueOriginPos;
+        this.getNavigation().moveTo(origin.getX() + 0.5D, origin.getY(), origin.getZ() + 0.5D, 1.0D);
+    }
+
+    private void tickReturnToStatue() {
+        this.returnTicks++;
+        if (this.statueOriginPos == null || !this.isOriginDimensionValid()) {
+            this.becomeStatue(true);
+            return;
+        }
+        if (this.isNearOrigin()) {
+            this.becomeStatue(false);
+            return;
+        }
+        if (!this.canPlaceStatue(this.statueOriginPos)) {
+            this.becomeStatue(true);
+            return;
+        }
+        if (this.returnTicks >= RETURN_TIMEOUT_TICKS) {
+            this.becomeStatue(true);
+            return;
+        }
+        if (this.returnTicks > 20 && this.getNavigation().isDone()) {
+            this.becomeStatue(true);
+        }
+    }
+
+    private boolean isOriginDimensionValid() {
+        return this.statueOriginDimension != null
+                && this.statueOriginDimension.equals(this.level().dimension().location().toString());
+    }
+
+    private boolean isNearOrigin() {
+        if (this.statueOriginPos == null) {
+            return false;
+        }
+        double dx = this.getX() - (this.statueOriginPos.getX() + 0.5D);
+        double dz = this.getZ() - (this.statueOriginPos.getZ() + 0.5D);
+        return dx * dx + dz * dz <= 4.0D && Math.abs(this.getY() - this.statueOriginPos.getY()) <= 1.5D;
+    }
+
+    private void cancelReturn() {
+        this.returningToStatue = false;
+        this.returnTicks = 0;
+        this.getNavigation().stop();
+    }
+
+    private boolean canPlaceStatue(BlockPos basePos) {
+        if (basePos.getY() < this.level().getMinBuildHeight()
+                || basePos.getY() >= this.level().getMaxBuildHeight() - 1) {
+            return false;
+        }
+        return this.level().getBlockState(basePos).canBeReplaced()
+                && this.level().getBlockState(basePos.above()).canBeReplaced();
+    }
+
+    private void becomeStatue(boolean inPlace) {
+        if (!(this.level() instanceof ServerLevel)) {
+            return;
+        }
+        BlockPos basePos = inPlace ? this.blockPosition() : this.statueOriginPos;
+        if (basePos == null) {
+            this.failBecomeStatue();
+            return;
+        }
+        Direction facing = inPlace ? Direction.fromYRot(this.getYRot()) : this.statueFacing;
+        if (!this.canPlaceStatue(basePos)) {
+            if (!inPlace) {
+                this.becomeStatue(true);
+            } else {
+                this.failBecomeStatue();
+            }
+            return;
+        }
+
+        int tier = this.getTier();
+        BlockState baseState = ModBlocks.CREEPER_STATUE.get().defaultBlockState()
+                .setValue(CreeperStatueBlock.FACING, facing)
+                .setValue(CreeperStatueBlock.Y_OFFSET, 0);
+        BlockState topState = ModBlocks.CREEPER_STATUE.get().defaultBlockState()
+                .setValue(CreeperStatueBlock.FACING, facing)
+                .setValue(CreeperStatueBlock.Y_OFFSET, 1);
+        if (!this.level().setBlock(basePos, baseState, Block.UPDATE_ALL)) {
+            this.failBecomeStatue();
+            return;
+        }
+        if (!this.level().setBlock(basePos.above(), topState, Block.UPDATE_ALL)) {
+            this.level().removeBlock(basePos, false);
+            this.failBecomeStatue();
+            return;
+        }
+        if (this.level().getBlockEntity(basePos) instanceof CreeperStatueBlockEntity blockEntity) {
+            blockEntity.setTier(tier);
+            blockEntity.setChanged();
+        }
+        this.level().playSound(null, basePos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        this.discard();
+    }
+
+    private void failBecomeStatue() {
+        this.returningToStatue = false;
+        this.returnTicks = 0;
+        this.noTargetTicks = 0;
+        this.getNavigation().stop();
+    }
+
+    private class ReturnToStatueGoal extends Goal {
+        private int repathTicks;
+
+        private ReturnToStatueGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return StatueCreeper.this.returningToStatue && StatueCreeper.this.statueOriginPos != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.canUse();
+        }
+
+        @Override
+        public void start() {
+            this.repathTicks = 0;
+        }
+
+        @Override
+        public void stop() {
+            StatueCreeper.this.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (--this.repathTicks > 0) {
+                return;
+            }
+            this.repathTicks = 20;
+            BlockPos origin = StatueCreeper.this.statueOriginPos;
+            if (origin != null) {
+                StatueCreeper.this.getNavigation().moveTo(origin.getX() + 0.5D, origin.getY(),
+                        origin.getZ() + 0.5D, 1.0D);
             }
         }
     }
@@ -327,6 +556,19 @@ public class StatueCreeper extends AbstractCreeperServant {
         compound.putInt("Tier", this.getTier());
         compound.putInt("StatueState", this.getState().ordinal());
         compound.putInt("AwakeningTick", this.awakeningTick);
+        compound.putBoolean("HasStatueOrigin", this.statueOriginPos != null);
+        if (this.statueOriginPos != null) {
+            compound.putInt("StatueOriginX", this.statueOriginPos.getX());
+            compound.putInt("StatueOriginY", this.statueOriginPos.getY());
+            compound.putInt("StatueOriginZ", this.statueOriginPos.getZ());
+        }
+        if (this.statueOriginDimension != null) {
+            compound.putString("StatueOriginDimension", this.statueOriginDimension);
+        }
+        compound.putString("StatueFacing", this.statueFacing.getName());
+        compound.putInt("NoTargetTicks", this.noTargetTicks);
+        compound.putInt("ReturnTicks", this.returnTicks);
+        compound.putBoolean("ReturningToStatue", this.returningToStatue);
     }
 
     @Override
@@ -341,6 +583,21 @@ public class StatueCreeper extends AbstractCreeperServant {
         if (compound.contains("AwakeningTick")) {
             this.awakeningTick = compound.getInt("AwakeningTick");
         }
+        if (compound.getBoolean("HasStatueOrigin")) {
+            this.statueOriginPos = new BlockPos(compound.getInt("StatueOriginX"),
+                    compound.getInt("StatueOriginY"), compound.getInt("StatueOriginZ"));
+            this.statueOriginDimension = compound.contains("StatueOriginDimension")
+                    ? compound.getString("StatueOriginDimension")
+                    : this.level().dimension().location().toString();
+        } else {
+            this.statueOriginPos = null;
+            this.statueOriginDimension = null;
+        }
+        Direction facing = Direction.byName(compound.getString("StatueFacing"));
+        this.statueFacing = facing == null ? Direction.NORTH : facing;
+        this.noTargetTicks = compound.getInt("NoTargetTicks");
+        this.returnTicks = compound.getInt("ReturnTicks");
+        this.returningToStatue = compound.getBoolean("ReturningToStatue");
     }
 
     public boolean causeFallDamage(float p_148711_, float p_148712_, DamageSource p_148713_) {
@@ -376,10 +633,10 @@ public class StatueCreeper extends AbstractCreeperServant {
     @Nullable
     public ResourceLocation getTextureByState() {
         if (!this.isActivated()) {
-            return new ResourceLocation(GoetyAwaken.MODID, "textures/entity/statue_creeper_inactive.png");
+            return new ResourceLocation(GoetyAwaken.MODID, "textures/entity/misc/statue/statue_creeper_inactive.png");
         }
         int tier = this.getTier();
-        return new ResourceLocation(GoetyAwaken.MODID, "textures/entity/statue_creeper_" + tier + ".png");
+        return new ResourceLocation(GoetyAwaken.MODID, "textures/entity/misc/statue/statue_creeper_" + tier + ".png");
     }
 
     @Nullable
@@ -388,6 +645,6 @@ public class StatueCreeper extends AbstractCreeperServant {
             return null;
         }
         int tier = this.getTier();
-        return new ResourceLocation(GoetyAwaken.MODID, "textures/entity/statue_creeper_" + tier + "_glow.png");
+        return new ResourceLocation(GoetyAwaken.MODID, "textures/entity/misc/statue/statue_creeper_" + tier + "_glow.png");
     }
 }

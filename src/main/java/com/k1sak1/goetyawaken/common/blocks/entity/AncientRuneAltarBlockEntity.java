@@ -20,9 +20,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.level.ClipContext;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public class AncientRuneAltarBlockEntity extends BlockEntity {
@@ -82,32 +79,10 @@ public class AncientRuneAltarBlockEntity extends BlockEntity {
 
         for (net.minecraft.world.entity.player.Player player : players) {
             if (!player.isCreative() && !player.isSpectator()) {
-                if (canPlayerSeeBlock(player, level, pos)) {
-                    activate(pos, level);
-                    return;
-                }
+                activate(pos, level);
+                return;
             }
         }
-    }
-
-    private boolean canPlayerSeeBlock(Player player, Level level, BlockPos pos) {
-        Vec3 eyePos = player.getEyePosition();
-        Vec3 blockCenter = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-
-        ClipContext context = new ClipContext(eyePos, blockCenter,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player);
-        HitResult hitResult = level.clip(context);
-
-        if (hitResult.getType() == HitResult.Type.MISS) {
-            return true;
-        }
-
-        if (hitResult.getType() == HitResult.Type.BLOCK) {
-            BlockPos hitPos = ((BlockHitResult) hitResult).getBlockPos();
-            return hitPos.equals(pos);
-        }
-
-        return false;
     }
 
     public void activate(BlockPos pos, Level level) {

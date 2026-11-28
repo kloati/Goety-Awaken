@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B B",
+    "CAC",
+    " C "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:crossbow"
+    },
+    "B": {
+      "item": "goety:pale_steel_ingot"
+    },
+    "C": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "goetyawaken:the_slicer"
+  }
+}

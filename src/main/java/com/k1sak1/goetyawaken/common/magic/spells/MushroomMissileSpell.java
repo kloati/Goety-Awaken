@@ -60,7 +60,7 @@ public class MushroomMissileSpell extends Spell {
             speedLevel += WandUtil.getLevels(ModEnchantments.VELOCITY.get(), caster);
             lasting += WandUtil.getLevels(ModEnchantments.DURATION.get(), caster);
         }
-        double baseSpeed = 1.0 + 0.1 * speedLevel;
+        double baseSpeed = 0.8 + 0.1 * speedLevel;
         float extraDamage = (float) (potency * Config.mushroomMissilePotencyDamage) * WandUtil.damageMultiply();
 
         String effectName = "";

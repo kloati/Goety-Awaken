@@ -23,11 +23,11 @@ public class SkullLordServantRenderer extends MobRenderer<SkullLordServant, Skul
     private static final ResourceLocation CONNECTION_TEXTURE = Goety
             .location("textures/entity/skull_lord/skull_lord_connection.png");
     public static final RenderType CONNECTION = RenderType.entityCutoutNoCull(CONNECTION_TEXTURE);
-    private static final ResourceLocation LOCATION = GoetyAwaken.location("textures/entity/undead/skull_lord.png");
+    private static final ResourceLocation LOCATION = GoetyAwaken.location("textures/entity/mob/undead/skull_lord/skull_lord.png");
     private static final ResourceLocation VULNERABLE = GoetyAwaken
-            .location("textures/entity/undead/skull_lord_vulnerable.png");
+            .location("textures/entity/mob/undead/skull_lord/skull_lord_vulnerable.png");
     private static final ResourceLocation CHARGE = GoetyAwaken
-            .location("textures/entity/undead/skull_lord_charging.png");
+            .location("textures/entity/mob/undead/skull_lord/skull_lord_charging.png");
 
     public SkullLordServantRenderer(EntityRendererProvider.Context p_174435_) {
         super(p_174435_, new SkullLordServantModel<>(p_174435_.bakeLayer(ModModelLayer.SKULL_LORD)), 0.5F);

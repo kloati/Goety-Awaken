@@ -1,6 +1,6 @@
 package com.k1sak1.goetyawaken.client.audio;
 
-import com.k1sak1.goetyawaken.common.entities.ally.JITBZombieServant;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.zombie.JITBZombieServant;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;

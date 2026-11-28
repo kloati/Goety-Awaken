@@ -12,7 +12,7 @@ import com.mojang.math.Axis;
 
 public class HostileGnasherRenderer
         extends MobRenderer<HostileGnasher, com.Polarice3.Goety.client.render.model.GnasherModel<HostileGnasher>> {
-    protected static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/hostile_gnasher.png");
+    protected static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/mob/aquatic/gnasher/hostile_gnasher.png");
 
     public HostileGnasherRenderer(EntityRendererProvider.Context p_174364_) {
         super(p_174364_, new com.Polarice3.Goety.client.render.model.GnasherModel<>(

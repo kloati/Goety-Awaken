@@ -1,0 +1,23 @@
+{
+  "name": "先知仆从",
+  "icon": "goetyawaken:unholy_shard",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "先知是下界异教的高级成员。献出一名村民，用仪式扭转他的心智，你或许可以制造一位属于自己的预言家，让他传播你的宗教。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_prophet_servant"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "被献出的那名村民不曾开口说过一句亵神的话，如今却比谁都熟悉神圣之火的教义。仪式拿走的东西无人能说清，剩下的那些倒是与教团的先知无异——他撰写经文，传道信仰，只是这世间再没人唤他原来的名字。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:prophet_servant"
+    }
+  ]
+}

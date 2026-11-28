@@ -1,0 +1,28 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goetyawaken:summon_prophet",
+  "activation_item": {
+    "item": "minecraft:nether_brick"
+  },
+  "craftType": "sabbath",
+  "entity_to_summon": "goetyawaken:summon_prophet",
+  "soulCost": 50,
+  "duration": 30,
+  "ingredients": [
+    {
+      "item": "goety:infernal_tome"
+    },
+    {
+      "item": "goety:dark_fabric"
+    },
+    {
+      "item": "goety:ectoplasm"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    }
+  ],
+  "result": {
+    "item": "goety:jei_dummy/none"
+  }
+}

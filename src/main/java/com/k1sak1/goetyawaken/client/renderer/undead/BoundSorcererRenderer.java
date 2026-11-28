@@ -20,9 +20,9 @@ import net.minecraft.util.Mth;
 
 public class BoundSorcererRenderer extends MobRenderer<BoundSorcerer, BoundSorcererModel<BoundSorcerer>> {
     private static final ResourceLocation BOUND_SORCERER = GoetyAwaken
-            .location("textures/entity/undead/bound_sorcerer.png");
+            .location("textures/entity/mob/undead/bound/bound_sorcerer.png");
     private static final ResourceLocation BOUND_SORCERER_CASTING = GoetyAwaken
-            .location("textures/entity/undead/bound_sorcerer_casting.png");
+            .location("textures/entity/mob/undead/bound/bound_sorcerer_casting.png");
 
     public BoundSorcererRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn,

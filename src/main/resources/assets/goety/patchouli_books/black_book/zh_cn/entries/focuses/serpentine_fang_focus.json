@@ -1,0 +1,26 @@
+{
+  "name": "蛇行尖牙聚晶",
+  "icon": "goetyawaken:serpentine_fang_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "召唤一条属于施法者的$(thing)尖牙之蛇$()。它会追猎目标，在接触目标或抵达目标地点时炸开一圈尖牙陷阱，并在中心生成一颗巨牙。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:serpentine_fang_focus"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:serpentine_fang_focus_essence"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "拥有不祥之兆或是穿戴华丽长袍、华丽头巾都会让尖牙之蛇的数量更多。使用$(thing)不祥之杖$()施法时，蛇身尖牙会进化为大师之牙。佩戴$(thing)尖牙艺术$()时，会额外召唤一条尖牙之蛇。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:serpentine_fang_focus": 1
+  }
+}

@@ -208,13 +208,14 @@ public class MushroomMonstrosityHeadBlock extends BaseEntityBlock {
                             BlockInWorld.hasState(BlockStatePredicate
                                     .forBlock(com.Polarice3.Goety.common.blocks.ModBlocks.DARK_ALLOY_BLOCK.get())))
                     .where('H',
-                            BlockInWorld.hasState(BlockStatePredicate.forBlock(ModBlocks.SOUL_SAPPHIRE_BLOCK.get())))
+                            BlockInWorld.hasState(BlockStatePredicate.forBlock(
+                                    com.Polarice3.Goety.common.blocks.ModBlocks.MONSTROUS_CORE.get())))
                     .where('D',
                             BlockInWorld.hasState(
                                     BlockStatePredicate.forBlock(ModBlocks.MUSHROOM_COATED_ALLOY_BLOCK.get())))
                     .where('J',
                             BlockInWorld.hasState(BlockStatePredicate.forBlock(
-                                    com.Polarice3.Goety.common.blocks.ModBlocks.REINFORCED_REDSTONE_BLOCK.get())))
+                                    com.Polarice3.Goety.common.blocks.ModBlocks.MONSTROUS_CORE.get())))
                     .where('~', (p_284869_) -> {
                         return p_284869_.getState().isAir();
                     }).build();
@@ -235,13 +236,14 @@ public class MushroomMonstrosityHeadBlock extends BaseEntityBlock {
                             BlockInWorld.hasState(BlockStatePredicate
                                     .forBlock(com.Polarice3.Goety.common.blocks.ModBlocks.DARK_ALLOY_BLOCK.get())))
                     .where('H',
-                            BlockInWorld.hasState(BlockStatePredicate.forBlock(ModBlocks.SOUL_SAPPHIRE_BLOCK.get())))
+                            BlockInWorld.hasState(BlockStatePredicate.forBlock(
+                                    com.Polarice3.Goety.common.blocks.ModBlocks.MONSTROUS_CORE.get())))
                     .where('D',
                             BlockInWorld.hasState(
                                     BlockStatePredicate.forBlock(ModBlocks.MUSHROOM_COATED_ALLOY_BLOCK.get())))
                     .where('J',
                             BlockInWorld.hasState(BlockStatePredicate.forBlock(
-                                    com.Polarice3.Goety.common.blocks.ModBlocks.REINFORCED_REDSTONE_BLOCK.get())))
+                                    com.Polarice3.Goety.common.blocks.ModBlocks.MONSTROUS_CORE.get())))
                     .where('~', (p_284869_) -> {
                         return p_284869_.getState().isAir();
                     }).build();

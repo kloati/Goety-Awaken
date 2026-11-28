@@ -74,4 +74,10 @@ public class ModEffects {
 
         public static final RegistryObject<MobEffect> POTENT_VENOM = EFFECTS.register("potent_venom",
                         PotentVenomEffect::new);
+
+        public static final RegistryObject<MobEffect> FANG_AMBUSH = EFFECTS.register("fang_ambush",
+                        () -> new FangAmbushEffect(MobEffectCategory.BENEFICIAL, 0xD8C48A));
+
+        public static final RegistryObject<MobEffect> TEARFUL_BLAST = EFFECTS.register("tearful_blast",
+                        () -> new TearfulBlastEffect(MobEffectCategory.BENEFICIAL, 0x707C8C));
 }

@@ -82,6 +82,7 @@
     "goetyawaken:villager_statue",
     "goetyawaken:wildfire_statue",
     "goetyawaken:gargoyle_statue",
+    "goetyawaken:apostle_statue",
     "goetyawaken:chiseled_sandstone_classic",
     "goetyawaken:right_slant_sandstone",
     "goetyawaken:left_slant_sandstone",
@@ -95,6 +96,9 @@
     "goetyawaken:sandstone_bricks_stairs",
     "goetyawaken:sandstone_bricks_slab",
     "goetyawaken:cobblestone_sandstone_stairs",
-    "goetyawaken:cobblestone_sandstone_slab"
+    "goetyawaken:cobblestone_sandstone_slab",
+    "goetyawaken:soul_blast_furnace",
+    "goetyawaken:hell_fire_trap",
+    "goetyawaken:glowing_obsidian"
   ]
 }

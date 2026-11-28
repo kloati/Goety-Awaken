@@ -29,13 +29,14 @@ import javax.annotation.Nullable;
 import java.util.Random;
 
 public class ApostleServantRenderer extends MobRenderer<ApostleServant, ApostleServantModel<ApostleServant>> {
-    protected static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/apostle.png");
-    protected static final ResourceLocation TEXTURE_2 = GoetyAwaken.location("textures/entity/apostle_second.png");
-    protected static final ResourceLocation TEXTURE_E = GoetyAwaken.location("textures/entity/apostle_e.png");
-    protected static final ResourceLocation TEXTURE_SECOND_E = GoetyAwaken
-            .location("textures/entity/apostle_second_e.png");
+    protected static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/mob/illager/apostle/apostle.png");
+    protected static final ResourceLocation TEXTURE_2 = GoetyAwaken.location("textures/entity/mob/illager/apostle/apostle_second.png");
+    protected static final ResourceLocation TEXTURE_GLOW = GoetyAwaken
+            .location("textures/entity/mob/illager/apostle/apostle_glow.png");
+    protected static final ResourceLocation TEXTURE_SECOND_GLOW = GoetyAwaken
+            .location("textures/entity/mob/illager/apostle/apostle_second_glow.png");
     protected static final ResourceLocation EXPLODE = GoetyAwaken
-            .location("textures/entity/apostle_explode.png");
+            .location("textures/entity/mob/illager/apostle/apostle_explode.png");
     private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0D) / 2.0D);
 
     public ApostleServantRenderer(EntityRendererProvider.Context renderManagerIn) {
@@ -192,9 +193,9 @@ public class ApostleServantRenderer extends MobRenderer<ApostleServant, ApostleS
 
     public ResourceLocation getEmissiveTexture(ApostleServant entity) {
         if (entity.isSecondPhase()) {
-            return TEXTURE_SECOND_E;
+            return TEXTURE_SECOND_GLOW;
         } else {
-            return TEXTURE_E;
+            return TEXTURE_GLOW;
         }
     }
 
@@ -245,9 +246,10 @@ public class ApostleServantRenderer extends MobRenderer<ApostleServant, ApostleS
                 float p_116978_, float p_116979_) {
 
             ResourceLocation emissiveTexture = this.parentRenderer.getEmissiveTexture(p_116973_);
-            VertexConsumer vertexconsumer = p_116971_.getBuffer(RenderType.eyes(emissiveTexture));
-            this.getParentModel().renderToBuffer(p_116970_, vertexconsumer, p_116972_, OverlayTexture.NO_OVERLAY, 1.0F,
-                    1.0F, 1.0F, 1.0F);
+            VertexConsumer vertexconsumer = p_116971_
+                    .getBuffer(com.Polarice3.Goety.client.render.ModRenderType.wraith(emissiveTexture));
+            this.getParentModel().renderToBuffer(p_116970_, vertexconsumer, 15728640, OverlayTexture.NO_OVERLAY, 1.0F,
+                    1.0F, 1.0F, 0.15F);
         }
     }
 }

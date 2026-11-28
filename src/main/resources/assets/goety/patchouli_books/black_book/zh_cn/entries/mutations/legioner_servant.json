@@ -1,0 +1,17 @@
+{
+  "name": "重装军仆从",
+  "icon": "minecraft:shield",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:takesapillage_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "重装军是灾厄村民中的老兵。他们一手持盾、一手握剑，结阵而战，能在箭雨与刀锋之间稳步推进。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:legioner_servant",
+      "text": "将新刌民带到备有砂轮、锻造台、铁砧与兵营设施的不祥火炬旁，即可训练为重装军仆从。$(br)$(9)需要安装 It Takes a Pillage 模组"
+    }
+  ]
+}

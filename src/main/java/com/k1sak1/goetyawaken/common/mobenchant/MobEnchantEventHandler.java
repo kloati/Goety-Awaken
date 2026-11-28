@@ -1,7 +1,9 @@
 package com.k1sak1.goetyawaken.common.mobenchant;
 
+import com.k1sak1.goetyawaken.Config;
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.api.IAncientGlint;
+import com.k1sak1.goetyawaken.common.network.server.SEnchantLinkPacket;
 import com.k1sak1.goetyawaken.common.network.server.SMobEnchantSyncPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +15,8 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
+
+import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = GoetyAwaken.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class MobEnchantEventHandler {
@@ -26,10 +30,83 @@ public class MobEnchantEventHandler {
             return;
 
         MobEnchantCapability cap = getCapabilityFromCache(living);
-        if (cap != null && cap.getMobEnchantLevel(MobEnchantType.HUGE) > 0) {
-            int hugeLevel = cap.getMobEnchantLevel(MobEnchantType.HUGE);
-            SMobEnchantSyncPacket packet = new SMobEnchantSyncPacket(living.getId(), MobEnchantType.HUGE, hugeLevel);
-            GoetyAwaken.network.channel.send(PacketDistributor.PLAYER.with(() -> serverPlayer), packet);
+        if (cap != null) {
+            for (MobEnchantType type : MobEnchantType.values()) {
+                int level = cap.getMobEnchantLevel(type);
+                if (level > 0) {
+                    SMobEnchantSyncPacket packet = new SMobEnchantSyncPacket(living.getId(), type, level);
+                    GoetyAwaken.network.channel.send(PacketDistributor.PLAYER.with(() -> serverPlayer), packet);
+                }
+            }
+            if (cap.hasTemporaryEnchants()) {
+                for (MobEnchantType type : MobEnchantType.values()) {
+                    if (cap.getTemporaryTicks(type) > 0 && cap.getTemporaryEnchanter(type) != null) {
+                        Entity enchanter = ((ServerLevel) living.level()).getEntity(cap.getTemporaryEnchanter(type));
+                        if (enchanter != null && enchanter.isAlive()) {
+                            long startTick = cap.getEnchantLinkStartTick(type);
+                            if (startTick <= 0) {
+                                startTick = living.level().getGameTime();
+                            }
+                            GoetyAwaken.network.channel.send(PacketDistributor.PLAYER.with(() -> serverPlayer),
+                                    new com.k1sak1.goetyawaken.common.network.server.SEnchantLinkPacket(
+                                            living.getId(), type.getName(), enchanter.getId(), startTick));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            syncSelfEnchants(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            syncSelfEnchants(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            syncSelfEnchants(serverPlayer);
+        }
+    }
+
+    private static void syncSelfEnchants(ServerPlayer serverPlayer) {
+        MobEnchantCapability capability = getCapability(serverPlayer);
+        if (capability == null) {
+            return;
+        }
+        for (MobEnchantType type : MobEnchantType.values()) {
+            int level = capability.getMobEnchantLevel(type);
+            if (level <= 0) {
+                continue;
+            }
+            GoetyAwaken.network.sendToClient(serverPlayer,
+                    new SMobEnchantSyncPacket(serverPlayer.getId(), type, level));
+            if (capability.getTemporaryTicks(type) <= 0) {
+                continue;
+            }
+            UUID enchanterUUID = capability.getTemporaryEnchanter(type);
+            if (enchanterUUID == null) {
+                continue;
+            }
+            Entity enchanter = serverPlayer.serverLevel().getEntity(enchanterUUID);
+            if (enchanter == null || !enchanter.isAlive()) {
+                continue;
+            }
+            long startTick = capability.getEnchantLinkStartTick(type);
+            if (startTick <= 0) {
+                startTick = serverPlayer.level().getGameTime();
+            }
+            GoetyAwaken.network.sentToTrackingEntityAndPlayer(serverPlayer,
+                    new SEnchantLinkPacket(serverPlayer.getId(), type.getName(), enchanter.getId(), startTick));
         }
     }
 
@@ -111,17 +188,28 @@ public class MobEnchantEventHandler {
         return null;
     }
 
+    public static MobEnchantCapability getOrCreateCapability(LivingEntity entity) {
+        if (entity instanceof IMobEnchantable enchantable) {
+            return enchantable.getOrCreateMobEnchantCapability();
+        }
+        return null;
+    }
+
     public static void syncCapabilityToCache(LivingEntity entity, MobEnchantCapability capability) {
     }
 
     public static void applyEnchantment(LivingEntity entity, MobEnchantType type, int level) {
-        MobEnchantCapability capability = getCapability(entity);
-        capability.setMobEnchantLevel(type, level);
+        MobEnchantCapability capability = getOrCreateCapability(entity);
+        if (capability != null) {
+            capability.setMobEnchantLevel(type, level);
+        }
     }
 
     public static void clearEnchantments(LivingEntity entity) {
         MobEnchantCapability capability = getCapability(entity);
-        capability.clearMobEnchantments();
+        if (capability != null) {
+            capability.clearMobEnchantments();
+        }
         if (entity instanceof IAncientGlint glint && glint.hasAncientGlint()) {
             glint.setAncientGlint(false);
         }
@@ -129,6 +217,21 @@ public class MobEnchantEventHandler {
 
     public static int getEnchantmentLevel(LivingEntity entity, MobEnchantType type) {
         MobEnchantCapability capability = getCapability(entity);
-        return capability.getMobEnchantLevel(type);
+        return capability == null ? 0 : capability.getMobEnchantLevel(type);
+    }
+
+    public static int getFastAttackLevel(LivingEntity entity) {
+        MobEnchantCapability capability = getCapability(entity);
+        return capability == null ? 0 : capability.getMobEnchantLevel(MobEnchantType.FAST_ATTACK);
+    }
+
+    public static float getFastAttackFactor(LivingEntity entity) {
+        int level = getFastAttackLevel(entity);
+        return level > 0 ? 1.0F + level * (float) Config.fastAttackSpeedPerLevel : 1.0F;
+    }
+
+    public static boolean hasMobEnchant(LivingEntity entity, MobEnchantType type) {
+        MobEnchantCapability capability = getCapability(entity);
+        return capability != null && capability.getMobEnchantLevel(type) > 0;
     }
 }

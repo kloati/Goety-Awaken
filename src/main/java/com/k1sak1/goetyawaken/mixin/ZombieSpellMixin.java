@@ -8,7 +8,7 @@ import com.Polarice3.Goety.utils.MobUtil;
 import com.Polarice3.Goety.utils.SoundUtil;
 import com.Polarice3.Goety.utils.WandUtil;
 import com.k1sak1.goetyawaken.common.entities.ModEntityType;
-import com.k1sak1.goetyawaken.common.entities.ally.PoisonousPotatoZombieServant;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.zombie.PoisonousPotatoZombieServant;
 import com.k1sak1.goetyawaken.common.items.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

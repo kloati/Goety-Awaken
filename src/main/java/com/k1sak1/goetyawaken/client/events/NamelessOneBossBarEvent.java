@@ -66,18 +66,19 @@ public class NamelessOneBossBarEvent {
         int pX2 = pX + 9;
         int pY2 = pY + 4;
 
-        int offset = (int) ((pEntity.tickCount + partialTicks) % 364);
+        float offset = (float) ((pEntity.tickCount + (double) partialTicks) % 364.0D);
         if (percent <= 0.25F) {
-            offset = (int) (((pEntity.tickCount + partialTicks) * 4) % 364);
+            offset = (float) ((pEntity.tickCount + (double) partialTicks) * 4.0D % 364.0D);
         } else if (percent <= 0.5F) {
-            offset = (int) (((pEntity.tickCount + partialTicks) * 2) % 364);
+            offset = (float) ((pEntity.tickCount + (double) partialTicks) * 2.0D % 364.0D);
         }
 
         int shake = 0;
         int damage = 0;
 
         if (i > 0) {
-            guiGraphics.blit(BOSS_BAR_1, pX2, pY2, offset, 48, i, 8, 364, 80);
+            smoothScroll(BOSS_BAR_1);
+            guiGraphics.blit(BOSS_BAR_1, pX2, pY2, offset, 48.0F, i, 8, 364, 80);
             if (pEntity.hurtTime >= 5) {
                 shake = pEntity.getRandom().nextInt(pEntity.hurtTime);
                 damage = 96 + pEntity.getRandom().nextInt(pEntity.hurtTime);
@@ -85,6 +86,10 @@ public class NamelessOneBossBarEvent {
             }
         }
         guiGraphics.blit(TEXTURE, pX, pY, 0, 96, 200, 16, 256, 256);
+    }
+
+    private static void smoothScroll(ResourceLocation texture) {
+        Minecraft.getInstance().getTextureManager().getTexture(texture).setFilter(true, false);
     }
 
     public static void addNamelessOneBossBar(UUID id, Mob mob) {

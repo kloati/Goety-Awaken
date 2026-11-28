@@ -1,9 +1,10 @@
 package com.k1sak1.goetyawaken.common.entities.hostile.undead.necromancer;
 
 import com.Polarice3.Goety.common.network.ModServerBossInfo;
+import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.Polarice3.Goety.config.MainConfig;
 import com.k1sak1.goetyawaken.api.IAncientGlint;
-import com.k1sak1.goetyawaken.common.entities.ally.undead.necromancer.AbstractWraithNecromancer;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractWraithNecromancer;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -85,6 +86,13 @@ public class WraithNecromancer extends AbstractWraithNecromancer implements Enem
         }
         if (MainConfig.SpecialBossBar.get()) {
             this.bossInfo.addPlayer(pPlayer);
+        GoetyAwaken.PROXY.addBossBar(this.bossInfo.getId(), this);
+        if (this.getServer() != null) {
+            GoetyAwaken.network.sendTo(pPlayer,
+                    new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                            this.bossInfo.getId(), this, false,
+                            com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_WRAITH_NECROMANCER));
+        }
         }
     }
 
@@ -95,6 +103,13 @@ public class WraithNecromancer extends AbstractWraithNecromancer implements Enem
             return;
         }
         this.bossInfo.removePlayer(pPlayer);
+GoetyAwaken.PROXY.removeBossBar(this.bossInfo.getId(), this);
+if (this.getServer() != null) {
+    GoetyAwaken.network.sendTo(pPlayer,
+            new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                    this.bossInfo.getId(), this, true,
+                    com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_WRAITH_NECROMANCER));
+}
     }
 
     protected void registerGoals() {
@@ -221,6 +236,7 @@ public class WraithNecromancer extends AbstractWraithNecromancer implements Enem
         this.addSummon(com.Polarice3.Goety.common.entities.ModEntityType.MUCK_WRAITH_SERVANT.get());
         this.addSummon(com.Polarice3.Goety.common.entities.ModEntityType.BORDER_WRAITH_SERVANT.get());
         this.addSummon(com.Polarice3.Goety.common.entities.ModEntityType.REAPER_SERVANT.get());
+        this.addSummon(com.k1sak1.goetyawaken.common.entities.ModEntityType.BLASTING_WRAITH.get());
         this.setPersistenceRequired();
 
         return spawnDataIn;

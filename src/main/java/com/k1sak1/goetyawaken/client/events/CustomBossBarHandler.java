@@ -36,6 +36,7 @@ public class CustomBossBarHandler {
             NamelessOneBossBarEvent.removeNamelessOneBossBar(barId, mob);
             MushroomBossBarEvent.removeMushroomBossBar(barId, mob);
             MasqueraderBossBarEvent.removeMasqueraderBossBar(barId, mob);
+            MiniBossBarEvents.removeMiniBossBar(barId, mob);
             BOSS_BAR_RENDER_TYPES.remove(barId);
         } else {
             switch (renderType) {
@@ -61,6 +62,20 @@ public class CustomBossBarHandler {
                 case SBossBarPacket.RENDER_TYPE_MASQUERADER:
                     MasqueraderBossBarEvent.addMasqueraderBossBar(barId, mob);
                     BOSS_BAR_RENDER_TYPES.put(barId, renderType);
+                    break;
+                case SBossBarPacket.RENDER_TYPE_RUBY_SORCERER:
+                case SBossBarPacket.RENDER_TYPE_RAMPART_CAPTAIN:
+                case SBossBarPacket.RENDER_TYPE_GIANT_GHAST:
+                case SBossBarPacket.RENDER_TYPE_ARCH_ILLUSIONER:
+                case SBossBarPacket.RENDER_TYPE_WRAITH_NECROMANCER:
+                case SBossBarPacket.RENDER_TYPE_PARCHED_NECROMANCER:
+                case SBossBarPacket.RENDER_TYPE_PROPHET:
+                case SBossBarPacket.RENDER_TYPE_FANG_MASTER:
+                case SBossBarPacket.RENDER_TYPE_TOWER_WITCH:
+                    if (MiniBossBarEvents.typeOf(mob) == renderType) {
+                        MiniBossBarEvents.addMiniBossBar(barId, mob);
+                        BOSS_BAR_RENDER_TYPES.put(barId, renderType);
+                    }
                     break;
                 default:
                     break;

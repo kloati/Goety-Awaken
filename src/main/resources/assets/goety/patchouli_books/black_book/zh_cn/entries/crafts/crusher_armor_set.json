@@ -1,0 +1,17 @@
+{
+  "name": "粉碎者武装套装",
+  "icon": "goetyawaken:crusher_armor_set",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "以苍白金属与羊毛织就的武装，为最雄壮的打铁匠而备。对属于你的粉碎者使用，可快捷地将其武装起来。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:crusher_armor_set",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:crusher_armor_set":0}
+}

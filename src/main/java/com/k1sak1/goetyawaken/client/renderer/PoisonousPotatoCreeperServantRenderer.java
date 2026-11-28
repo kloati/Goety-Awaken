@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
 public class PoisonousPotatoCreeperServantRenderer
         extends MobRenderer<PoisonousPotatoCreeperServant, PoisonousPotatoCreeperServantModel> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/poisonous_potato_creeper.png");
+            "textures/entity/mob/wild/creeper/poisonous_potato_creeper.png");
     private static final ResourceLocation POWERED_TEXTURE = new ResourceLocation(
             "textures/entity/creeper/creeper_armor.png");
 

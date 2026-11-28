@@ -5,8 +5,8 @@
     "item": "goetyawaken:soul_ruby_block"
   },
   "craftType": "magic",
-  "soulCost": 200,
-  "duration": 50,
+  "soulCost": 100,
+  "duration": 10,
   "research": "royal",
   "ingredients": [
     {
@@ -17,6 +17,9 @@
     },
     {
       "item": "goety:mystic_core"
+    },
+    {
+      "item": "goety:forbidden_piece"
     }
   ],
   "result": {

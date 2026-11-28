@@ -2,7 +2,7 @@ package com.k1sak1.goetyawaken.client.model.undead.necromancer;
 
 import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.k1sak1.goetyawaken.client.animation.undead.necromancer.WraithNecromancerAnimations;
-import com.k1sak1.goetyawaken.common.entities.ally.undead.necromancer.AbstractWraithNecromancer;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractWraithNecromancer;
 import com.Polarice3.Goety.utils.ModelPartPose;
 import com.Polarice3.Goety.utils.ModelUtil;
 import net.minecraft.client.model.HierarchicalModel;

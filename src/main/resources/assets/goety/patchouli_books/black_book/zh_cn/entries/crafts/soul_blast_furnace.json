@@ -1,0 +1,19 @@
+{
+  "name": "灵魂高炉",
+  "icon": "goetyawaken:soul_blast_furnace",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "以灵质与苍白金属锭重铸而成的高炉。它的熔炼速度是普通高炉的两倍，却不再渴求煤炭——它只以灵魂能量为食。将注满灵魂的图腾或与灵魂方舟相连的连接宝石放入燃料槽，它便能永不停歇地燃烧。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:soul_blast_furnace",
+      "text": "合成灵魂高炉。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:soul_blast_furnace": 0
+  }
+}

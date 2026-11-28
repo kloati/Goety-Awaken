@@ -26,7 +26,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.client.animation.AnimationDefinition;
 import com.k1sak1.goetyawaken.client.animation.RampartCaptainAnimation;
-import com.k1sak1.goetyawaken.common.items.ThreatBanner;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -56,6 +55,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class RampartCaptain extends AbstractIllagerServant {
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(RampartCaptain.class,
@@ -178,8 +179,8 @@ public class RampartCaptain extends AbstractIllagerServant {
                     && this.getTrueOwner() instanceof net.minecraft.world.entity.player.Player player) {
                 ItemStack threatBanner = new ItemStack(
                         com.k1sak1.goetyawaken.common.items.ModItems.THREAT_BANNER.get());
-                ThreatBanner.setOwnerName(this.getTrueOwner(), threatBanner);
-                ThreatBanner.setSummon(this, threatBanner);
+                ReviveServantItem.setSummon(this, threatBanner);
+                ReviveServantItem.setOwnerName(this.getTrueOwner(), threatBanner);
                 com.Polarice3.Goety.common.entities.projectiles.FlyingItem flyingItem = new com.Polarice3.Goety.common.entities.projectiles.FlyingItem(
                         com.Polarice3.Goety.common.entities.ModEntityType.FLYING_ITEM.get(),
                         this.level(),
@@ -189,7 +190,6 @@ public class RampartCaptain extends AbstractIllagerServant {
                 flyingItem.setOwner(this.getTrueOwner());
                 flyingItem.setItem(threatBanner);
                 flyingItem.setSecondsCool(30);
-                ReviveServantItem.setOwnerName(this.getTrueOwner(), threatBanner);
                 this.level().addFreshEntity(flyingItem);
             }
         }
@@ -475,6 +475,7 @@ public class RampartCaptain extends AbstractIllagerServant {
         }
     }
 
+    @OnlyIn(Dist.CLIENT)
     private static void stopAnimationIfFinished(AnimationState state, AnimationDefinition anim) {
         if (state.isStarted() && state.getAccumulatedTime() >= (long) (anim.lengthInSeconds() * 1000.0F)) {
             state.stop();

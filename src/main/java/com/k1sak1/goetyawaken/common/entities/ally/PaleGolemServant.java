@@ -7,9 +7,6 @@ import com.k1sak1.goetyawaken.config.AttributesConfig;
 import com.Polarice3.Goety.utils.MobUtil;
 import com.Polarice3.Goety.common.items.ModItems;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
@@ -43,22 +40,10 @@ import net.minecraft.world.phys.AABB;
 import javax.annotation.Nullable;
 
 public class PaleGolemServant extends RaiderGolemServant implements IGolem {
-    protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(PaleGolemServant.class,
-            EntityDataSerializers.BYTE);
-    protected static final EntityDataAccessor<Integer> ATTACK_TICK_ID = SynchedEntityData.defineId(
-            PaleGolemServant.class,
-            EntityDataSerializers.INT);
     private int attackAnimationTick;
 
     public PaleGolemServant(EntityType<? extends Owned> type, Level worldIn) {
         super(type, worldIn);
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_FLAGS_ID, (byte) 0);
-        this.entityData.define(ATTACK_TICK_ID, 0);
     }
 
     @Override
@@ -127,7 +112,8 @@ public class PaleGolemServant extends RaiderGolemServant implements IGolem {
             this.getNavigation().moveTo(targetEntity, this.getCommandSpeed());
         } else if (targetPos != null) {
             if (this.getNavigation().isStableDestination(targetPos)) {
-                this.getNavigation().moveTo(targetPos.getX() + 0.5D, targetPos.getY(), targetPos.getZ() + 0.5D, this.getCommandSpeed());
+                this.getNavigation().moveTo(targetPos.getX() + 0.5D, targetPos.getY(), targetPos.getZ() + 0.5D,
+                        this.getCommandSpeed());
             }
         }
 
@@ -203,30 +189,6 @@ public class PaleGolemServant extends RaiderGolemServant implements IGolem {
     @Override
     public boolean canBeLeader() {
         return false;
-    }
-
-    private boolean getFlag(int mask) {
-        int i = this.entityData.get(DATA_FLAGS_ID);
-        return (i & mask) != 0;
-    }
-
-    private void setFlag(int mask, boolean value) {
-        int i = this.entityData.get(DATA_FLAGS_ID);
-        if (value) {
-            i = i | mask;
-        } else {
-            i = i & ~mask;
-        }
-
-        this.entityData.set(DATA_FLAGS_ID, (byte) (i & 255));
-    }
-
-    public int getAttackTick() {
-        return this.entityData.get(ATTACK_TICK_ID);
-    }
-
-    public void setAttackTick(int attackTick) {
-        this.entityData.set(ATTACK_TICK_ID, attackTick);
     }
 
     public int getAttackAnimationTick() {
@@ -314,12 +276,6 @@ public class PaleGolemServant extends RaiderGolemServant implements IGolem {
                     (this.random.nextDouble() - 0.5) * 0.02,
                     this.random.nextDouble() * 0.02,
                     (this.random.nextDouble() - 0.5) * 0.02);
-        }
-
-        if (!this.level().isClientSide) {
-            this.setAttackTick(this.attackAnimationTick);
-        } else {
-            this.attackAnimationTick = this.getAttackTick();
         }
     }
 

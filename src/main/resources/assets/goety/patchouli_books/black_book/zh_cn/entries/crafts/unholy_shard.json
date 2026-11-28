@@ -1,0 +1,63 @@
+{
+  "name": "不洁碎片",
+  "icon": "goetyawaken:unholy_shard",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "自先知的遗骸中取得的“神圣”碎片。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:firestream_arrow",
+      "text": "不洁碎片不会消耗。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:firestream_arrow_rain_focus"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:rift_eye_focus"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:unholy_fabric"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:unholy_blood"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:pure_unholy_blood"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_prophet_servant"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在安息仪式上举行黑暗集会的仪轨，你得以利用黑暗领域的力量，让下界的局部浮现于其他维度。你必须充分掌握有关下界秘史的知识才能启动这个仪式。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:nether_conversion_8"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:nether_conversion_36"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:nether_conversion_64"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "当然，下界的苍白使者无疑也满足仪式启动的条件，因此你可以将一块不洁碎片交给你的使徒，让祂来完成这个仪式。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:unholy_shard": 0
+  }
+}

@@ -19,6 +19,11 @@ import com.k1sak1.goetyawaken.common.entities.ally.Integration.ShatteredServant;
 import com.k1sak1.goetyawaken.common.entities.ally.Integration.ShriekWormServant;
 import com.k1sak1.goetyawaken.common.entities.ally.Integration.SludgeServant;
 import com.k1sak1.goetyawaken.common.entities.ally.Integration.StalkerServant;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.ImitatorServant;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.BulwarkServant;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.CommandoServant;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.FusilierServant;
+import com.k1sak1.goetyawaken.common.entities.ally.Integration.HunterServant;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -71,6 +76,22 @@ public class IntegrationEntityRegistration {
                                         SludgeServant.setCustomAttributes().build());
                         event.put(ModIntegrationRegistry.STALKER_SERVANT.get(),
                                         StalkerServant.setCustomAttributes().build());
+                }
+                if (ModLoadedUtil.isModLoaded(ModLoadedUtil.IMITATOR)) {
+                        event.put(ModIntegrationRegistry.IMITATOR_SERVANT.get(),
+                                        ImitatorServant.setCustomAttributes().build());
+                }
+                if (ModLoadedUtil.isModLoaded(ModLoadedUtil.IMMERSIVE_ENGINEERING)) {
+                        event.put(ModIntegrationRegistry.BULWARK_SERVANT.get(),
+                                        BulwarkServant.createAttributes().build());
+                        event.put(ModIntegrationRegistry.COMMANDO_SERVANT.get(),
+                                        CommandoServant.createAttributes().build());
+                        event.put(ModIntegrationRegistry.FUSILIER_SERVANT.get(),
+                                        FusilierServant.createAttributes().build());
+                }
+                if (ModLoadedUtil.isModLoaded(ModLoadedUtil.HUNTERS_RETURN)) {
+                        event.put(ModIntegrationRegistry.HUNTER_SERVANT.get(),
+                                        HunterServant.createAttributes().build());
                 }
         }
 }

@@ -1,0 +1,17 @@
+{
+  "name": "Renown Charm",
+  "icon": "goetyawaken:renown_charm",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "After winning a raid, a village grants you the renown of Hero of the Village, but this renown is not always needed immediately. While wearing this charm, press the corresponding hotkey to store the Hero of the Village effect on you into the charm; right-click while holding the charm to transfer all stored renown back to yourself."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:renown_charm",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:renown_charm":0}
+}

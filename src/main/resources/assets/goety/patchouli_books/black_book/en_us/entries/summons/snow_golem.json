@@ -1,0 +1,28 @@
+{
+  "name": "Snow Golem",
+  "icon": "goetyawaken:snow_golem_spawn_egg",
+  "category": "goety:goetyawaken_summons",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Snow Golems are cheap to construct—but as a trade-off, they are too weak. Combining your research into golem technology, you have found another way to build this kind of golem."
+    },
+    {
+      "type": "text",
+      "text": "Stack two snow blocks or two powder snow blocks to form a body, place a carved pumpkin, carved melon, or any kind of ice block on top, and finally activate the middle snow block with an Animation Core to obtain a Snow Golem. If powder snow is used as the body material, this golem can be called a Powder Snow Golem; its powder snow body makes its shots colder."
+    },
+    {
+      "type": "text",
+      "text": "The Snow Golem's structure is very simple, and this is sometimes not a bad thing—you can replace its head at any time. You can use shears to cut off its head, then replace its head component—this can be a carved pumpkin, carved melon, or ice, packed ice, or blue ice. Different head components give it different projectiles when it shoots, and can even affect its movement pattern."
+    },
+    {
+      "type": "text",
+      "text": "What? You don't know how to craft a carved melon? A carved melon is crafted the same way as a carved pumpkin!"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:snow_golem_servant",
+      "text": ""
+    }
+  ]
+}

@@ -1,9 +1,13 @@
 package com.k1sak1.goetyawaken.common.entities.util;
 
 import com.k1sak1.goetyawaken.common.entities.ally.illager.ApostleServant;
+import com.k1sak1.goetyawaken.Config;
 import com.Polarice3.Goety.api.entities.IOwned;
+import com.Polarice3.Goety.client.particles.WindGatherParticleOption;
 import com.Polarice3.Goety.init.ModSounds;
+import com.Polarice3.Goety.utils.ColorUtil;
 import com.Polarice3.Goety.utils.ServerParticleUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -13,6 +17,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -23,6 +28,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.entity.LivingEntity;
 import javax.annotation.Nullable;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 public class SummonApostleServant extends Entity implements IOwned {
     @Nullable
@@ -91,6 +97,16 @@ public class SummonApostleServant extends Entity implements IOwned {
         return this.hostile;
     }
 
+    @Override
+    public Predicate<Entity> summonPredicate() {
+        return entity -> entity instanceof ApostleServant;
+    }
+
+    @Override
+    public int getSummonLimit(LivingEntity owner) {
+        return Config.apostleServantLimit;
+    }
+
     protected boolean ownedBy(Entity pEntity) {
         return pEntity.getUUID().equals(this.ownerUUID);
     }
@@ -137,6 +153,10 @@ public class SummonApostleServant extends Entity implements IOwned {
         }
         if (!this.level().isClientSide) {
             ServerLevel serverWorld = (ServerLevel) this.level();
+            if (serverWorld.getDifficulty() == Difficulty.PEACEFUL) {
+                this.discard();
+                return;
+            }
             for (int i = 0; i < 2; ++i) {
                 serverWorld.sendParticles(ParticleTypes.PORTAL, this.getRandomX(0.5D), this.getRandomY() + 1.0D,
                         this.getRandomZ(0.5D), 0, (serverWorld.random.nextDouble() - 0.5D) * 2.0D,
@@ -145,11 +165,24 @@ public class SummonApostleServant extends Entity implements IOwned {
             if (serverWorld.dimension() == Level.NETHER) {
                 ServerParticleUtil.gatheringParticles(ParticleTypes.ENCHANT, this, serverWorld);
             }
+            float progress = Mth.clamp(this.tickCount / 450.0F, 0.0F, 1.0F);
+            int interval = Mth.lerpInt(progress, 8, 2);
+            int width = Mth.lerpInt(progress, 8, 15);
+            float height = Mth.lerp(progress, 0.3F, 0.9F);
+            if (this.tickCount % interval == 0) {
+                double dx = (this.random.nextDouble() * 3 + 2) * (this.random.nextBoolean() ? 1 : -1);
+                double dz = (this.random.nextDouble() * 3 + 2) * (this.random.nextBoolean() ? 1 : -1);
+                serverWorld.sendParticles(new WindGatherParticleOption(
+                        new ColorUtil(this.random.nextInt(3) == 0 ? ChatFormatting.DARK_RED : ChatFormatting.BLACK),
+                        width, height, 90, this.getId()),
+                        this.getX() + dx, this.getY() + this.getBbHeight(), this.getZ() + dz, 1, 0.0D, 0.0D, 0.0D,
+                        0.0D);
+            }
             if (this.tickCount >= 300) {
                 serverWorld.sendParticles(ParticleTypes.LARGE_SMOKE, this.getRandomX(0.5D), this.getRandomY() + 1.0D,
                         this.getRandomZ(0.5D), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
-            if (this.tickCount == 450) {
+            if (this.tickCount >= 450 && this.getOwner() instanceof Player playerOwner) {
                 for (int k = 0; k < 200; ++k) {
                     float f2 = random.nextFloat() * 4.0F;
                     float f1 = random.nextFloat() * ((float) Math.PI * 2F);
@@ -159,16 +192,13 @@ public class SummonApostleServant extends Entity implements IOwned {
                     serverWorld.sendParticles(ParticleTypes.FLAME, this.getX() + d1 * 0.1D, this.getY() + 0.3D,
                             this.getZ() + d3 * 0.1D, 0, d1, d2, d3, 0.5F);
                 }
+                serverWorld.setWeatherParameters(6000, 0, false, false);
                 ApostleServant apostleEntity = new ApostleServant(
                         com.k1sak1.goetyawaken.common.entities.ModEntityType.APOSTLE_SERVANT.get(), this.level());
                 apostleEntity.setPos(this.getX(), this.getY(), this.getZ());
+                com.Polarice3.Goety.utils.MobUtil.summonTame(apostleEntity, playerOwner);
                 apostleEntity.finalizeSpawn(serverWorld, serverWorld.getCurrentDifficultyAt(this.blockPosition()),
                         MobSpawnType.MOB_SUMMONED, null, null);
-                Entity owner = this.getOwner();
-                if (owner instanceof net.minecraft.world.entity.player.Player playerOwner) {
-                    com.Polarice3.Goety.utils.MobUtil.summonTame(apostleEntity, playerOwner);
-                }
-
                 serverWorld.addFreshEntity(apostleEntity);
                 this.discard();
             }
@@ -221,7 +251,6 @@ public class SummonApostleServant extends Entity implements IOwned {
 
     @Override
     protected void defineSynchedData() {
-        // No synched data needed for this entity
     }
 
 }

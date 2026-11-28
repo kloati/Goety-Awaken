@@ -310,6 +310,9 @@ public class TowerGuardModel<T extends LivingEntity> extends HierarchicalModel<T
 			this.Shield.visible = servant.hasShield() && !servant.isShieldHidden();
 			this.animate(servant.saceAnimationState, TowerGuardAnimation.SACE, ageInTicks);
 			switch (key) {
+				case "base_celebration":
+					this.animate(servant.celebrationAnimationState, TowerGuardAnimation.CELEBRATION, ageInTicks);
+					break;
 				case "base_walk":
 					this.animate(servant.walkAnimationState, TowerGuardAnimation.WALK, ageInTicks,
 							servant.walkAnimSpeed);
@@ -342,6 +345,9 @@ public class TowerGuardModel<T extends LivingEntity> extends HierarchicalModel<T
 			this.Shield.visible = hostile.hasShield() && !hostile.isShieldHidden();
 			this.animate(hostile.saceAnimationState, TowerGuardAnimation.SACE, ageInTicks);
 			switch (key) {
+				case "base_celebration":
+					this.animate(hostile.celebrationAnimationState, TowerGuardAnimation.CELEBRATION, ageInTicks);
+					break;
 				case "base_walk":
 					this.animate(hostile.walkAnimationState, TowerGuardAnimation.WALK, ageInTicks,
 							hostile.walkAnimSpeed);

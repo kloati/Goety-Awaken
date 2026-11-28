@@ -18,7 +18,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class HostileSnapperRenderer extends MobRenderer<HostileSnapper, HostileSnapperModel<HostileSnapper>> {
-    protected static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/snapper.png");
+    protected static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/mob/aquatic/snapper/snapper.png");
 
     public HostileSnapperRenderer(EntityRendererProvider.Context context) {
         super(context, new HostileSnapperModel<>(context.bakeLayer(HostileSnapperModel.LAYER_LOCATION)), 0.4F);

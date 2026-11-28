@@ -29,7 +29,7 @@ import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class ClientBlockClusterEntity extends BlockClusterEntity {
+public class ClientBlockClusterEntity extends BlockClusterEntity implements IClusterRenderData {
 
     private final BlockClusterWorld blockGetter;
     private Map<RenderType, Map<BlockPos, BlockState>> renderLayers = new LinkedHashMap<>();
@@ -79,11 +79,22 @@ public class ClientBlockClusterEntity extends BlockClusterEntity {
         this.renderCacheKey = this.renderLayers.toString();
     }
 
-    public Map<RenderType, Map<BlockPos, BlockState>> getRenderLayers() { return this.renderLayers; }
-    public Map<BlockPos, BlockState> getAnimatedBlocks() { return this.animatedBlocks; }
+    public Map<RenderType, Map<BlockPos, BlockState>> getRenderLayers() {
+        return this.renderLayers;
+    }
+
+    public Map<BlockPos, BlockState> getAnimatedBlocks() {
+        return this.animatedBlocks;
+    }
+
     @Nullable
-    public String getRenderCacheKey() { return this.renderCacheKey; }
-    public BlockAndTintGetter getBlockGetter() { return this.blockGetter; }
+    public String getRenderCacheKey() {
+        return this.renderCacheKey;
+    }
+
+    public BlockAndTintGetter getBlockGetter() {
+        return this.blockGetter;
+    }
 
     @Override
     public void tick() {
@@ -96,9 +107,10 @@ public class ClientBlockClusterEntity extends BlockClusterEntity {
             this.prevFadeAmount = this.fadeAmount;
             BlockPos fc = this.getFadeCenter();
             if (fc != null) {
-                double maxRange = Math.sqrt(this.getAnchorPosition().distSqr(fc)) - (double)this.getFadeMargin();
-                double dist = Math.max(0.0D, Vec3.atCenterOf(fc).distanceTo(this.position()) - (double)this.getFadeMargin());
-                this.fadeAmount = (float)Math.min(1.0D, dist / Math.min(maxRange, (double)this.getFadePower()));
+                double maxRange = Math.sqrt(this.getAnchorPosition().distSqr(fc)) - (double) this.getFadeMargin();
+                double dist = Math.max(0.0D,
+                        Vec3.atCenterOf(fc).distanceTo(this.position()) - (double) this.getFadeMargin());
+                this.fadeAmount = (float) Math.min(1.0D, dist / Math.min(maxRange, (double) this.getFadePower()));
             }
         }
     }
@@ -116,7 +128,10 @@ public class ClientBlockClusterEntity extends BlockClusterEntity {
             this.cluster = cluster;
         }
 
-        @Override public BlockEntity getBlockEntity(BlockPos pos) { return null; }
+        @Override
+        public BlockEntity getBlockEntity(BlockPos pos) {
+            return null;
+        }
 
         @Override
         public BlockState getBlockState(BlockPos pos) {
@@ -125,13 +140,44 @@ public class ClientBlockClusterEntity extends BlockClusterEntity {
             return state != null ? state : Blocks.AIR.defaultBlockState();
         }
 
-        @Override public FluidState getFluidState(BlockPos pos) { return this.getBlockState(pos).getFluidState(); }
-        @Override public int getHeight() { return this.wrapped.getHeight(); }
-        @Override public int getMinBuildHeight() { return this.wrapped.getMinBuildHeight(); }
-        @Override public float getShade(Direction d, boolean shaded) { return this.wrapped.getShade(d, shaded); }
-        @Override public LevelLightEngine getLightEngine() { return this.wrapped.getLightEngine(); }
-        @Override public int getRawBrightness(BlockPos pos, int sky) { return 15; }
-        @Override public int getBrightness(LightLayer layer, BlockPos pos) { return 15; }
-        @Override public int getBlockTint(BlockPos pos, ColorResolver r) { return this.wrapped.getBlockTint(pos, r); }
+        @Override
+        public FluidState getFluidState(BlockPos pos) {
+            return this.getBlockState(pos).getFluidState();
+        }
+
+        @Override
+        public int getHeight() {
+            return this.wrapped.getHeight();
+        }
+
+        @Override
+        public int getMinBuildHeight() {
+            return this.wrapped.getMinBuildHeight();
+        }
+
+        @Override
+        public float getShade(Direction d, boolean shaded) {
+            return this.wrapped.getShade(d, shaded);
+        }
+
+        @Override
+        public LevelLightEngine getLightEngine() {
+            return this.wrapped.getLightEngine();
+        }
+
+        @Override
+        public int getRawBrightness(BlockPos pos, int sky) {
+            return 15;
+        }
+
+        @Override
+        public int getBrightness(LightLayer layer, BlockPos pos) {
+            return 15;
+        }
+
+        @Override
+        public int getBlockTint(BlockPos pos, ColorResolver r) {
+            return this.wrapped.getBlockTint(pos, r);
+        }
     }
 }

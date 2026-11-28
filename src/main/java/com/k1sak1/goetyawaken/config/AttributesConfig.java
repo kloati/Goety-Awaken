@@ -4,6 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.electronwill.nightconfig.core.io.WritingMode;
 import java.io.File;
+import java.util.List;
 
 public class AttributesConfig {
 
@@ -103,12 +104,31 @@ public class AttributesConfig {
         public static final ForgeConfigSpec.ConfigValue<Double> PaleGolemServantHealth;
         public static final ForgeConfigSpec.ConfigValue<Double> PaleGolemServantDamage;
 
+        // Snow Golem Servant
+        public static final ForgeConfigSpec.ConfigValue<Double> SnowGolemServantHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> SnowGolemServantDamage;
+        public static final ForgeConfigSpec.ConfigValue<Double> SnowGolemServantMovementSpeed;
+        public static final ForgeConfigSpec.ConfigValue<Double> SnowGolemServantFollowRange;
+        public static final ForgeConfigSpec.ConfigValue<Double> SnowGolemServantArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> SnowGolemServantArmorToughness;
+        public static final ForgeConfigSpec.ConfigValue<Double> SnowGolemServantKnockbackResistance;
+        public static final ForgeConfigSpec.ConfigValue<Double> SnowGolemServantAttackKnockback;
+        public static final ForgeConfigSpec.ConfigValue<Double> SnowGolemServantSnowballDamage;
+
         // Royalguard Servant
         public static final ForgeConfigSpec.ConfigValue<Double> RoyalguardServantHealth;
         public static final ForgeConfigSpec.ConfigValue<Double> RoyalguardServantArmor;
         public static final ForgeConfigSpec.ConfigValue<Double> RoyalguardServantArmorToughness;
         public static final ForgeConfigSpec.ConfigValue<Double> RoyalguardServantDamage;
         public static final ForgeConfigSpec.ConfigValue<Double> RoyalguardServantShieldCapacity;
+
+        // Soul Bound Royalguard
+        public static final ForgeConfigSpec.ConfigValue<Double> SoulBoundRoyalguardHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> SoulBoundRoyalguardArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> SoulBoundRoyalguardArmorToughness;
+        public static final ForgeConfigSpec.ConfigValue<Double> SoulBoundRoyalguardDamage;
+        public static final ForgeConfigSpec.ConfigValue<Double> SoulBoundRoyalguardShieldCapacity;
+        public static final ForgeConfigSpec.ConfigValue<Double> SoulBoundRoyalguardLeapDamageBonus;
 
         // Tower Guard
         public static final ForgeConfigSpec.ConfigValue<Double> TowerGuardHealth;
@@ -117,6 +137,13 @@ public class AttributesConfig {
         public static final ForgeConfigSpec.ConfigValue<Double> TowerGuardDamage;
         public static final ForgeConfigSpec.ConfigValue<Double> TowerGuardShieldCapacity;
         public static final ForgeConfigSpec.ConfigValue<Double> TowerGuardMovementSpeed;
+
+        // Angler Servant
+        public static final ForgeConfigSpec.ConfigValue<Double> AnglerServantHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> AnglerServantArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> AnglerServantMovementSpeed;
+        public static final ForgeConfigSpec.ConfigValue<Double> AnglerServantFollowRange;
+        public static final ForgeConfigSpec.ConfigValue<Double> AnglerServantLuck;
 
         // Silverfish Servant
         public static final ForgeConfigSpec.ConfigValue<Double> SilverfishServantHealth;
@@ -174,6 +201,12 @@ public class AttributesConfig {
         public static final ForgeConfigSpec.ConfigValue<Integer> NamelessOneHealInterval;
         public static final ForgeConfigSpec.ConfigValue<Double> NamelessOneHealAmount;
 
+        // Prophet
+        public static final ForgeConfigSpec.ConfigValue<Double> ProphetHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> ProphetArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> ProphetArmorToughness;
+        public static final ForgeConfigSpec.ConfigValue<Double> ProphetAttackDamage;
+
         // Illusioner Servant
         public static final ForgeConfigSpec.ConfigValue<Double> IllusionerServantHealth;
         public static final ForgeConfigSpec.ConfigValue<Double> IllusionerServantArmor;
@@ -193,6 +226,34 @@ public class AttributesConfig {
         public static final ForgeConfigSpec.ConfigValue<Double> BoundSorcererHealth;
         public static final ForgeConfigSpec.ConfigValue<Double> BoundSorcererArmor;
         public static final ForgeConfigSpec.ConfigValue<Double> BoundSorcererFollowRange;
+
+        // Bound Preacher
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundPreacherHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundPreacherArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundPreacherFollowRange;
+
+        public static final ForgeConfigSpec.ConfigValue<Double> CursechanterHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> CursechanterArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> CursechanterArmorToughness;
+        public static final ForgeConfigSpec.ConfigValue<Double> CursechanterAttackDamage;
+        public static final ForgeConfigSpec.ConfigValue<Double> CursechanterFollowRange;
+        public static final ForgeConfigSpec.ConfigValue<Integer> CursechanterMaxLinkedTargets;
+        public static final ForgeConfigSpec.ConfigValue<Integer> CursechanterMaxEnchantsPerEntity;
+        public static final ForgeConfigSpec.ConfigValue<Integer> CursechanterMaxTotalEnchantLevels;
+        public static final ForgeConfigSpec.ConfigValue<Integer> CursechanterMaxCursesPerEntity;
+        public static final ForgeConfigSpec.ConfigValue<Integer> CursechanterMaxTotalCurseLevels;
+        public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CursechanterEnchants;
+
+        // Bound Envioker
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundEnviokerHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundEnviokerArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundEnviokerFollowRange;
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundEnviokerDamage;
+
+        // Bound Minister
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundMinisterHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundMinisterFollowRange;
+        public static final ForgeConfigSpec.ConfigValue<Double> BoundMinisterDamage;
 
         // Vanguard Champion
         public static final ForgeConfigSpec.ConfigValue<Double> VanguardChampionHealth;
@@ -215,6 +276,8 @@ public class AttributesConfig {
         public static final ForgeConfigSpec.ConfigValue<Double> TowerWitchHealth;
         public static final ForgeConfigSpec.ConfigValue<Double> TowerWitchArmor;
         public static final ForgeConfigSpec.ConfigValue<Double> TowerWitchMovementSpeed;
+        public static final ForgeConfigSpec.ConfigValue<Double> TowerWitchDamage;
+        public static final ForgeConfigSpec.ConfigValue<Double> TowerWitchFollowRange;
 
         // Giant Ghast
         public static final ForgeConfigSpec.ConfigValue<Double> GiantGhastHealth;
@@ -230,8 +293,18 @@ public class AttributesConfig {
         public static final ForgeConfigSpec.ConfigValue<Double> RampartCaptainArmorToughness;
         public static final ForgeConfigSpec.ConfigValue<Double> RampartCaptainRunAttackLoopChance;
 
+        // Fang Master
+        public static final ForgeConfigSpec.ConfigValue<Double> FangMasterHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> FangMasterArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> FangMasterArmorToughness;
+        public static final ForgeConfigSpec.ConfigValue<Double> FangMasterAttackDamage;
+        public static final ForgeConfigSpec.ConfigValue<Double> FangMasterFollowRange;
+
         // Burning Shield
         public static final ForgeConfigSpec.ConfigValue<Double> BurningShieldHealth;
+
+        // Blasting Wraith
+        public static final ForgeConfigSpec.ConfigValue<Double> BlastingWraithDamage;
 
         // Masquerader Servant
         public static final ForgeConfigSpec.ConfigValue<Double> MasqueraderServantHealth;
@@ -340,6 +413,38 @@ public class AttributesConfig {
         public static final ForgeConfigSpec.ConfigValue<Double> StalkerServantArmor;
         public static final ForgeConfigSpec.ConfigValue<Double> StalkerServantKnockbackResistance;
         public static final ForgeConfigSpec.ConfigValue<Double> StalkerServantArmorToughness;
+
+        public static final ForgeConfigSpec.ConfigValue<Double> BulwarkServantHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> BulwarkServantDamage;
+        public static final ForgeConfigSpec.ConfigValue<Double> BulwarkServantMovementSpeed;
+        public static final ForgeConfigSpec.ConfigValue<Double> BulwarkServantFollowRange;
+        public static final ForgeConfigSpec.ConfigValue<Double> BulwarkServantArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> BulwarkServantArmorToughness;
+        public static final ForgeConfigSpec.ConfigValue<Double> BulwarkServantRangeDamage;
+
+        public static final ForgeConfigSpec.ConfigValue<Double> CommandoServantHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> CommandoServantDamage;
+        public static final ForgeConfigSpec.ConfigValue<Double> CommandoServantMovementSpeed;
+        public static final ForgeConfigSpec.ConfigValue<Double> CommandoServantFollowRange;
+        public static final ForgeConfigSpec.ConfigValue<Double> CommandoServantArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> CommandoServantArmorToughness;
+        public static final ForgeConfigSpec.ConfigValue<Double> CommandoServantRangeDamage;
+
+        public static final ForgeConfigSpec.ConfigValue<Double> FusilierServantHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> FusilierServantDamage;
+        public static final ForgeConfigSpec.ConfigValue<Double> FusilierServantMovementSpeed;
+        public static final ForgeConfigSpec.ConfigValue<Double> FusilierServantFollowRange;
+        public static final ForgeConfigSpec.ConfigValue<Double> FusilierServantArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> FusilierServantArmorToughness;
+        public static final ForgeConfigSpec.ConfigValue<Double> FusilierServantRangeDamage;
+
+        // Hunter Servant
+        public static final ForgeConfigSpec.ConfigValue<Double> HunterServantHealth;
+        public static final ForgeConfigSpec.ConfigValue<Double> HunterServantDamage;
+        public static final ForgeConfigSpec.ConfigValue<Double> HunterServantMovementSpeed;
+        public static final ForgeConfigSpec.ConfigValue<Double> HunterServantFollowRange;
+        public static final ForgeConfigSpec.ConfigValue<Double> HunterServantArmor;
+        public static final ForgeConfigSpec.ConfigValue<Double> HunterServantArmorToughness;
         static {
                 BUILDER.push("Attributes");
 
@@ -577,6 +682,27 @@ public class AttributesConfig {
                                 .defineInRange("paleGolemServantDamage", 15.0, 1.0, Double.MAX_VALUE);
                 BUILDER.pop();
 
+                BUILDER.push("Snow Golem Servant");
+                SnowGolemServantHealth = BUILDER.comment("How much Max Health Snow Golem Servants have, Default: 12.0")
+                                .defineInRange("snowGolemServantHealth", 12.0, 1.0, Double.MAX_VALUE);
+                SnowGolemServantDamage = BUILDER.comment("How much damage Snow Golem Servants deals, Default: 3.0")
+                                .defineInRange("snowGolemServantDamage", 3.0, 0.0, Double.MAX_VALUE);
+                SnowGolemServantMovementSpeed = BUILDER.comment("Movement speed of Snow Golem Servants, Default: 0.2")
+                                .defineInRange("snowGolemServantMovementSpeed", 0.2, 0.0, 32.0);
+                SnowGolemServantFollowRange = BUILDER.comment("Follow range of Snow Golem Servants, Default: 16.0")
+                                .defineInRange("snowGolemServantFollowRange", 16.0, 0.0, 128.0);
+                SnowGolemServantArmor = BUILDER.comment("Armor of Snow Golem Servants, Default: 0.0")
+                                .defineInRange("snowGolemServantArmor", 0.0, 0.0, Double.MAX_VALUE);
+                SnowGolemServantArmorToughness = BUILDER.comment("Armor toughness of Snow Golem Servants, Default: 0.0")
+                                .defineInRange("snowGolemServantArmorToughness", 0.0, 0.0, Double.MAX_VALUE);
+                SnowGolemServantKnockbackResistance = BUILDER.comment("Knockback resistance of Snow Golem Servants, Default: 0.0")
+                                .defineInRange("snowGolemServantKnockbackResistance", 0.0, 0.0, 1.0);
+                SnowGolemServantAttackKnockback = BUILDER.comment("Attack knockback of Snow Golem Servants, Default: 0.0")
+                                .defineInRange("snowGolemServantAttackKnockback", 0.0, 0.0, Double.MAX_VALUE);
+                SnowGolemServantSnowballDamage = BUILDER.comment("Base damage of powder snowballs fired by Snow Golem Servants, Default: 2.0")
+                                .defineInRange("snowGolemServantSnowballDamage", 2.0, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
                 // Royalguard Servant
                 BUILDER.push("Royalguard Servant");
                 RoyalguardServantHealth = BUILDER.comment("How much Max Health Royalguard Servants have, Default: 24.0")
@@ -594,6 +720,28 @@ public class AttributesConfig {
                                 .defineInRange("royalguardServantShieldCapacity", 10.0, 1.0, Double.MAX_VALUE);
                 BUILDER.pop();
 
+                // Soul Bound Royalguard
+                BUILDER.push("Soul Bound Royalguard");
+                SoulBoundRoyalguardHealth = BUILDER
+                                .comment("How much Max Health Soul Bound Royalguards have, Default: 48.0")
+                                .defineInRange("soulBoundRoyalguardHealth", 48.0, 1.0, Double.MAX_VALUE);
+                SoulBoundRoyalguardArmor = BUILDER
+                                .comment("How much natural armor points Soul Bound Royalguards have, Default: 16.0")
+                                .defineInRange("soulBoundRoyalguardArmor", 16.0, 0.0, Double.MAX_VALUE);
+                SoulBoundRoyalguardArmorToughness = BUILDER
+                                .comment("How much armor toughness Soul Bound Royalguards have, Default: 4.0")
+                                .defineInRange("soulBoundRoyalguardArmorToughness", 4.0, 0.0, Double.MAX_VALUE);
+                SoulBoundRoyalguardDamage = BUILDER
+                                .comment("How much damage Soul Bound Royalguards deal, Default: 12.0")
+                                .defineInRange("soulBoundRoyalguardDamage", 12.0, 1.0, Double.MAX_VALUE);
+                SoulBoundRoyalguardShieldCapacity = BUILDER
+                                .comment("How much damage a Soul Bound Royalguard shield can absorb before breaking, Default: 15.0")
+                                .defineInRange("soulBoundRoyalguardShieldCapacity", 15.0, 1.0, Double.MAX_VALUE);
+                SoulBoundRoyalguardLeapDamageBonus = BUILDER
+                                .comment("Bonus damage added to a Soul Bound Royalguard leap slam attack, Default: 6.0")
+                                .defineInRange("soulBoundRoyalguardLeapDamageBonus", 6.0, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
                 // Tower Guard Servant
                 BUILDER.push("Tower Guard");
                 TowerGuardHealth = BUILDER.comment("How much Max Health Tower Guards have, Default: 24.0")
@@ -602,13 +750,29 @@ public class AttributesConfig {
                                 .defineInRange("towerGuardArmor", 20.0, 0.0, Double.MAX_VALUE);
                 TowerGuardArmorToughness = BUILDER.comment("How much armor toughness Tower Guards have, Default: 12.0")
                                 .defineInRange("towerGuardArmorToughness", 12.0, 0.0, Double.MAX_VALUE);
-                TowerGuardDamage = BUILDER.comment("How much damage Tower Guards deals, Default: 11.0")
-                                .defineInRange("towerGuardDamage", 11.0, 1.0, Double.MAX_VALUE);
+                TowerGuardDamage = BUILDER.comment("How much damage Tower Guards deals, Default: 12.0")
+                                .defineInRange("towerGuardDamage", 12.0, 1.0, Double.MAX_VALUE);
                 TowerGuardShieldCapacity = BUILDER.comment(
-                                "How much damage Tower Guards' shield can absorb before breaking, Default: 10.0")
-                                .defineInRange("towerGuardShieldCapacity", 10.0, 1.0, Double.MAX_VALUE);
+                                "How much damage Tower Guards' shield can absorb before breaking, Default: 15.0")
+                                .defineInRange("towerGuardShieldCapacity", 15.0, 1.0, Double.MAX_VALUE);
                 TowerGuardMovementSpeed = BUILDER.comment("How much movement speed Tower Guards have, Default: 0.30")
                                 .defineInRange("towerGuardMovementSpeed", 0.30, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
+                // Angler Servant
+                BUILDER.push("Angler Servant");
+                AnglerServantHealth = BUILDER.comment("How much Max Health Angler Servants have, Default: 20.0")
+                                .defineInRange("anglerServantHealth", 20.0, 1.0, Double.MAX_VALUE);
+                AnglerServantArmor = BUILDER.comment("How much natural armor points Angler Servants have, Default: 2.0")
+                                .defineInRange("anglerServantArmor", 2.0, 0.0, Double.MAX_VALUE);
+                AnglerServantMovementSpeed = BUILDER
+                                .comment("How much movement speed Angler Servants have, Default: 0.30")
+                                .defineInRange("anglerServantMovementSpeed", 0.30, 0.0, Double.MAX_VALUE);
+                AnglerServantFollowRange = BUILDER
+                                .comment("How much following/detection range Angler Servants have, Default: 16.0")
+                                .defineInRange("anglerServantFollowRange", 16.0, 1.0, Double.MAX_VALUE);
+                AnglerServantLuck = BUILDER.comment("How much luck Angler Servants have, Default: 0.0")
+                                .defineInRange("anglerServantLuck", 0.0, 0.0, Double.MAX_VALUE);
                 BUILDER.pop();
 
                 // Silverfish Servant
@@ -754,6 +918,22 @@ public class AttributesConfig {
                                 .defineInRange("namelessOneHealAmount", 1.0, 0.0, Double.MAX_VALUE);
                 BUILDER.pop();
 
+                // Prophet
+                BUILDER.push("Prophet");
+                ProphetHealth = BUILDER
+                                .comment("How much Max Health the Prophet has, Default: 120.0")
+                                .defineInRange("prophetHealth", 120.0, 1.0, Double.MAX_VALUE);
+                ProphetArmor = BUILDER
+                                .comment("How much natural armor points the Prophet has, Default: 6.0")
+                                .defineInRange("prophetArmor", 6.0, 0.0, Double.MAX_VALUE);
+                ProphetArmorToughness = BUILDER
+                                .comment("How much armor toughness the Prophet has, Default: 2.0")
+                                .defineInRange("prophetArmorToughness", 2.0, 0.0, Double.MAX_VALUE);
+                ProphetAttackDamage = BUILDER
+                                .comment("How much attack damage the Prophet has, Default: 4.0")
+                                .defineInRange("prophetAttackDamage", 4.0, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
                 // Illusioner Servant
                 BUILDER.push("Illusioner Servant");
                 IllusionerServantHealth = BUILDER.comment("How much Max Health Illusioner Servants have, Default: 32.0")
@@ -807,6 +987,89 @@ public class AttributesConfig {
                                 .defineInRange("boundSorcererFollowRange", 32.0, 1.0, 2048.0);
                 BUILDER.pop();
 
+                // Bound Preacher
+                BUILDER.push("Bound Preacher");
+                BoundPreacherHealth = BUILDER
+                                .comment("How much Max Health Bound Preachers have, Default: 24.0")
+                                .defineInRange("boundPreacherHealth", 24.0, 1.0, Double.MAX_VALUE);
+                BoundPreacherArmor = BUILDER
+                                .comment("How much natural armor points Bound Preachers have, Default: 0.0")
+                                .defineInRange("boundPreacherArmor", 0.0, 0.0, Double.MAX_VALUE);
+                BoundPreacherFollowRange = BUILDER
+                                .comment("How much following/detection range Bound Preachers have, Default: 16.0")
+                                .defineInRange("boundPreacherFollowRange", 16.0, 1.0, 2048.0);
+                BUILDER.pop();
+
+                BUILDER.push("Cursechanter");
+                CursechanterHealth = BUILDER
+                                .comment("How much Max Health Cursechanters have, Default: 30.0")
+                                .defineInRange("cursechanterHealth", 30.0, 1.0, Double.MAX_VALUE);
+                CursechanterArmor = BUILDER
+                                .comment("How much natural armor points Cursechanters have, Default: 4.0")
+                                .defineInRange("cursechanterArmor", 4.0, 0.0, Double.MAX_VALUE);
+                CursechanterArmorToughness = BUILDER
+                                .comment("How much armor toughness Cursechanters have, Default: 0.0")
+                                .defineInRange("cursechanterArmorToughness", 0.0, 0.0, Double.MAX_VALUE);
+                CursechanterAttackDamage = BUILDER
+                                .comment("How much melee attack damage Cursechanters deal, Default: 6.0")
+                                .defineInRange("cursechanterAttackDamage", 6.0, 0.0, Double.MAX_VALUE);
+                CursechanterFollowRange = BUILDER
+                                .comment("How much following/detection range Cursechanters have, Default: 16.0")
+                                .defineInRange("cursechanterFollowRange", 16.0, 1.0, 2048.0);
+                CursechanterMaxLinkedTargets = BUILDER
+                                .comment("Maximum number of enchanted allies a Cursechanter can maintain, Default: 5")
+                                .defineInRange("cursechanterMaxLinkedTargets", 5, 1, Integer.MAX_VALUE);
+                CursechanterMaxEnchantsPerEntity = BUILDER
+                                .comment("Maximum number of different beneficial enchant types a mob can have before the Cursechanter can no longer enchant it, Default: 4")
+                                .defineInRange("cursechanterMaxEnchantsPerEntity", 4, 1, Integer.MAX_VALUE);
+                CursechanterMaxTotalEnchantLevels = BUILDER
+                                .comment("Maximum total beneficial enchant levels a mob can have before the Cursechanter can no longer enchant it, Default: 7")
+                                .defineInRange("cursechanterMaxTotalEnchantLevels", 7, 1, Integer.MAX_VALUE);
+                CursechanterMaxCursesPerEntity = BUILDER
+                                .comment("Maximum number of different curse types a mob can have before the Cursechanter can no longer curse it, Default: 6")
+                                .defineInRange("cursechanterMaxCursesPerEntity", 8, 1, Integer.MAX_VALUE);
+                CursechanterMaxTotalCurseLevels = BUILDER
+                                .comment("Maximum total curse levels a mob can have before the Cursechanter can no longer curse it, Default: 12")
+                                .defineInRange("cursechanterMaxTotalCurseLevels", 15, 1, Integer.MAX_VALUE);
+                CursechanterEnchants = BUILDER
+                                .comment("Enchant types and their maximum levels that can be applied, each entry in the form [enchant_name, max_level]. Setting a max level of 0 disables that enchant, Default: [[protection, 5], [tough, 3], [health_boost, 5], [speedy, 5], [strong, 4], [thorn, 3], [multishot, 1], [huge, 3], [fast_attack, 5], [fire_aspect, 4]]")
+                                .defineList("cursechanterEnchants",
+                                                List.of("[protection, 5]", "[tough, 3]", "[health_boost, 5]",
+                                                                "[speedy, 5]", "[strong, 4]", "[thorn, 3]",
+                                                                "[multishot, 1]", "[huge, 3]", "[fast_attack, 5]",
+                                                                "[fire_aspect, 4]"),
+                                                obj -> obj instanceof String);
+                BUILDER.pop();
+
+                // Bound Envioker
+                BUILDER.push("Bound Envioker");
+                BoundEnviokerHealth = BUILDER
+                                .comment("How much Max Health Bound Enviokers have, Default: 24.0")
+                                .defineInRange("boundEnviokerHealth", 24.0, 1.0, Double.MAX_VALUE);
+                BoundEnviokerArmor = BUILDER
+                                .comment("How much natural armor points Bound Enviokers have, Default: 0.0")
+                                .defineInRange("boundEnviokerArmor", 0.0, 0.0, Double.MAX_VALUE);
+                BoundEnviokerFollowRange = BUILDER
+                                .comment("How much following/detection range Bound Enviokers have, Default: 32.0")
+                                .defineInRange("boundEnviokerFollowRange", 32.0, 1.0, 2048.0);
+                BoundEnviokerDamage = BUILDER
+                                .comment("How much attack damage Bound Enviokers have, Default: 5.0")
+                                .defineInRange("boundEnviokerDamage", 5.0, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
+                // Bound Minister
+                BUILDER.push("Bound Minister");
+                BoundMinisterHealth = BUILDER
+                                .comment("How much Max Health Bound Ministers have, Default: 128.0")
+                                .defineInRange("boundMinisterHealth", 128.0, 1.0, Double.MAX_VALUE);
+                BoundMinisterFollowRange = BUILDER
+                                .comment("How much following/detection range Bound Ministers have, Default: 32.0")
+                                .defineInRange("boundMinisterFollowRange", 32.0, 1.0, 2048.0);
+                BoundMinisterDamage = BUILDER
+                                .comment("How much attack damage Bound Ministers have, Default: 5.0")
+                                .defineInRange("boundMinisterDamage", 5.0, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
                 // Vanguard Champion
                 BUILDER.push("Vanguard Champion");
                 VanguardChampionHealth = BUILDER
@@ -849,12 +1112,16 @@ public class AttributesConfig {
 
                 // Tower Witch
                 BUILDER.push("Tower Witch");
-                TowerWitchHealth = BUILDER.comment("How much Max Health Tower Witches have, Default: 30.0")
-                                .defineInRange("towerWitchHealth", 30.0, 1.0, Double.MAX_VALUE);
-                TowerWitchArmor = BUILDER.comment("How much natural armor points Tower Witches have, Default: 2.0")
-                                .defineInRange("towerWitchArmor", 2.0, 0.0, Double.MAX_VALUE);
+                TowerWitchHealth = BUILDER.comment("How much Max Health Tower Witches have, Default: 150.0")
+                                .defineInRange("towerWitchHealth", 150.0, 1.0, Double.MAX_VALUE);
+                TowerWitchArmor = BUILDER.comment("How much natural armor points Tower Witches have, Default: 4.0")
+                                .defineInRange("towerWitchArmor", 4.0, 0.0, Double.MAX_VALUE);
                 TowerWitchMovementSpeed = BUILDER.comment("How much movement speed Tower Witches have, Default: 0.3")
                                 .defineInRange("towerWitchMovementSpeed", 0.3, 0.0, Double.MAX_VALUE);
+                TowerWitchDamage = BUILDER.comment("How much attack damage Tower Witches have, Default: 6.0")
+                                .defineInRange("towerWitchDamage", 6.0, 0.0, Double.MAX_VALUE);
+                TowerWitchFollowRange = BUILDER.comment("How far Tower Witches can follow targets, Default: 40.0")
+                                .defineInRange("towerWitchFollowRange", 40.0, 1.0, Double.MAX_VALUE);
                 BUILDER.pop();
 
                 // Giant Ghast
@@ -888,10 +1155,33 @@ public class AttributesConfig {
                                 .defineInRange("rampartCaptainRunAttackLoopChance", 0.7, 0.0, 1.0);
                 BUILDER.pop();
 
+                // Fang Master
+                BUILDER.push("Fang Master");
+                FangMasterHealth = BUILDER.comment("How much Max Health Fang Masters have, Default: 150.0")
+                                .defineInRange("fangMasterHealth", 150.0, 1.0, Double.MAX_VALUE);
+                FangMasterArmor = BUILDER.comment("How much armor Fang Masters have, Default: 2.0")
+                                .defineInRange("fangMasterArmor", 2.0, 0.0, Double.MAX_VALUE);
+                FangMasterArmorToughness = BUILDER
+                                .comment("How much armor toughness Fang Masters have, Default: 0.0")
+                                .defineInRange("fangMasterArmorToughness", 0.0, 0.0, Double.MAX_VALUE);
+                FangMasterAttackDamage = BUILDER
+                                .comment("Base attack damage of Fang Masters; the diamond sword adds 6, so the default effective attack is 7 and fang damage scales against it, Default: 1.0")
+                                .defineInRange("fangMasterAttackDamage", 1.0, 1.0, Double.MAX_VALUE);
+                FangMasterFollowRange = BUILDER
+                                .comment("How much follow range Fang Masters have, Default: 32.0")
+                                .defineInRange("fangMasterFollowRange", 32.0, 1.0, 2048.0);
+                BUILDER.pop();
+
                 // Burning Shield
                 BUILDER.push("Burning Shield");
                 BurningShieldHealth = BUILDER.comment("How much Max Health Burning Shields have, Default: 12.5")
                                 .defineInRange("burningShieldHealth", 12.5, 1.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
+                // Blasting Wraith
+                BUILDER.push("Blasting Wraith");
+                BlastingWraithDamage = BUILDER.comment("How much damage Blasting Wraiths deals, Default: 3.0")
+                                .defineInRange("blastingWraithDamage", 3.0, 1.0, Double.MAX_VALUE);
                 BUILDER.pop();
 
                 // Masquerader Servant
@@ -1185,6 +1475,99 @@ public class AttributesConfig {
                 StalkerServantArmorToughness = BUILDER
                                 .comment("How much armor toughness Stalker Servants have, Default: 0.0")
                                 .defineInRange("stalkerServantArmorToughness", 0.0, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
+                BUILDER.push("Bulwark Servant");
+                BulwarkServantHealth = BUILDER
+                                .comment("How much Max Health Bulwark Servants have, Default: 24.0")
+                                .defineInRange("bulwarkServantHealth", 24.0, 1.0, Double.MAX_VALUE);
+                BulwarkServantDamage = BUILDER
+                                .comment("How much damage Bulwark Servants deals, Default: 5.0")
+                                .defineInRange("bulwarkServantDamage", 5.0, 1.0, Double.MAX_VALUE);
+                BulwarkServantMovementSpeed = BUILDER
+                                .comment("How much movement speed Bulwark Servants have, Default: 0.25")
+                                .defineInRange("bulwarkServantMovementSpeed", 0.25, 0.0, Double.MAX_VALUE);
+                BulwarkServantFollowRange = BUILDER
+                                .comment("How much follow range Bulwark Servants have, Default: 32.0")
+                                .defineInRange("bulwarkServantFollowRange", 32.0, 1.0, 2048.0);
+                BulwarkServantArmor = BUILDER
+                                .comment("How much natural armor points Bulwark Servants have, Default: 17.0")
+                                .defineInRange("bulwarkServantArmor", 17.0, 0.0, Double.MAX_VALUE);
+                BulwarkServantArmorToughness = BUILDER
+                                .comment("How much armor toughness Bulwark Servants have, Default: 4.0")
+                                .defineInRange("bulwarkServantArmorToughness", 4.0, 0.0, Double.MAX_VALUE);
+                BulwarkServantRangeDamage = BUILDER
+                                .comment("How much extra damage Bulwark Servants chemthrower shots deal, Default: 0.0")
+                                .defineInRange("bulwarkServantRangeDamage", 0.0, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
+                BUILDER.push("Commando Servant");
+                CommandoServantHealth = BUILDER
+                                .comment("How much Max Health Commando Servants have, Default: 24.0")
+                                .defineInRange("commandoServantHealth", 24.0, 1.0, Double.MAX_VALUE);
+                CommandoServantDamage = BUILDER
+                                .comment("How much damage Commando Servants deals, Default: 5.0")
+                                .defineInRange("commandoServantDamage", 5.0, 1.0, Double.MAX_VALUE);
+                CommandoServantMovementSpeed = BUILDER
+                                .comment("How much movement speed Commando Servants have, Default: 0.35")
+                                .defineInRange("commandoServantMovementSpeed", 0.35, 0.0, Double.MAX_VALUE);
+                CommandoServantFollowRange = BUILDER
+                                .comment("How much follow range Commando Servants have, Default: 32.0")
+                                .defineInRange("commandoServantFollowRange", 32.0, 1.0, 2048.0);
+                CommandoServantArmor = BUILDER
+                                .comment("How much natural armor points Commando Servants have, Default: 0.0")
+                                .defineInRange("commandoServantArmor", 0.0, 0.0, Double.MAX_VALUE);
+                CommandoServantArmorToughness = BUILDER
+                                .comment("How much armor toughness Commando Servants have, Default: 0.0")
+                                .defineInRange("commandoServantArmorToughness", 0.0, 0.0, Double.MAX_VALUE);
+                CommandoServantRangeDamage = BUILDER
+                                .comment("How much extra damage Commando Servants revolver bullets deal, Default: 0.0")
+                                .defineInRange("commandoServantRangeDamage", 0.0, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
+                BUILDER.push("Fusilier Servant");
+                FusilierServantHealth = BUILDER
+                                .comment("How much Max Health Fusilier Servants have, Default: 24.0")
+                                .defineInRange("fusilierServantHealth", 24.0, 1.0, Double.MAX_VALUE);
+                FusilierServantDamage = BUILDER
+                                .comment("How much damage Fusilier Servants deals, Default: 5.0")
+                                .defineInRange("fusilierServantDamage", 5.0, 1.0, Double.MAX_VALUE);
+                FusilierServantMovementSpeed = BUILDER
+                                .comment("How much movement speed Fusilier Servants have, Default: 0.35")
+                                .defineInRange("fusilierServantMovementSpeed", 0.35, 0.0, Double.MAX_VALUE);
+                FusilierServantFollowRange = BUILDER
+                                .comment("How much follow range Fusilier Servants have, Default: 32.0")
+                                .defineInRange("fusilierServantFollowRange", 32.0, 1.0, 2048.0);
+                FusilierServantArmor = BUILDER
+                                .comment("How much natural armor points Fusilier Servants have, Default: 0.0")
+                                .defineInRange("fusilierServantArmor", 0.0, 0.0, Double.MAX_VALUE);
+                FusilierServantArmorToughness = BUILDER
+                                .comment("How much armor toughness Fusilier Servants have, Default: 0.0")
+                                .defineInRange("fusilierServantArmorToughness", 0.0, 0.0, Double.MAX_VALUE);
+                FusilierServantRangeDamage = BUILDER
+                                .comment("How much extra damage Fusilier Servants railgun shots deal, Default: 0.0")
+                                .defineInRange("fusilierServantRangeDamage", 0.0, 0.0, Double.MAX_VALUE);
+                BUILDER.pop();
+
+                BUILDER.push("Hunter Servant");
+                HunterServantHealth = BUILDER
+                                .comment("How much Max Health Hunter Servants have, Default: 26.0")
+                                .defineInRange("hunterServantHealth", 26.0, 1.0, Double.MAX_VALUE);
+                HunterServantDamage = BUILDER
+                                .comment("How much damage Hunter Servants deals, Default: 3.0")
+                                .defineInRange("hunterServantDamage", 3.0, 1.0, Double.MAX_VALUE);
+                HunterServantMovementSpeed = BUILDER
+                                .comment("How much movement speed Hunter Servants have, Default: 0.3")
+                                .defineInRange("hunterServantMovementSpeed", 0.3, 0.0, Double.MAX_VALUE);
+                HunterServantFollowRange = BUILDER
+                                .comment("How much follow range Hunter Servants have, Default: 20.0")
+                                .defineInRange("hunterServantFollowRange", 20.0, 1.0, 2048.0);
+                HunterServantArmor = BUILDER
+                                .comment("How much natural armor points Hunter Servants have, Default: 1.0")
+                                .defineInRange("hunterServantArmor", 1.0, 0.0, Double.MAX_VALUE);
+                HunterServantArmorToughness = BUILDER
+                                .comment("How much armor toughness Hunter Servants have, Default: 0.0")
+                                .defineInRange("hunterServantArmorToughness", 0.0, 0.0, Double.MAX_VALUE);
                 BUILDER.pop();
 
                 BUILDER.pop();

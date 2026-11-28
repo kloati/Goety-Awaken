@@ -11,7 +11,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ArmorItem;
 import com.k1sak1.goetyawaken.client.animation.MinisterServantAnimations;
 import com.Polarice3.Goety.client.render.layer.HierarchicalArmor;
 import com.google.common.collect.ImmutableList;
@@ -208,10 +210,15 @@ public class MinisterServantModel<T extends MinisterServant> extends Hierarchica
 
                 AbstractIllagerServant.IllagerServantArmPose armPose = entity.getArmPose();
                 boolean flag = armPose == AbstractIllagerServant.IllagerServantArmPose.CROSSED;
+                if (flag) {
+                        this.rightArm.xRot = -0.75F;
+                        this.leftArm.xRot = -0.75F;
+                }
                 this.staff.visible = entity.hasStaff();
                 this.arms.visible = flag;
                 this.leftArm.visible = !flag;
                 this.rightArm.visible = !flag;
+                this.clothes.visible = !(entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem);
         }
 
         private void animateHeadLookTarget(float netHeadYaw, float headPitch) {
@@ -292,7 +299,7 @@ public class MinisterServantModel<T extends MinisterServant> extends Hierarchica
         @Override
         public void translateToChest(ModelPart modelPart, PoseStack poseStack) {
                 modelPart.translateAndRotate(poseStack);
-                poseStack.translate(0.0F, 0.0F, 0.0F);
+                poseStack.translate(0.0F, -0.75F, 0.0F);
                 poseStack.scale(1.05F, 1.05F, 1.05F);
         }
 

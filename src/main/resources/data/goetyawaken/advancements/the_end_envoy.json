@@ -1,5 +1,5 @@
 {
-  "parent": "goety:goety/craft_empty_focus",
+  "parent": "goety:goety/craft_dark_wand",
   "criteria": {
     "the_end_envoy": {
       "trigger": "minecraft:inventory_changed",

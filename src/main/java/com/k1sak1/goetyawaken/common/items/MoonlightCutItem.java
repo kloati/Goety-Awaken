@@ -164,15 +164,13 @@ public class MoonlightCutItem extends SwordItem {
     }
 
     private void performShoot(Level level, Player player, ItemStack moonlightCutStack) {
-        double d0 = player.getLookAngle().x;
-        double d1 = player.getLookAngle().y;
-        double d2 = player.getLookAngle().z;
+        if (!isFinite(player.position()) || !isFinite(player.getLookAngle())) {
+            return;
+        }
         ItemStack glaiveStack = moonlightCutStack.copy();
         ModSwordProjectile magicGlaive = new ModSwordProjectile(player, level, glaiveStack);
         magicGlaive.setPos(player.getX(), player.getEyeY() - 0.1F, player.getZ());
-        float f = 0.2F;
-        magicGlaive.shoot(d0, d1 + (double) f * 0.2F, d2, 2.6F,
-                10.0F - (float) level.getDifficulty().getId() * 3.0F);
+        magicGlaive.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F, 1.0F);
         magicGlaive.setCritArrow(true);
         level.playSound(null, player, SoundEvents.TRIDENT_THROW, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
         if (level instanceof ServerLevel serverLevel) {
@@ -189,5 +187,9 @@ public class MoonlightCutItem extends SwordItem {
         }
 
         level.addFreshEntity(magicGlaive);
+    }
+
+    private static boolean isFinite(net.minecraft.world.phys.Vec3 vec) {
+        return Double.isFinite(vec.x) && Double.isFinite(vec.y) && Double.isFinite(vec.z);
     }
 }

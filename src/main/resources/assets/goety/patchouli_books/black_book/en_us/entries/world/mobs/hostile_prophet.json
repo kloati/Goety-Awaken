@@ -1,0 +1,29 @@
+{
+  "name": "Prophet",
+  "icon": "goetyawaken:unholy_shard",
+  "category": "goety:world/enemies",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Prophets are the senior clergy of the Nether cult. They go about proclaiming the doctrine of the Sacred Flame, and they wrote no small part of the cult's scripture and books. What they say is copied down and read out elsewhere, and at last it becomes part of the books of the cult, so they never trouble themselves over whether an audience is standing before them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Where they linger long enough, the power of the dark realm gradually seeps through, and creatures that do not belong to this world turn their scorching gazes upon it as well."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_prophet"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:prophet"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "goetyawaken:unholy_shard",
+      "title": "Unholy Shard",
+      "text": "Perhaps a devout faith moved the god; perhaps they merely pilfered the power of Hell. Imitating the “true saints”, they came to wield a blasphemous sort of might nonetheless. Slay a “Prophet”, and you usurp his sanctity: an Unholy Shard is yours."
+    }
+  ]
+}

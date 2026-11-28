@@ -1,0 +1,28 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:biting_focus"
+  },
+  "craftType": "magic",
+  "soulCost": 16,
+  "duration": 20,
+  "research": "ravaging",
+  "ingredients": [
+    {
+      "item": "goetyawaken:fang_essence"
+    },
+    {
+      "item": "goety:whirlwind_focus"
+    },
+    {
+      "item": "goety:mystic_core"
+    },
+    {
+      "item": "goety:savage_tooth"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:biting_vortex_focus"
+  }
+}

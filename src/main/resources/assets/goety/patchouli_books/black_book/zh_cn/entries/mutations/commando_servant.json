@@ -1,0 +1,17 @@
+{
+  "name": "突击队员仆从",
+  "icon": "immersiveengineering:revolver",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:immersiveengineering_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "突击队员是工业武装中的快枪手。左轮在手，盾牌护身，他们会在掩体之间穿行，用密集的弹雨压制敌人。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:commando_servant",
+      "text": "将掠夺者仆从带到备有焦炉、金属冲压机与工程师工作台的不祥火炬旁，并在祭坛基座上供上一把左轮手枪，即可训练为突击队员仆从。$(br)$(9)需要安装沉浸工程模组"
+    }
+  ]
+}

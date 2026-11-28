@@ -1,12 +1,15 @@
 package com.k1sak1.goetyawaken.common.entities.ally.illager;
 
 import com.k1sak1.goetyawaken.config.AttributesConfig;
-import com.k1sak1.goetyawaken.client.particle.RingParticle;
+import com.k1sak1.goetyawaken.common.particle.RingParticle;
+import com.k1sak1.goetyawaken.common.entities.ModEntityType;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.skeleton.SkeletonTowerGuardServant;
 import com.k1sak1.goetyawaken.init.ModSounds;
 import com.Polarice3.Goety.api.entities.ICustomAttributes;
 import com.Polarice3.Goety.common.entities.ally.Summoned;
 import com.Polarice3.Goety.common.entities.ally.illager.AbstractIllagerServant;
 import com.Polarice3.Goety.common.items.ModItems;
+import com.Polarice3.Goety.utils.CuriosFinder;
 import com.Polarice3.Goety.utils.MobUtil;
 import com.Polarice3.Goety.utils.ModelSnapshot;
 import com.mojang.datafixers.util.Pair;
@@ -35,7 +38,6 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -47,6 +49,8 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import com.k1sak1.goetyawaken.common.particle.RingParticleData;
+import com.k1sak1.goetyawaken.common.particle.RingBehavior;
 
 public class TowerGuardServant extends AbstractIllagerServant implements ICustomAttributes {
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(TowerGuardServant.class,
@@ -65,7 +69,6 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
     public int shieldBreakTick = 0;
     public int shieldRegenTimer = 0;
     public int chargeStopTick = 0;
-    public int reflectSoundTimer = 0;
     public Vec3 chargeDirection = Vec3.ZERO;
     public AnimationState idleAnimationState = new AnimationState();
     public AnimationState walkAnimationState = new AnimationState();
@@ -76,6 +79,7 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
     public AnimationState chargeNormalStopAnimationState = new AnimationState();
     public AnimationState standingByAnimationState = new AnimationState();
     public AnimationState saceAnimationState = new AnimationState();
+    public AnimationState celebrationAnimationState = new AnimationState();
     public final List<Pair<Vec3, ModelSnapshot>> trailSnapshots = new java.util.ArrayList<>(50);
     public float lastTrailTick = 0;
     public int baseAnimTransitionTick = 0;
@@ -333,6 +337,7 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
         this.entityData.define(HAS_SHIELD, true);
         this.entityData.define(SHIELD_HIDDEN, false);
         this.entityData.define(DATA_FLAGS_ID, (byte) 0);
+        this.shieldHealth = AttributesConfig.TowerGuardShieldCapacity.get().floatValue();
     }
 
     @Override
@@ -341,24 +346,17 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
             if (this.hasShield() && this.shieldInvulnTime > 0) {
                 return false;
             }
-            if (this.hasShield() && source.is(DamageTypeTags.IS_PROJECTILE)) {
+            if (this.hasShield() && source.is(DamageTypeTags.IS_PROJECTILE)
+                    && !source.is(DamageTypeTags.BYPASSES_SHIELD)) {
                 return false;
             }
-            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+            if (this.hasShield() && !source.is(DamageTypeTags.BYPASSES_SHIELD)
+                    && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                     && this.isDamageFromFront(source)) {
                 float finalDamage = this.getDamageAfterArmorAbsorb(source, amount);
                 this.absorbDamageWithShield(finalDamage);
                 this.shieldInvulnTime = 10;
                 return false;
-            }
-            if (this.getTarget() != null && source.getEntity() instanceof LivingEntity le) {
-                if (MobUtil.ownedCanAttack(this, le) && le != this.getTrueOwner()) {
-                    double d0 = this.distanceTo(this.getTarget());
-                    double d1 = this.distanceTo(le);
-                    if (d1 < d0) {
-                        this.setTarget(le);
-                    }
-                }
             }
         }
         return super.hurt(source, amount);
@@ -408,8 +406,6 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
                 this.shieldInvulnTime--;
             if (this.chargeCooldown > 0)
                 this.chargeCooldown--;
-            if (this.reflectSoundTimer > 0)
-                this.reflectSoundTimer--;
             if (this.isMeleeAttacking())
                 this.attackTick++;
             if (this.isShieldBreaking())
@@ -419,9 +415,6 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
             }
             if (this.isChargeCollidedStopping() || this.isChargeNormalStopping())
                 this.chargeStopTick++;
-            if (this.hasShield()) {
-                this.reflectNearbyProjectiles();
-            }
             if (!this.hasShield()) {
                 this.shieldRegenTimer++;
                 if (this.shieldRegenTimer >= 2400) {
@@ -471,26 +464,6 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
 
                 this.currentAnimKey = desiredKey;
             }
-        }
-    }
-
-    private void reflectNearbyProjectiles() {
-        Vec3 facing = this.getViewVector(1.0F);
-        AABB frontBox = this.getBoundingBox().inflate(0.8).expandTowards(facing.scale(1.0));
-        boolean reflected = false;
-        for (Projectile proj : this.level().getEntitiesOfClass(Projectile.class, frontBox)) {
-            if (proj.getOwner() == this)
-                continue;
-            Vec3 toProj = proj.position().subtract(this.position()).normalize();
-            if (facing.dot(toProj) > 0.3) {
-                proj.setDeltaMovement(proj.getDeltaMovement().scale(-0.6));
-                proj.setOwner(this);
-                reflected = true;
-            }
-        }
-        if (reflected && this.reflectSoundTimer <= 0) {
-            this.playSound(ModSounds.TOWER_GUARD_DEFLECT.get(), 1.0F, 1.0F);
-            this.reflectSoundTimer = 10;
         }
     }
 
@@ -549,10 +522,12 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
         if (this.isChargeNormalStopping())
             return "action_charge_normal_stop";
 
-        if (this.isStaying())
-            return "base_standing_by";
+        if (this.isCelebrating())
+            return "base_celebration";
         if (this.isMoving())
             return "base_walk";
+        if (this.isStaying())
+            return "base_standing_by";
         return "base_idle";
     }
 
@@ -582,6 +557,9 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
             case "action_charge_normal_stop":
                 this.chargeNormalStopAnimationState.startIfStopped(this.tickCount);
                 break;
+            case "base_celebration":
+                this.celebrationAnimationState.startIfStopped(this.tickCount);
+                break;
         }
     }
 
@@ -602,6 +580,8 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
             this.chargeCollidedStopAnimationState.stop();
         if (!key.equals("action_charge_normal_stop"))
             this.chargeNormalStopAnimationState.stop();
+        if (!key.equals("base_celebration"))
+            this.celebrationAnimationState.stop();
     }
 
     private void stopOtherActionAnimations() {
@@ -627,6 +607,7 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
         list.add(this.chargeCollidedStopAnimationState);
         list.add(this.chargeNormalStopAnimationState);
         list.add(this.standingByAnimationState);
+        list.add(this.celebrationAnimationState);
         return list;
     }
 
@@ -696,6 +677,36 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
     @Override
     protected void playStepSound(BlockPos pPos, net.minecraft.world.level.block.state.BlockState pBlock) {
         this.playSound(this.getStepSound(), 0.15F, 1.0F);
+    }
+
+    @Override
+    public void die(DamageSource pDamageSource) {
+        if (!this.level().isClientSide) {
+            if (this.getIdol() == null) {
+                if (this.getTrueOwner() != null) {
+                    if (CuriosFinder.hasNamelessSet(this.getTrueOwner())) {
+                        SkeletonTowerGuardServant servant = this
+                                .convertTo(ModEntityType.SKELETON_TOWER_GUARD_SERVANT.get(), true);
+                        if (servant != null) {
+                            servant.setTrueOwner(this.getTrueOwner());
+                            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                                servant.setItemSlot(slot, this.getItemBySlot(slot).copy());
+                            }
+                            servant.setShield(this.hasShield());
+                            servant.setShieldHealth(this.shieldHealth);
+                            servant.setShieldHidden(this.isShieldHidden());
+                            servant.shieldInvulnTime = this.shieldInvulnTime;
+                            servant.shieldRegenTimer = this.shieldRegenTimer;
+                            net.minecraftforge.event.ForgeEventFactory.onLivingConvert(this, servant);
+                            if (!this.isSilent()) {
+                                this.level().levelEvent(null, 1026, this.blockPosition(), 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        super.die(pDamageSource);
     }
 
     @Override
@@ -897,9 +908,9 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
                             TowerGuardServant.this.getX(), TowerGuardServant.this.getY() + 0.1,
                             TowerGuardServant.this.getZ(), 3, 0.3, 0.1, 0.3, 0.1);
                     sl.sendParticles(
-                            new RingParticle.RingData(0, (float) Math.PI / 2, 20,
+                            new RingParticleData(0, (float) Math.PI / 2, 20,
                                     0.8f, 0.6f, 0.4f, 1.0f, 10f, false,
-                                    RingParticle.EnumRingBehavior.GROW),
+                                    RingBehavior.GROW),
                             TowerGuardServant.this.getX(), TowerGuardServant.this.getY() + 0.15,
                             TowerGuardServant.this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
                     TowerGuardServant.this.playSound(ModSounds.TOWER_GUARD_STEP.get(),
@@ -966,7 +977,7 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
         @Override
         public void stop() {
             TowerGuardServant.this.setCharging(false);
-            TowerGuardServant.this.chargeCooldown = 600;
+            TowerGuardServant.this.chargeCooldown = 300;
             if (shouldStopEarly) {
                 TowerGuardServant.this.setChargeCollidedStopping(true);
                 TowerGuardServant.this.level().broadcastEntityEvent(TowerGuardServant.this, (byte) 7);
@@ -988,8 +999,8 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
                                 1, 0.2, 0.1, 0.2, 0.02);
                     }
                     sl.sendParticles(
-                            new RingParticle.RingData(ringYaw, 0.0F, 16, 1.0f, 1.0f, 1.0f, 0.8f, 50f,
-                                    false, RingParticle.EnumRingBehavior.GROW),
+                            new RingParticleData(ringYaw, 0.0F, 16, 1.0f, 1.0f, 1.0f, 0.8f, 50f,
+                                    false, RingBehavior.GROW),
                             impact.x, impact.y + 1.0, impact.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 }
             } else {
@@ -1015,10 +1026,10 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
                     && TowerGuardServant.this.level() instanceof ServerLevel sl) {
                 float yaw = (float) Math.toRadians(-TowerGuardServant.this.getYRot());
                 sl.sendParticles(
-                        new RingParticle.RingData(
+                        new RingParticleData(
                                 yaw, 0.0F, 30, 1.0f, 1.0f, 1.0f,
                                 1.0f, 40f, false,
-                                RingParticle.EnumRingBehavior.GROW),
+                                RingBehavior.GROW),
                         TowerGuardServant.this.getX(), TowerGuardServant.this.getY() + 0.5,
                         TowerGuardServant.this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
@@ -1030,8 +1041,8 @@ public class TowerGuardServant extends AbstractIllagerServant implements ICustom
 
             if (!TowerGuardServant.this.level().isClientSide) {
                 AABB attackBox = TowerGuardServant.this.getBoundingBox().inflate(0.5).expandTowards(dir.scale(1.5));
-                double chargeDmg = TowerGuardServant.this.getAttributeValue(Attributes.ATTACK_DAMAGE)
-                        + TowerGuardServant.this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 20;
+                double chargeDmg = TowerGuardServant.this.getAttributeValue(Attributes.ATTACK_DAMAGE) / 2 + 0.5
+                        + TowerGuardServant.this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 10;
                 for (LivingEntity t : TowerGuardServant.this.level().getEntitiesOfClass(LivingEntity.class,
                         attackBox)) {
                     if (t != TowerGuardServant.this && !MobUtil.areAllies(t, TowerGuardServant.this)) {

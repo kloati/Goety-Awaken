@@ -1,0 +1,34 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goetyawaken:fang_trap_focus"
+  },
+  "craftType": "magic",
+  "soulCost": 8,
+  "duration": 14,
+  "research": "ravaging",
+  "ingredients": [
+    {
+      "item": "goety:venomous_fang"
+    },
+    {
+      "item": "goety:venomous_fang"
+    },
+    {
+      "item": "goety:spider_egg"
+    },
+    {
+      "item": "goety:mystic_core"
+    },
+    {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    {
+      "item": "goety:ominous_shard"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:serpentine_fang_focus"
+  }
+}

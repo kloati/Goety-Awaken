@@ -4,10 +4,12 @@ import com.Polarice3.Goety.api.entities.ISpellEntity;
 import com.Polarice3.Goety.common.entities.projectiles.Lavaball;
 import com.Polarice3.Goety.common.entities.projectiles.ModWitherSkull;
 import com.Polarice3.Goety.utils.MobUtil;
+import com.k1sak1.goetyawaken.Config;
 import com.k1sak1.goetyawaken.init.ModAttributeRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
@@ -28,7 +30,7 @@ public final class SpellBounceHelper {
     }
 
     public static boolean tryBounceFromDiscard(Projectile projectile) {
-        if (!(projectile instanceof ISpellEntity)) {
+        if (!isBounceEligible(projectile)) {
             return false;
         }
         CompoundTag tag = projectile.getPersistentData();
@@ -51,6 +53,9 @@ public final class SpellBounceHelper {
     }
 
     public static boolean tryBounce(Projectile projectile, HitResult hit) {
+        if (!isBounceEligible(projectile)) {
+            return false;
+        }
         CompoundTag tag = projectile.getPersistentData();
         int left = tag.getInt(BOUNCE_LEFT);
         if (tag.getInt(BOUNCE_TOTAL) == 0) {
@@ -76,10 +81,26 @@ public final class SpellBounceHelper {
         if (dot >= 0.0D) {
             return false;
         }
-        projectile.setDeltaMovement(velocity.subtract(normal.scale(2.0D * dot)).scale(BOUNCE_DAMPING));
+        Vec3 newVelocity = velocity.subtract(normal.scale(2.0D * dot)).scale(BOUNCE_DAMPING);
+        projectile.setDeltaMovement(newVelocity);
+        if (projectile instanceof AbstractHurtingProjectile hurting) {
+            double speed = velocity.length();
+            double powerLen = new Vec3(hurting.xPower, hurting.yPower, hurting.zPower).length();
+            if (speed > 0.0D && powerLen > 0.0D) {
+                double inertia = speed / (speed + powerLen);
+                double factor = 1.0D / inertia - 1.0D;
+                hurting.xPower = newVelocity.x * factor;
+                hurting.yPower = newVelocity.y * factor;
+                hurting.zPower = newVelocity.z * factor;
+            }
+        }
         projectile.setPos(hit.getLocation().add(normal.scale(PUSH_DISTANCE)));
         tag.putInt(BOUNCE_LEFT, left - 1);
         return true;
+    }
+
+    private static boolean isBounceEligible(Projectile projectile) {
+        return projectile instanceof ISpellEntity || Config.allowSpellBounceOnNonSpellProjectiles;
     }
 
     private static Vec3 resolveNormal(Projectile projectile, HitResult hit) {

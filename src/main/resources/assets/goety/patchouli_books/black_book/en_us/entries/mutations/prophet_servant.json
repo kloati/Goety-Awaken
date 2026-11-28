@@ -1,0 +1,23 @@
+{
+  "name": "Prophet Servant",
+  "icon": "goetyawaken:unholy_shard",
+  "category": "goety:goetyawaken_mutations",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Prophets are the senior clergy of the Nether cult. Offer up a Villager, and let the ritual turn his mind; you may well make a prophet of your own, and let him spread your religion."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:summon_prophet_servant"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The Villager given up never spoke a blasphemous word in his life, and now he knows the doctrine of the Sacred Flame better than anyone. What the ritual took away, no one can say. What remains is no different from a Prophet of the cult: he writes scripture, he preaches the faith, only no one in this world calls him by his old name any longer."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:prophet_servant"
+    }
+  ]
+}

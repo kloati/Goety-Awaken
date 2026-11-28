@@ -20,11 +20,11 @@ import java.util.UUID;
 public class MasqueraderBossBarEvent {
 
     protected static final ResourceLocation MASQUERADER_OUTSIDE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/illager/masquerader/masquerader_boss_bar_outside.png");
+            "textures/gui/boss_bar/masquerader_boss_bar_outside.png");
     protected static final ResourceLocation MASQUERADER_INSIDE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/illager/masquerader/masquerader_boss_bar_inside.png");
+            "textures/gui/boss_bar/masquerader_boss_bar_inside.png");
     protected static final ResourceLocation MASQUERADER_HURT = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/illager/masquerader/masquerader_boss_bar_inside_hurt.png");
+            "textures/gui/boss_bar/masquerader_boss_bar_inside_hurt.png");
 
     public static Map<UUID, Mob> MASQUERADER_BOSS_BARS = new HashMap<>();
 
@@ -80,11 +80,11 @@ public class MasqueraderBossBarEvent {
         int pX2 = pX + 9;
         int pY2 = pY + 4;
 
-        int offset = (int) ((pEntity.tickCount + partialTicks) % FILL_TEX_WIDTH);
+        float offset = (float) ((pEntity.tickCount + (double) partialTicks) % FILL_TEX_WIDTH);
         if (percent <= 0.25F) {
-            offset = (int) (((pEntity.tickCount + partialTicks) * 4) % FILL_TEX_WIDTH);
+            offset = (float) ((pEntity.tickCount + (double) partialTicks) * 4.0D % FILL_TEX_WIDTH);
         } else if (percent <= 0.5F) {
-            offset = (int) (((pEntity.tickCount + partialTicks) * 2) % FILL_TEX_WIDTH);
+            offset = (float) ((pEntity.tickCount + (double) partialTicks) * 2.0D % FILL_TEX_WIDTH);
         }
 
         int currentMask = getMaskIndex(pEntity);
@@ -153,14 +153,19 @@ public class MasqueraderBossBarEvent {
     }
 
     private static void drawFillSegment(GuiGraphics guiGraphics, int x, int y,
-            int uOffset, int width, int maskIndex) {
+            float uOffset, int width, int maskIndex) {
         if (width <= 0)
             return;
+        smoothScroll(MASQUERADER_INSIDE);
         guiGraphics.blit(MASQUERADER_INSIDE,
                 x, y,
                 uOffset, maskIndex * FILL_HEIGHT,
                 width, FILL_HEIGHT,
                 FILL_TEX_WIDTH, FILL_TEX_HEIGHT);
+    }
+
+    private static void smoothScroll(ResourceLocation texture) {
+        Minecraft.getInstance().getTextureManager().getTexture(texture).setFilter(true, false);
     }
 
     private static void drawFrameSegment(GuiGraphics guiGraphics, int x, int y,

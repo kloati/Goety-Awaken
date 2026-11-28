@@ -134,7 +134,7 @@ public class SwellingPendantItem extends SingleStackItem {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
         super.appendHoverText(stack, worldIn, tooltip, flagIn);
-        tooltip.add(Component.translatable("item.goetyawaken.swelling_pendant.description"));
+        tooltip.add(Component.translatable("item.goetyawaken.swelling_pendant.description").withStyle(ChatFormatting.BLUE));
         int slimeValue = getSlimeValue(stack);
         tooltip.add(
                 Component.translatable("info.goetyawaken.swelling_pendant.slime_value", slimeValue, getMaxSlimeValue())

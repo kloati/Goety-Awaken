@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CAC",
+    "ABA",
+    "CAC"
+  ],
+  "key": {
+    "A": {
+      "item": "goety:ectoplasm"
+    },
+    "B": {
+      "item": "minecraft:blast_furnace"
+    },
+    "C": {
+      "item": "goety:pale_steel_ingot"
+    }
+  },
+  "result": {
+    "item": "goetyawaken:soul_blast_furnace"
+  }
+}

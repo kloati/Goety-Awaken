@@ -3,6 +3,7 @@ package com.k1sak1.goetyawaken.client.model.illager;
 import com.Polarice3.Goety.common.entities.ally.illager.AbstractIllagerServant;
 import com.Polarice3.Goety.client.render.layer.HierarchicalArmor;
 import com.Polarice3.Goety.utils.ModelUtil;
+import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.HeadedModel;
@@ -11,9 +12,11 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.AbstractIllager;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -30,6 +33,8 @@ public class IllusionerServantModel<T extends Mob> extends HierarchicalModel<T>
     private final ModelPart root;
     private final ModelPart head;
     private final ModelPart hat;
+    private final ModelPart body;
+    private final ModelPart clothes;
     private final ModelPart arms;
     private final ModelPart leftLeg;
     private final ModelPart rightLeg;
@@ -42,6 +47,8 @@ public class IllusionerServantModel<T extends Mob> extends HierarchicalModel<T>
         this.head = pRoot.getChild("head");
         this.hat = this.head.getChild("hat");
         this.hat.visible = false;
+        this.body = pRoot.getChild("body");
+        this.clothes = this.body.getChild("clothes");
         this.arms = pRoot.getChild("arms");
         this.leftLeg = pRoot.getChild("left_leg");
         this.rightLeg = pRoot.getChild("right_leg");
@@ -69,9 +76,12 @@ public class IllusionerServantModel<T extends Mob> extends HierarchicalModel<T>
         partdefinition1.addOrReplaceChild("nose",
                 CubeListBuilder.create().texOffs(24, 0).addBox(-1.0F, -1.0F, -6.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, -2.0F, 0.0F));
-        partdefinition.addOrReplaceChild("body",
-                CubeListBuilder.create().texOffs(16, 20).addBox(-4.0F, 0.0F, -3.0F, 8.0F, 12.0F, 6.0F).texOffs(0, 38)
-                        .addBox(-4.0F, 0.0F, -3.0F, 8.0F, 20.0F, 6.0F, new CubeDeformation(0.5F)),
+        PartDefinition body = partdefinition.addOrReplaceChild("body",
+                CubeListBuilder.create().texOffs(16, 20).addBox(-4.0F, 0.0F, -3.0F, 8.0F, 12.0F, 6.0F),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
+        body.addOrReplaceChild("clothes",
+                CubeListBuilder.create().texOffs(0, 38).addBox(-4.0F, 0.0F, -3.0F, 8.0F, 20.0F, 6.0F,
+                        new CubeDeformation(0.5F)),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition partdefinition2 = partdefinition.addOrReplaceChild("arms",
                 CubeListBuilder.create().texOffs(44, 22).addBox(-8.0F, -2.0F, -2.0F, 4.0F, 8.0F, 4.0F).texOffs(40, 38)
@@ -179,12 +189,16 @@ public class IllusionerServantModel<T extends Mob> extends HierarchicalModel<T>
             this.leftArm.xRot = Mth.cos(pAgeInTicks * 0.6662F) * 0.05F;
             this.leftArm.zRot = -2.3561945F;
             this.leftArm.yRot = 0.0F;
+        } else if (poseKey.equals("CROSSED")) {
+            this.rightArm.xRot = -0.75F;
+            this.leftArm.xRot = -0.75F;
         }
 
         boolean flag = poseKey.equals("CROSSED");
         this.arms.visible = flag;
         this.leftArm.visible = !flag;
         this.rightArm.visible = !flag;
+        this.clothes.visible = !(pEntity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem);
 
         boolean flag2 = pEntity.getMainArm() == HumanoidArm.RIGHT;
         if (pEntity.isUsingItem()) {
@@ -244,5 +258,35 @@ public class IllusionerServantModel<T extends Mob> extends HierarchicalModel<T>
     @Override
     public void translateToArms(ModelPart modelPart, PoseStack poseStack) {
         modelPart.translateAndRotate(poseStack);
+    }
+
+    @Override
+    public Iterable<ModelPart> rightHandArmors() {
+        return ImmutableList.of(this.rightArm);
+    }
+
+    @Override
+    public Iterable<ModelPart> leftHandArmors() {
+        return ImmutableList.of(this.leftArm);
+    }
+
+    @Override
+    public Iterable<ModelPart> rightLegPartArmors() {
+        return ImmutableList.of(this.rightLeg);
+    }
+
+    @Override
+    public Iterable<ModelPart> leftLegPartArmors() {
+        return ImmutableList.of(this.leftLeg);
+    }
+
+    @Override
+    public Iterable<ModelPart> bodyPartArmors() {
+        return ImmutableList.of(this.body);
+    }
+
+    @Override
+    public Iterable<ModelPart> headPartArmors() {
+        return ImmutableList.of(this.head);
     }
 }

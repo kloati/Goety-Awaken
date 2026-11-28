@@ -32,7 +32,7 @@ import java.util.Map;
 public class ArchIllusionerRenderer
         extends MobRenderer<ArchIllusioner, IllusionerServantModel<ArchIllusioner>> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/illager/arch_illusioner.png");
+            "textures/entity/mob/illager/arch_illusioner/arch_illusioner.png");
 
     private static final RenderType AFTERIMAGE_RENDER_TYPE = ModRenderTypes.entityTranslucentNoDepth(TEXTURE);
 

@@ -7,6 +7,8 @@ import com.k1sak1.goetyawaken.config.AttributesConfig;
 import com.k1sak1.goetyawaken.common.entities.projectiles.ModShulkerBullet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -36,6 +38,9 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,10 +55,15 @@ import javax.annotation.Nullable;
 import org.joml.Vector3f;
 
 public class ShulkerServant extends Summoned implements ICustomAttributes {
+    public static final String RAINBOW_NAME = "jeb_";
+    public static final String RAINBOW_NAME_ALT = "ar0p1a_";
     private static final EntityDataAccessor<Direction> DATA_ATTACH_FACE_ID = SynchedEntityData
             .defineId(ShulkerServant.class, EntityDataSerializers.DIRECTION);
     private static final EntityDataAccessor<Byte> DATA_PEEK_ID = SynchedEntityData.defineId(ShulkerServant.class,
             EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DATA_COLOR_ID = SynchedEntityData.defineId(ShulkerServant.class,
+            EntityDataSerializers.BYTE);
+    private static final byte NO_COLOR = 16;
     private static final int TELEPORT_STEPS = 6;
     private float currentPeekAmountO;
     private float currentPeekAmount;
@@ -116,11 +126,15 @@ public class ShulkerServant extends Summoned implements ICustomAttributes {
 
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
+        if (pCompound.contains("Color", 99)) {
+            this.entityData.set(DATA_COLOR_ID, pCompound.getByte("Color"));
+        }
         this.setConfigurableAttributes();
     }
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
+        pCompound.putByte("Color", this.entityData.get(DATA_COLOR_ID));
     }
 
     @Override
@@ -150,6 +164,12 @@ public class ShulkerServant extends Summoned implements ICustomAttributes {
 
     @Override
     protected void playStepSound(BlockPos pPos, BlockState pBlock) {
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource pSource, int pLooting, boolean pRecentlyHit) {
+        super.dropCustomDeathLoot(pSource, pLooting, pRecentlyHit);
+        this.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.SHULKER_SHELL, 2));
     }
 
     @Override
@@ -373,6 +393,7 @@ public class ShulkerServant extends Summoned implements ICustomAttributes {
         super.defineSynchedData();
         this.entityData.define(DATA_ATTACH_FACE_ID, Direction.DOWN);
         this.entityData.define(DATA_PEEK_ID, (byte) 0);
+        this.entityData.define(DATA_COLOR_ID, NO_COLOR);
     }
 
     public Direction getAttachFace() {
@@ -620,6 +641,43 @@ public class ShulkerServant extends Summoned implements ICustomAttributes {
 
     public Direction getAttachFaceDirection() {
         return this.attachedFace;
+    }
+
+    @Nullable
+    public DyeColor getColor() {
+        byte b0 = this.entityData.get(DATA_COLOR_ID);
+        return b0 != NO_COLOR && b0 <= 15 ? DyeColor.byId(b0) : null;
+    }
+
+    public boolean isRainbow() {
+        if (!this.hasCustomName()) {
+            return false;
+        }
+        String name = this.getName().getString();
+        return RAINBOW_NAME.equals(name) || RAINBOW_NAME_ALT.equals(name);
+    }
+
+    public void setColor(@Nullable DyeColor color) {
+        this.entityData.set(DATA_COLOR_ID, color == null ? NO_COLOR : (byte) color.getId());
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack itemstack = player.getItemInHand(hand);
+        if (this.getTrueOwner() != null && player == this.getTrueOwner()) {
+            if (itemstack.getItem() instanceof DyeItem dyeitem) {
+                DyeColor dyecolor = dyeitem.getDyeColor();
+                if (dyecolor != this.getColor()) {
+                    this.setColor(dyecolor);
+                    if (!player.getAbilities().instabuild) {
+                        itemstack.shrink(1);
+                    }
+                    this.playSound(SoundEvents.DYE_USE, 1.0F, 1.0F);
+                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                }
+            }
+        }
+        return super.mobInteract(player, hand);
     }
 
     @Override

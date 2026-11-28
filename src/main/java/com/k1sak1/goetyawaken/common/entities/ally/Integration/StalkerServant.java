@@ -15,10 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.GameEventTags;
 import net.minecraft.tags.TagKey;
@@ -30,10 +28,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -178,11 +174,14 @@ public class StalkerServant extends Summoned implements DisturbanceListener, Vib
                     int spawn = this.random.nextIntBetweenInclusive(1, 3);
                     for (int i = 0; i < spawn; i++) {
                         BlockPos spawnPos = new BlockPos((int) getRandomX(5), (int) getRandomY(), (int) getRandomZ(5));
-                        SculkLeechServant leech = (SculkLeechServant) ModIntegrationRegistry.SCULK_LEECH_SERVANT.get()
-                                .spawn(serverLevel, spawnPos, MobSpawnType.EVENT);
-                        if (leech != null) {
-                            leech.setTrueOwner(this);
-                        }
+                        SculkLeechServant leech = new SculkLeechServant(
+                                ModIntegrationRegistry.SCULK_LEECH_SERVANT.get(), serverLevel);
+                        leech.setTrueOwner(this);
+                        leech.setFollowing();
+                        leech.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D, 0.0F, 0.0F);
+                        leech.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(spawnPos),
+                                MobSpawnType.MOB_SUMMONED, null, null);
+                        serverLevel.addFreshEntity(leech);
                     }
                 }
             }

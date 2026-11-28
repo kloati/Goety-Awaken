@@ -1,0 +1,31 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:tunnel_focus"
+  },
+  "craftType": "expert_nether",
+  "research": "bygone",
+  "soulCost": 100,
+  "duration": 30,
+  "ingredients": [
+    {
+      "item": "goetyawaken:unholy_shard"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "goetyawaken:gloomy_tears"
+    },
+    {
+      "item": "goety:forbidden_piece"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:rift_eye_focus"
+  }
+}

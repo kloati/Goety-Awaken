@@ -1,0 +1,28 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goetyawaken:nether_conversion_8",
+  "activation_item": {
+    "item": "goetyawaken:unholy_shard"
+  },
+  "craftType": "sabbath",
+  "soulCost": 40,
+  "duration": 40,
+  "research": "bygone",
+  "ingredients": [
+    {
+      "item": "goety:nightshade_blossom"
+    },
+    {
+      "item": "goety:mystic_core"
+    },
+    {
+      "item": "minecraft:crying_obsidian"
+    },
+    {
+      "item": "goety:raging_matter"
+    }
+  ],
+  "result": {
+    "item": "goety:jei_dummy/none"
+  }
+}

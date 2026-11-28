@@ -10,6 +10,7 @@ public class ModBlockLayer {
     private static final Set<ModelLayerLocation> ALL_MODELS = Sets.newHashSet();
     public static final ModelLayerLocation NAMELESS_CHEST = register("nameless_chest");
     public static final ModelLayerLocation MOOSHROOM_MONSTROSITY_HEAD = register("mooshroom_monstrosity_head");
+    public static final ModelLayerLocation APOSTLE_STATUE = register("apostle_statue");
 
     private static ModelLayerLocation register(String p_171294_) {
         return register(p_171294_, "main");

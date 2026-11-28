@@ -13,6 +13,15 @@ public class SBossBarPacket {
     public static final int RENDER_TYPE_NAMELESS_ONE = 2;
     public static final int RENDER_TYPE_MUSHROOM = 3;
     public static final int RENDER_TYPE_MASQUERADER = 4;
+    public static final int RENDER_TYPE_RUBY_SORCERER = 5;
+    public static final int RENDER_TYPE_RAMPART_CAPTAIN = 6;
+    public static final int RENDER_TYPE_GIANT_GHAST = 7;
+    public static final int RENDER_TYPE_ARCH_ILLUSIONER = 8;
+    public static final int RENDER_TYPE_WRAITH_NECROMANCER = 9;
+    public static final int RENDER_TYPE_PARCHED_NECROMANCER = 10;
+    public static final int RENDER_TYPE_PROPHET = 11;
+    public static final int RENDER_TYPE_FANG_MASTER = 12;
+    public static final int RENDER_TYPE_TOWER_WITCH = 13;
 
     private final java.util.UUID bar;
     private final int boss;

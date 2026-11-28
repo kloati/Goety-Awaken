@@ -208,11 +208,6 @@ public class MushroomMonstrosityHostile extends MushroomMonstrosity implements E
         return this.isSpitting();
     }
 
-    @Override
-    public boolean canAnimateMove() {
-        return super.canAnimateMove() && this.getCurrentAnimation() == this.getAnimationState(WALK);
-    }
-
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this, this.hasPose(Pose.EMERGING) ? 1 : 0);
     }

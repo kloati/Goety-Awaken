@@ -18,11 +18,11 @@ import net.minecraft.util.Mth;
 
 public class IceCreeperRenderer extends MobRenderer<IceCreeper, IceCreeperModel> {
     private static final ResourceLocation ICE_CREEPER_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/ice_creeper.png");
+            "textures/entity/mob/wild/creeper/ice_creeper.png");
     private static final ResourceLocation POWERED_TEXTURE = new ResourceLocation(
             "textures/entity/creeper/creeper_armor.png");
     private static final ResourceLocation POLARICE3_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/polarice3.png");
+            "textures/entity/mob/wild/creeper/polarice3.png");
 
     public IceCreeperRenderer(EntityRendererProvider.Context context) {
         super(context, new IceCreeperModel(context.bakeLayer(ClientEventHandler.ICE_CREEPER_LAYER)), 0.5F);

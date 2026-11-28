@@ -30,7 +30,7 @@ import org.joml.Matrix4f;
 import java.util.Map;
 
 public class HeresiarchServantRenderer<T extends HeresiarchServant> extends MobRenderer<T, HeresiarchServantModel<T>> {
-    protected static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/illager/heresiarch.png");
+    protected static final ResourceLocation TEXTURE = GoetyAwaken.location("textures/entity/mob/illager/heresiarch/heresiarch.png");
     private static final ResourceLocation RUNE = Goety.location("textures/entity/cultist/spell_rune.png");
     private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(RUNE);
 

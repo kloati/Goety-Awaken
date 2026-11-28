@@ -1,13 +1,19 @@
 package com.k1sak1.goetyawaken.common.entities.ally.illager;
 
 import com.Polarice3.Goety.common.entities.ally.illager.SpellcasterIllagerServant;
+import com.k1sak1.goetyawaken.Config;
 import com.k1sak1.goetyawaken.common.entities.ModEntityType;
-import com.Polarice3.Goety.common.entities.ai.AvoidTargetGoal;
+import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.config.AttributesConfig;
 import com.Polarice3.Goety.utils.MathHelper;
 import com.Polarice3.Goety.utils.SEHelper;
 import com.Polarice3.Goety.utils.MobUtil;
+import com.Polarice3.Goety.utils.WandUtil;
 import com.Polarice3.Goety.common.research.ResearchList;
+import com.Polarice3.Goety.utils.CuriosFinder;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.BoundEnvioker;
+import com.k1sak1.goetyawaken.common.items.curios.FangArtItem;
+import com.k1sak1.goetyawaken.common.magic.FangArtFangs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -37,7 +43,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -49,7 +54,6 @@ public class EnviokerServant extends SpellcasterIllagerServant {
             .defineId(EnviokerServant.class, EntityDataSerializers.BOOLEAN);
     @Nullable
     private Mob tramplerTarget;
-    private int summonCool;
     private int tramplerCool;
 
     public EnviokerServant(EntityType<? extends EnviokerServant> p_32627_, Level p_32628_) {
@@ -60,11 +64,12 @@ public class EnviokerServant extends SpellcasterIllagerServant {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new EnviokerCastingSpellGoal());
-        this.goalSelector.addGoal(2, new AvoidTargetGoal<>(this, LivingEntity.class, 8.0F, 0.6D, 1.0D));
+        this.goalSelector.addGoal(2, new EnviokerTramplerSpellGoal());
         this.goalSelector.addGoal(4, new EnviokerSummonSpellGoal());
-        this.goalSelector.addGoal(5, new EnviokerAttackSpellGoal());
-        this.goalSelector.addGoal(6, new EnviokerProjectileSpellGoal());
-        this.goalSelector.addGoal(7, new EnviokerTramplerSpellGoal());
+        this.goalSelector.addGoal(5, new EnviokerFangAroundTargetSpellGoal());
+        this.goalSelector.addGoal(6, new EnviokerFangLineSpellGoal());
+        this.goalSelector.addGoal(7, new EnviokerFangSurroundSpellGoal());
+        this.goalSelector.addGoal(8, new EnviokerProjectileSpellGoal());
         this.miscGoal();
     }
 
@@ -80,7 +85,6 @@ public class EnviokerServant extends SpellcasterIllagerServant {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.summonCool = compound.getInt("SummonCool");
         this.tramplerCool = compound.getInt("TramplerCool");
         this.setHasFakeAppointment(compound.getBoolean("HasFakeAppointment"));
     }
@@ -88,7 +92,6 @@ public class EnviokerServant extends SpellcasterIllagerServant {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("SummonCool", this.summonCool);
         compound.putInt("TramplerCool", this.tramplerCool);
         compound.putBoolean("HasFakeAppointment", this.hasFakeAppointment());
     }
@@ -104,6 +107,50 @@ public class EnviokerServant extends SpellcasterIllagerServant {
     @Override
     public int xpReward() {
         return 20;
+    }
+
+    @Override
+    public void die(DamageSource pCause) {
+        if (!this.level().isClientSide) {
+            if (this.getIdol() == null) {
+                if (this.getTrueOwner() != null) {
+                    if (CuriosFinder.hasNamelessSet(this.getTrueOwner())) {
+                        BoundEnvioker boundEnvioker = this.convertTo(ModEntityType.BOUND_ENVIOKER.get(), true);
+                        if (boundEnvioker != null) {
+                            boundEnvioker.setTrueOwner(this.getTrueOwner());
+                            net.minecraftforge.event.ForgeEventFactory.onLivingConvert(this, boundEnvioker);
+                            if (!this.isSilent()) {
+                                this.level().levelEvent((Player) null, 1026, this.blockPosition(), 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        super.die(pCause);
+        if (this.isDeadOrDying() && !this.canRevive(pCause) && !this.level().isClientSide
+                && this.hasFakeAppointment()) {
+            ItemStack fakeAppointment = new ItemStack(
+                    com.k1sak1.goetyawaken.common.items.ModItems.FAKE_APPOINTMENT.get());
+            if (this.getTrueOwner() != null) {
+                com.Polarice3.Goety.common.entities.projectiles.FlyingItem flyingItem = new com.Polarice3.Goety.common.entities.projectiles.FlyingItem(
+                        com.Polarice3.Goety.common.entities.ModEntityType.FLYING_ITEM.get(),
+                        this.level(),
+                        this.getX(),
+                        this.getY() + 1.0D,
+                        this.getZ());
+                flyingItem.setOwner(this.getTrueOwner());
+                flyingItem.setItem(fakeAppointment);
+                flyingItem.setParticle(net.minecraft.core.particles.ParticleTypes.SOUL);
+                flyingItem.setSecondsCool(30);
+                this.level().addFreshEntity(flyingItem);
+            } else {
+                ItemEntity itemEntity = this.spawnAtLocation(fakeAppointment);
+                if (itemEntity != null) {
+                    itemEntity.setExtendedLifetime();
+                }
+            }
+        }
     }
 
     public SoundEvent getCelebrateSound() {
@@ -149,9 +196,6 @@ public class EnviokerServant extends SpellcasterIllagerServant {
     @Override
     public void tick() {
         super.tick();
-        if (this.summonCool > 0) {
-            --this.summonCool;
-        }
         if (this.tramplerCool > 0) {
             --this.tramplerCool;
         }
@@ -232,21 +276,92 @@ public class EnviokerServant extends SpellcasterIllagerServant {
         }
     }
 
-    class EnviokerAttackSpellGoal extends SpellcasterUseSpellGoal {
-        private final TargetingConditions vexCountTargeting = TargetingConditions.forNonCombat().range(16.0D)
-                .ignoreLineOfSight().ignoreInvisibilityTesting();
-
+    abstract class EnviokerFangSpellGoal extends SpellcasterUseSpellGoal {
         public boolean canUse() {
-            if (!super.canUse()) {
-                return false;
-            } else {
-                return EnviokerServant.this.getTarget() != null
-                        && EnviokerServant.this.hasLineOfSight(EnviokerServant.this.getTarget());
+            boolean flag = super.canUse() && EnviokerServant.this.getTarget() != null
+                    && EnviokerServant.this.hasLineOfSight(EnviokerServant.this.getTarget());
+            if (flag) {
+                LivingEntity livingentity = EnviokerServant.this.getTarget();
+                if (livingentity != null && livingentity.isAlive() && this.needsToBeClose()
+                        && EnviokerServant.this.distanceTo(livingentity) > this.distanceToCast()) {
+                    EnviokerServant.this.getNavigation().moveTo(livingentity, 1.0D);
+                    flag = false;
+                }
+            }
+            return flag;
+        }
+
+        public void start() {
+            EnviokerServant.this.getNavigation().stop();
+            super.start();
+        }
+
+        public void tick() {
+            --this.attackWarmupDelay;
+            if (this.attackWarmupDelay == 0) {
+                this.performSpellCasting();
+                EnviokerServant.this.playSound(ModSounds.MASTER_FANG_SUMMON.get(), 1.0F, 1.0F);
             }
         }
 
+        public void stop() {
+            super.stop();
+            this.nextAttackTickCount = EnviokerServant.this.tickCount + this.getCastingInterval();
+        }
+
+        public boolean needsToBeClose() {
+            return true;
+        }
+
+        public double distanceToCast() {
+            return 8.0D;
+        }
+
+        protected SoundEvent getSpellPrepareSound() {
+            return ModSounds.MASTER_FANG_TELEGRAPH.get();
+        }
+
+        protected IllagerServantSpell getSpell() {
+            return IllagerServantSpell.FANGS;
+        }
+    }
+
+    class EnviokerFangLineSpellGoal extends EnviokerFangSpellGoal {
+        protected int getCastWarmupTime() {
+            return 14;
+        }
+
         protected int getCastingTime() {
+            return 30;
+        }
+
+        protected int getCastingInterval() {
             return 40;
+        }
+
+        protected void performSpellCasting() {
+            LivingEntity livingentity = EnviokerServant.this.getTarget();
+            if (livingentity != null) {
+                if (FangArtItem.hasFangArt(EnviokerServant.this.getTrueOwner())) {
+                    FangArtFangs.spawnLine(EnviokerServant.this, livingentity.position());
+                } else {
+                    WandUtil.spawnFangLine(EnviokerServant.this, livingentity.position());
+                }
+            }
+        }
+    }
+
+    class EnviokerFangAroundTargetSpellGoal extends EnviokerFangSpellGoal {
+        public boolean needsToBeClose() {
+            return false;
+        }
+
+        protected int getCastWarmupTime() {
+            return 16;
+        }
+
+        protected int getCastingTime() {
+            return 46;
         }
 
         protected int getCastingInterval() {
@@ -255,102 +370,43 @@ public class EnviokerServant extends SpellcasterIllagerServant {
 
         protected void performSpellCasting() {
             LivingEntity livingentity = EnviokerServant.this.getTarget();
-            double d0 = Math.min(livingentity.getY(), EnviokerServant.this.getY());
-            double d1 = Math.max(livingentity.getY(), EnviokerServant.this.getY()) + 1.0D;
-            float f = (float) Mth.atan2(livingentity.getZ() - EnviokerServant.this.getZ(),
-                    livingentity.getX() - EnviokerServant.this.getX());
-            if (EnviokerServant.this.distanceToSqr(livingentity) < 9.0D) {
-                for (int i = 0; i < 5; ++i) {
-                    float f1 = f + (float) i * (float) Math.PI * 0.4F;
-                    this.createSpellEntity(EnviokerServant.this.getX() + (double) Mth.cos(f1) * 1.5D,
-                            EnviokerServant.this.getZ() + (double) Mth.sin(f1) * 1.5D, d0, d1, f1, 0);
-                }
-
-                for (int k = 0; k < 8; ++k) {
-                    float f2 = f + (float) k * (float) Math.PI * 2.0F / 8.0F + 1.2566371F;
-                    this.createSpellEntity(EnviokerServant.this.getX() + (double) Mth.cos(f2) * 2.5D,
-                            EnviokerServant.this.getZ() + (double) Mth.sin(f2) * 2.5D, d0, d1, f2, 3);
-                }
-
-                for (int k = 0; k < 11; ++k) {
-                    float f2 = f + (float) k * (float) Math.PI * 4.0F / 16.0F + 2.5133462F;
-                    this.createSpellEntity(EnviokerServant.this.getX() + (double) Mth.cos(f2) * 3.5D,
-                            EnviokerServant.this.getZ() + (double) Mth.sin(f2) * 3.5D, d0, d1, f2, 6);
-                }
-            } else {
-                float radius = 0.2F;
-                for (int l = 0; l < 32; ++l) {
-                    double d2 = 1.25D * (double) (l + 1);
-                    float fleft = f + radius;
-                    float fright = f - radius;
-                    this.createSpellEntity(EnviokerServant.this.getX() + (double) Mth.cos(f) * d2,
-                            EnviokerServant.this.getZ() + (double) Mth.sin(f) * d2, d0, d1, f, l);
-                    this.createSpellEntity(EnviokerServant.this.getX() + (double) Mth.cos(fleft) * d2,
-                            EnviokerServant.this.getZ() + (double) Mth.sin(fleft) * d2, d0, d1, fleft, l);
-                    this.createSpellEntity(EnviokerServant.this.getX() + (double) Mth.cos(fright) * d2,
-                            EnviokerServant.this.getZ() + (double) Mth.sin(fright) * d2, d0, d1, fright, l);
-                }
+            if (livingentity != null) {
+                WandUtil.spawnFangsAroundTarget(EnviokerServant.this, livingentity.position());
             }
+        }
+    }
 
+    class EnviokerFangSurroundSpellGoal extends EnviokerFangSpellGoal {
+        protected int getCastingTime() {
+            return 60;
         }
 
-        private void createSpellEntity(double p_190876_1_, double p_190876_3_, double p_190876_5_, double p_190876_7_,
-                float p_190876_9_, int p_190876_10_) {
-            BlockPos blockpos = BlockPos.containing(p_190876_1_, p_190876_7_, p_190876_3_);
-            boolean flag = false;
-            double d0 = 0.0D;
+        protected int getCastingInterval() {
+            return 160;
+        }
 
-            do {
-                BlockPos blockpos1 = blockpos.below();
-                net.minecraft.world.level.block.state.BlockState blockstate = EnviokerServant.this.level()
-                        .getBlockState(blockpos1);
-                if (blockstate.isFaceSturdy(EnviokerServant.this.level(), blockpos1, net.minecraft.core.Direction.UP)) {
-                    if (!EnviokerServant.this.level().isEmptyBlock(blockpos)) {
-                        net.minecraft.world.level.block.state.BlockState blockstate1 = EnviokerServant.this.level()
-                                .getBlockState(blockpos);
-                        VoxelShape voxelshape = blockstate1.getCollisionShape(EnviokerServant.this.level(), blockpos);
-                        if (!voxelshape.isEmpty()) {
-                            d0 = voxelshape.max(net.minecraft.core.Direction.Axis.Y);
-                        }
-                    }
-
-                    flag = true;
-                    break;
-                }
-
-                blockpos = blockpos.below();
-            } while (blockpos.getY() >= Mth.floor(p_190876_5_) - 1);
-
-            if (flag) {
-                EnviokerServant.this.level()
-                        .addFreshEntity(new com.Polarice3.Goety.common.entities.projectiles.Fangs(
-                                EnviokerServant.this.level(), p_190876_1_, (double) blockpos.getY() + d0, p_190876_3_,
-                                p_190876_9_, p_190876_10_, EnviokerServant.this));
+        protected void performSpellCasting() {
+            LivingEntity livingentity = EnviokerServant.this.getTarget();
+            if (livingentity != null) {
+                WandUtil.spawnFangRound(EnviokerServant.this, livingentity.position());
             }
-
-        }
-
-        protected SoundEvent getSpellPrepareSound() {
-            return SoundEvents.EVOKER_PREPARE_ATTACK;
-        }
-
-        protected IllagerServantSpell getSpell() {
-            return IllagerServantSpell.FANGS;
         }
     }
 
     class EnviokerSummonSpellGoal extends SpellcasterUseSpellGoal {
-        private final TargetingConditions vexCountTargeting = TargetingConditions.forNonCombat().range(16.0D)
-                .ignoreLineOfSight().ignoreInvisibilityTesting();
+        private final TargetingConditions tormentorTargeting = TargetingConditions.forNonCombat().range(16.0D)
+                .ignoreLineOfSight().ignoreInvisibilityTesting()
+                .selector(entity -> entity instanceof TormentorServant
+                        && MobUtil.areAllies(EnviokerServant.this, entity));
 
         public boolean canUse() {
             if (!super.canUse()) {
                 return false;
             } else {
-                int i = EnviokerServant.this.level().getNearbyEntities(TormentorServant.class, this.vexCountTargeting,
+                int i = EnviokerServant.this.level().getNearbyEntities(TormentorServant.class, this.tormentorTargeting,
                         EnviokerServant.this, EnviokerServant.this.getBoundingBox().inflate(16.0D)).size();
                 return EnviokerServant.this.getTarget() != null
-                        && i < 1 && EnviokerServant.this.summonCool <= 0
+                        && i < 1
                         && EnviokerServant.this.hasLineOfSight(EnviokerServant.this.getTarget());
             }
         }
@@ -380,7 +436,6 @@ public class EnviokerServant extends SpellcasterIllagerServant {
                 tormentorServant.setLimitedLife(20 * (30 + EnviokerServant.this.random.nextInt(90)));
                 serverlevel.addFreshEntityWithPassengers(tormentorServant);
             }
-            EnviokerServant.this.summonCool = MathHelper.secondsToTicks(30);
         }
 
         protected SoundEvent getSpellPrepareSound() {
@@ -397,8 +452,8 @@ public class EnviokerServant extends SpellcasterIllagerServant {
             if (!super.canUse()) {
                 return false;
             } else {
-                return EnviokerServant.this.getTarget() != null
-                        && EnviokerServant.this.level().getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL
+                return Config.allowEnviokerSword
+                        && EnviokerServant.this.getTarget() != null
                         && EnviokerServant.this.getMainHandItem()
                                 .getItem() instanceof net.minecraft.world.item.SwordItem
                         && EnviokerServant.this.hasLineOfSight(EnviokerServant.this.getTarget());

@@ -46,11 +46,46 @@ public class ModBlockEntities {
                                                                         ModBlocks.ENDERSENT_GENERATOR.get())
                                                         .build(null));
 
+        public static final RegistryObject<BlockEntityType<ProphetGeneratorBlockEntity>> PROPHET_GENERATOR_BLOCK_ENTITY = BLOCK_ENTITIES
+                        .register("prophet_generator_block_entity",
+                                        () -> BlockEntityType.Builder
+                                                        .of(ProphetGeneratorBlockEntity::new,
+                                                                        ModBlocks.PROPHET_GENERATOR.get())
+                                                        .build(null));
+
         public static final RegistryObject<BlockEntityType<RavagerHuntTriggerBlockEntity>> RAVAGER_HUNT_TRIGGER_BLOCK_ENTITY = BLOCK_ENTITIES
                         .register("ravager_hunt_trigger_block_entity",
                                         () -> BlockEntityType.Builder
                                                         .of(RavagerHuntTriggerBlockEntity::new,
                                                                         ModBlocks.RAVAGER_HUNT_TRIGGER.get())
+                                                        .build(null));
+
+        public static final RegistryObject<BlockEntityType<WraithNecromancerGeneratorBlockEntity>> WRAITH_NECROMANCER_GENERATOR_BLOCK_ENTITY = BLOCK_ENTITIES
+                        .register("wraith_necromancer_generator_block_entity",
+                                        () -> BlockEntityType.Builder
+                                                        .of(WraithNecromancerGeneratorBlockEntity::new,
+                                                                        ModBlocks.WRAITH_NECROMANCER_GENERATOR.get())
+                                                        .build(null));
+
+        public static final RegistryObject<BlockEntityType<DrownedNecromancerGeneratorBlockEntity>> DROWNED_NECROMANCER_GENERATOR_BLOCK_ENTITY = BLOCK_ENTITIES
+                        .register("drowned_necromancer_generator_block_entity",
+                                        () -> BlockEntityType.Builder
+                                                        .of(DrownedNecromancerGeneratorBlockEntity::new,
+                                                                        ModBlocks.DROWNED_NECROMANCER_GENERATOR.get())
+                                                        .build(null));
+
+        public static final RegistryObject<BlockEntityType<WildfireGeneratorBlockEntity>> WILDFIRE_GENERATOR_BLOCK_ENTITY = BLOCK_ENTITIES
+                        .register("wildfire_generator_block_entity",
+                                        () -> BlockEntityType.Builder
+                                                        .of(WildfireGeneratorBlockEntity::new,
+                                                                        ModBlocks.WILDFIRE_GENERATOR.get())
+                                                        .build(null));
+
+        public static final RegistryObject<BlockEntityType<EliteHuntTriggerBlockEntity>> ELITE_HUNT_TRIGGER_BLOCK_ENTITY = BLOCK_ENTITIES
+                        .register("elite_hunt_trigger_block_entity",
+                                        () -> BlockEntityType.Builder
+                                                        .of(EliteHuntTriggerBlockEntity::new,
+                                                                        ModBlocks.ELITE_HUNT_TRIGGER.get())
                                                         .build(null));
 
         public static final RegistryObject<BlockEntityType<PoisonousMushroomBlockEntity>> POISONOUS_MUSHROOM = BLOCK_ENTITIES
@@ -136,6 +171,13 @@ public class ModBlockEntities {
                                                                         ModBlocks.TOWER_KEEPER_STATUE.get())
                                                         .build(null));
 
+        public static final RegistryObject<BlockEntityType<ApostleStatueBlockEntity>> APOSTLE_STATUE = BLOCK_ENTITIES
+                        .register("apostle_statue",
+                                        () -> BlockEntityType.Builder
+                                                        .of(ApostleStatueBlockEntity::new,
+                                                                        ModBlocks.APOSTLE_STATUE.get())
+                                                        .build(null));
+
         public static final RegistryObject<BlockEntityType<CreeperStatueBlockEntity>> CREEPER_STATUE = BLOCK_ENTITIES
                         .register("creeper_statue",
                                         () -> BlockEntityType.Builder
@@ -169,5 +211,34 @@ public class ModBlockEntities {
                                         () -> BlockEntityType.Builder
                                                         .of(SpikeTrapBlockEntity::new,
                                                                         ModBlocks.SPIKE_TRAP_BLOCK.get())
+                                                        .build(null));
+
+        public static final RegistryObject<BlockEntityType<SoulBlastFurnaceBlockEntity>> SOUL_BLAST_FURNACE = BLOCK_ENTITIES
+                        .register("soul_blast_furnace",
+                                        () -> BlockEntityType.Builder
+                                                        .of(SoulBlastFurnaceBlockEntity::new,
+                                                                        ModBlocks.SOUL_BLAST_FURNACE.get())
+                                                        .build(null));
+
+        public static final RegistryObject<BlockEntityType<ThreatBannerBlockEntity>> THREAT_BANNER = BLOCK_ENTITIES
+                        .register("threat_banner",
+                                        () -> BlockEntityType.Builder
+                                                        .of(ThreatBannerBlockEntity::new,
+                                                                        ModBlocks.THREAT_BANNER.get(),
+                                                                        ModBlocks.WALL_THREAT_BANNER.get())
+                                                        .build(null));
+
+        public static final RegistryObject<BlockEntityType<HellFireTrapBlockEntity>> HELL_FIRE_TRAP = BLOCK_ENTITIES
+                        .register("hell_fire_trap",
+                                        () -> BlockEntityType.Builder
+                                                        .of(HellFireTrapBlockEntity::new,
+                                                                        ModBlocks.HELL_FIRE_TRAP.get())
+                                                        .build(null));
+
+        public static final RegistryObject<BlockEntityType<NetherReactorCoreBlockEntity>> NETHER_REACTOR_CORE = BLOCK_ENTITIES
+                        .register("nether_reactor_core",
+                                        () -> BlockEntityType.Builder
+                                                        .of(NetherReactorCoreBlockEntity::new,
+                                                                        ModBlocks.NETHER_REACTOR_CORE.get())
                                                         .build(null));
 }

@@ -1,6 +1,7 @@
 package com.k1sak1.goetyawaken.mixin;
 
 import com.Polarice3.Goety.common.entities.ally.SlimeServant;
+import com.k1sak1.goetyawaken.utils.JellyRibbonHelper;
 import com.k1sak1.goetyawaken.utils.SwellingPendantEnhancer;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,5 +43,10 @@ public class SlimeServantMixin {
                 SwellingPendantEnhancer.tryEnhance(self, owner);
             }
         }
+    }
+
+    @Inject(method = "jumpFromGround", at = @At("TAIL"))
+    private void goetyawaken$jellyRibbonJumpBoost(CallbackInfo ci) {
+        JellyRibbonHelper.applySlimeServantJumpBoost((SlimeServant) (Object) this);
     }
 }

@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 public class CreeperStatueRenderer implements BlockEntityRenderer<CreeperStatueBlockEntity> {
 
     private static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/statue_creeper_inactive.png");
+            "textures/entity/misc/statue/statue_creeper_inactive.png");
     private final StatueCreeperModel<?> model;
 
     public CreeperStatueRenderer(BlockEntityRendererProvider.Context pContext) {

@@ -1,0 +1,17 @@
+{
+  "name": "果冻丝带",
+  "icon": "goetyawaken:jelly_ribbon",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "史莱姆的身体柔软而富有弹性，无论怎样摔打都安然无恙。受此启发制成的果冻丝带能让佩戴者跳得更高，在高速坠落或撞上方块时弹开，并大幅降低受到的撞击伤害和摔落伤害，发射的法术弹射物也充满弹性；佩戴者的史莱姆仆从也会免疫摔落伤害，还能跳得更高。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:jelly_ribbon",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:jelly_ribbon":0}
+}

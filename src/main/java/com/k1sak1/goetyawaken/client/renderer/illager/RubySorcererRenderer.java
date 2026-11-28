@@ -79,7 +79,7 @@ public class RubySorcererRenderer<T extends RubySorcerer> extends MobRenderer<T,
                     map.put(3, Goety.location("textures/entity/illagers/sorcerer/level_3.png"));
                     map.put(4, Goety.location("textures/entity/illagers/sorcerer/level_4.png"));
                     map.put(5, Goety.location("textures/entity/illagers/sorcerer/level_5.png"));
-                    map.put(6, GoetyAwaken.location("textures/entity/illager/level_6.png"));
+                    map.put(6, GoetyAwaken.location("textures/entity/mob/illager/sorcerer/level_6.png"));
                 });
 
         public CastLevelLayer(RenderLayerParent<T, M> p_i50919_1_) {

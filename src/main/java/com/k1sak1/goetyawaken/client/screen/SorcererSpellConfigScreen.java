@@ -4,7 +4,7 @@ import com.k1sak1.goetyawaken.common.magic.sorcerer.SorcererSpellConfig;
 import com.k1sak1.goetyawaken.common.magic.sorcerer.SorcererSpellEntry;
 import com.k1sak1.goetyawaken.common.network.ModNetwork;
 import com.k1sak1.goetyawaken.common.network.server.SSaveSpellConfigPacket;
-import com.k1sak1.goetyawaken.integration.pinyin.PinyinIntegration;
+import com.k1sak1.goetyawaken.common.compat.pinyin.PinyinIntegration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;

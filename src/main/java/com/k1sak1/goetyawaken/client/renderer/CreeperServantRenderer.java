@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 
 public class CreeperServantRenderer extends MobRenderer<CreeperServant, CreeperServantModel> {
     private static final ResourceLocation CREEPER_SERVANT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/creeper_servant.png");
+            "textures/entity/mob/wild/creeper/creeper_servant.png");
     private static final ResourceLocation POWERED_TEXTURE = new ResourceLocation(
             "textures/entity/creeper/creeper_armor.png");
 

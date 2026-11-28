@@ -1,0 +1,22 @@
+{
+  "name": "Transfiguration Focus",
+  "icon": "goetyawaken:transfiguration_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "To the Void, location is something very easily manipulated. Insert the focus into a wand held in your main hand, then left-click a mob within the focus's range and in clear line of sight to mark it; you can mark up to two mobs this way. Left-clicking the same mob again removes your mark from it, and right-clicking while sneaking removes all marks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "When cast: $(li)If no mobs are marked and you are not pointing at any mob, the caster teleports to where they are looking. $(li)If no mobs are marked and you are pointing at a target mob, the caster swaps positions with that target. $(li)If one mob is marked, the caster swaps positions with it. $(li)If two mobs are marked, they swap positions with each other."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:transfiguration_focus"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:transfiguration_focus": 2
+  }
+}

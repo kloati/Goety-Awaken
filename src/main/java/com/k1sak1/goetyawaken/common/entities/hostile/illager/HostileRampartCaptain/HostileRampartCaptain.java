@@ -54,12 +54,15 @@ import net.minecraft.world.item.ItemStack;
 import com.Polarice3.Goety.common.items.ModItems;
 import com.Polarice3.Goety.common.items.curios.OminousCharmItem;
 import com.Polarice3.Goety.common.network.ModServerBossInfo;
+import com.k1sak1.goetyawaken.GoetyAwaken;
 import com.Polarice3.Goety.config.MobsConfig;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class HostileRampartCaptain extends HuntingIllagerEntity implements ICustomAttributes {
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(
@@ -171,6 +174,13 @@ public class HostileRampartCaptain extends HuntingIllagerEntity implements ICust
         }
         if (this.bossInfo != null) {
             this.bossInfo.addPlayer(player);
+        GoetyAwaken.PROXY.addBossBar(this.bossInfo.getId(), this);
+        if (this.getServer() != null) {
+            GoetyAwaken.network.sendTo(player,
+                    new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                            this.bossInfo.getId(), this, false,
+                            com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_RAMPART_CAPTAIN));
+        }
         }
     }
 
@@ -182,6 +192,13 @@ public class HostileRampartCaptain extends HuntingIllagerEntity implements ICust
         }
         if (this.bossInfo != null) {
             this.bossInfo.removePlayer(player);
+GoetyAwaken.PROXY.removeBossBar(this.bossInfo.getId(), this);
+if (this.getServer() != null) {
+    GoetyAwaken.network.sendTo(player,
+            new com.k1sak1.goetyawaken.common.network.server.SBossBarPacket(
+                    this.bossInfo.getId(), this, true,
+                    com.k1sak1.goetyawaken.common.network.server.SBossBarPacket.RENDER_TYPE_RAMPART_CAPTAIN));
+}
         }
     }
 
@@ -193,6 +210,10 @@ public class HostileRampartCaptain extends HuntingIllagerEntity implements ICust
         this.populateDefaultEquipmentSlots(randomsource, p_34089_);
         this.populateDefaultEquipmentEnchantments(randomsource, p_34089_);
         return spawngroupdata;
+    }
+
+    public boolean canPickUpLoot() {
+        return false;
     }
 
     protected SoundEvent getAmbientSound() {
@@ -480,6 +501,7 @@ public class HostileRampartCaptain extends HuntingIllagerEntity implements ICust
         }
     }
 
+    @OnlyIn(Dist.CLIENT)
     private static void stopAnimationIfFinished(AnimationState state, AnimationDefinition anim) {
         if (state.isStarted() && state.getAccumulatedTime() >= (long) (anim.lengthInSeconds() * 1000.0F)) {
             state.stop();

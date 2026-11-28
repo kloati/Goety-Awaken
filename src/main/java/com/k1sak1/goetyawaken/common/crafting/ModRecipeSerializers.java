@@ -40,6 +40,9 @@ public class ModRecipeSerializers {
                         .register("grimoire_affix",
                                         () -> new SimpleCraftingRecipeSerializer<>(GrimoireAffixRecipe::new));
 
+        public static final RegistryObject<RecipeSerializer<CatalystShapedRecipe>> CATALYST_SHAPED_RECIPE = RECIPE_SERIALIZERS
+                        .register("catalyst_shaped", CatalystShapedRecipe.Serializer::new);
+
         static <T extends Recipe<?>> RegistryObject<RecipeType<T>> register(final String id) {
                 return RECIPE_TYPES.register(id, () -> new RecipeType<T>() {
                         public String toString() {

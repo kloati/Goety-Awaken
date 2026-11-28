@@ -12,8 +12,11 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
 
 import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+
+import java.util.EnumSet;
 
 public class CorruptedSlime extends SlimeServant implements RangedAttackMob {
 
@@ -35,6 +38,10 @@ public class CorruptedSlime extends SlimeServant implements RangedAttackMob {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new ModRangedAttackGoal<>(this, 1.0D, 20, 60, 15.0F) {
+            {
+                this.setFlags(EnumSet.noneOf(Goal.Flag.class));
+            }
+
             @Override
             public boolean canUse() {
                 LivingEntity livingentity = CorruptedSlime.this.getTarget();
@@ -65,7 +72,7 @@ public class CorruptedSlime extends SlimeServant implements RangedAttackMob {
 
     @Override
     public void setSize(int size, boolean pResetHealth) {
-        int clampedSize = Math.max(size, 2);
+        int clampedSize = Math.max(size, 1);
         super.setSize(clampedSize, pResetHealth);
     }
 

@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 public class CaerbannogRabbitServantRenderer
         extends MobRenderer<CaerbannogRabbitServant, CaerbannogRabbitServantModel> {
     private static final ResourceLocation CAERBANNOG_RABBIT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/caerbannog_rabbit_servant.png");
+            "textures/entity/mob/wild/caerbannog_rabbit/caerbannog_rabbit_servant.png");
 
     public CaerbannogRabbitServantRenderer(EntityRendererProvider.Context context) {
         super(context,

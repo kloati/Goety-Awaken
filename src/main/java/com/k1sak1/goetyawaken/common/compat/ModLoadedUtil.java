@@ -9,6 +9,10 @@ public class ModLoadedUtil {
     public static final String GOETY_CATACLYSM = "goety_cataclysm";
     public static final String TAKES_A_PILLAGE = "takesapillage";
     public static final String DEEPER_DARKER = "deeperdarker";
+    public static final String IMITATOR = "imitator";
+    public static final String IMMERSIVE_ENGINEERING = "immersiveengineering";
+    public static final String HUNTERS_RETURN = "hunters_return";
+    public static final String FARMERS_DELIGHT = "farmersdelight";
 
     public static boolean isModLoaded(String modid) {
         return ModList.get() != null && ModList.get().getModContainerById(modid).isPresent();

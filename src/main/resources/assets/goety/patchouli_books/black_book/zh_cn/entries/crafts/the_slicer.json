@@ -1,0 +1,17 @@
+{
+  "name": "穿刺者",
+  "icon": "goetyawaken:the_slicer",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "灾厄村民恶作剧般的智慧之作。它射出的弩矢能穿透敌人，迅捷的装填令敌人在反应过来之前便已中箭。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:the_slicer",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:the_slicer":0}
+}

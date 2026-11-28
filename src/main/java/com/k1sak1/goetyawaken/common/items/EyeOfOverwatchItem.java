@@ -1,6 +1,6 @@
 package com.k1sak1.goetyawaken.common.items;
 
-import com.k1sak1.goetyawaken.common.entities.item.EyeOfOverwatchItemEntity;
+import com.k1sak1.goetyawaken.common.entities.util.EyeOfOverwatchItemEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;

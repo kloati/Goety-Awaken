@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 public class TowerGuardGlowLayer<T extends LivingEntity> extends RenderLayer<T, TowerGuardModel<T>> {
     private static final ResourceLocation GLOW_TEXTURE = GoetyAwaken
-            .location("textures/entity/illager/tower_guard_glow.png");
+            .location("textures/entity/mob/illager/tower_guard/tower_guard_glow.png");
 
     public TowerGuardGlowLayer(RenderLayerParent<T, TowerGuardModel<T>> parent) {
         super(parent);

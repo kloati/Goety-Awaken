@@ -17,7 +17,7 @@ import com.Polarice3.Goety.common.items.brew.BrewItem;
 
 public class CroneServantRenderer extends MobRenderer<CroneServant, CroneServantModel<CroneServant>> {
     private static final ResourceLocation CRONE_SERVANT = new ResourceLocation("goetyawaken",
-            "textures/entity/illager/crone_servant.png");
+            "textures/entity/mob/illager/crone/crone_servant.png");
 
     public CroneServantRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn,

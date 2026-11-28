@@ -4,6 +4,7 @@ import com.Polarice3.Goety.api.magic.GolemType;
 import com.Polarice3.Goety.api.magic.IMold;
 import com.Polarice3.Goety.common.blocks.ModBlocks;
 import com.k1sak1.goetyawaken.common.magic.construct.PaleGolemMold;
+import com.k1sak1.goetyawaken.common.magic.construct.SnowGolemMold;
 import com.k1sak1.goetyawaken.common.magic.construct.ShulkerMold;
 import com.k1sak1.goetyawaken.common.magic.construct.MooshroomGiantMold;
 import net.minecraft.world.level.block.Blocks;
@@ -30,6 +31,8 @@ public class GolemTypeHelper {
                 BlockState paleSteelBlockState = ModBlocks.PALE_STEEL_BLOCK.get().defaultBlockState();
                 PaleGolemMold paleGolemMold = new PaleGolemMold();
                 enhancedGolemList.put(paleSteelBlockState, paleGolemMold);
+                enhancedGolemList.put(Blocks.POWDER_SNOW.defaultBlockState(), new SnowGolemMold());
+                enhancedGolemList.put(Blocks.SNOW_BLOCK.defaultBlockState(), new SnowGolemMold());
                 enhancedGolemList.put(Blocks.SHULKER_BOX.defaultBlockState(), new ShulkerMold());
                 enhancedGolemList.put(Blocks.WHITE_SHULKER_BOX.defaultBlockState(), new ShulkerMold());
                 enhancedGolemList.put(Blocks.ORANGE_SHULKER_BOX.defaultBlockState(), new ShulkerMold());
@@ -48,7 +51,7 @@ public class GolemTypeHelper {
                 enhancedGolemList.put(Blocks.RED_SHULKER_BOX.defaultBlockState(), new ShulkerMold());
                 enhancedGolemList.put(Blocks.BLACK_SHULKER_BOX.defaultBlockState(), new ShulkerMold());
                 enhancedGolemList.put(
-                        com.k1sak1.goetyawaken.common.blocks.ModBlocks.SOUL_SAPPHIRE_BLOCK.get().defaultBlockState(),
+                        ModBlocks.MONSTROUS_CORE.get().defaultBlockState(),
                         new MooshroomGiantMold());
 
                 initialized = true;

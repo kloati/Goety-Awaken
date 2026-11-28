@@ -31,8 +31,10 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import com.Polarice3.Goety.config.AttributesConfig;
+import com.Polarice3.Goety.utils.CuriosFinder;
 import com.Polarice3.Goety.utils.MobUtil;
 import com.Polarice3.Goety.init.ModSounds;
+import com.k1sak1.goetyawaken.common.entities.ally.undead.BoundMinister;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.TamableAnimal;
@@ -313,8 +315,27 @@ public class MinisterServant extends SpellcasterIllagerServant implements Ranged
                         MathHelper.minecraftDayToTicks(MobsConfig.IllagerAssaultRestMinister.get()));
             }
         }
+        boolean converted = false;
+        if (!this.level().isClientSide) {
+            if (this.getIdol() == null) {
+                if (this.getTrueOwner() != null) {
+                    if (CuriosFinder.hasNamelessSet(this.getTrueOwner())) {
+                        BoundMinister boundMinister = this.convertTo(
+                                com.k1sak1.goetyawaken.common.entities.ModEntityType.BOUND_MINISTER.get(), true);
+                        if (boundMinister != null) {
+                            boundMinister.setTrueOwner(this.getTrueOwner());
+                            net.minecraftforge.event.ForgeEventFactory.onLivingConvert(this, boundMinister);
+                            if (!this.isSilent()) {
+                                this.level().levelEvent((Player) null, 1026, this.blockPosition(), 0);
+                            }
+                            converted = true;
+                        }
+                    }
+                }
+            }
+        }
         super.die(p_21014_);
-        if (this.isDeadOrDying() && !this.canRevive(p_21014_) && !this.level().isClientSide) {
+        if (this.isDeadOrDying() && !this.canRevive(p_21014_) && !this.level().isClientSide && !converted) {
             this.level().broadcastEntityEvent(this, (byte) 10);
             this.deathRotation = this.getYRot();
             ItemStack ominousOrbStack = new ItemStack(com.Polarice3.Goety.common.items.ModItems.OMINOUS_ORB.get());

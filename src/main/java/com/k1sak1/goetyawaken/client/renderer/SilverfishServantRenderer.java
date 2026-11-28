@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class SilverfishServantRenderer extends MobRenderer<SilverfishServant, SilverfishServantModel> {
     private static final ResourceLocation SILVERFISH_SERVANT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/silverfish_servant.png");
+            "textures/entity/mob/wild/silverfish/silverfish_servant.png");
 
     public SilverfishServantRenderer(EntityRendererProvider.Context context) {
         super(context, new SilverfishServantModel(context.bakeLayer(ClientEventHandler.SILVERFISH_SERVANT_LAYER)),

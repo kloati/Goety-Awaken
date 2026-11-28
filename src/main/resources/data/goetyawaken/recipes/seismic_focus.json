@@ -1,0 +1,39 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:barricade_focus"
+  },
+  "craftType": "geoturgy",
+  "soulCost": 32,
+  "duration": 30,
+  "ingredients": [
+    {
+      "item": "goety:quaking_focus"
+    },
+    {
+      "item": "goety:earth_punch_focus"
+    },
+    {
+      "item": "goety:mystic_core"
+    },
+    {
+      "item": "goety:animation_core"
+    },
+    {
+      "item": "minecraft:amethyst_cluster"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "tag": "minecraft:stone_bricks"
+    },
+    {
+      "tag": "minecraft:stone_bricks"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:seismic_focus"
+  }
+}

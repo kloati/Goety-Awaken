@@ -1,0 +1,17 @@
+{
+  "name": "突击手仆从",
+  "icon": "minecraft:iron_axe",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:takesapillage_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "突击手是天生的破门者。他们抡起铁斧冲在最前，撞开木门、翻过矮墙，把敌人的阵线搅得七零八落。"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:skirmisher_servant",
+      "text": "将新刌民带到备有旗帜、木板、石墙与熔炉的不祥火炬旁，即可训练为突击手仆从。$(br)$(9)需要安装 It Takes a Pillage 模组"
+    }
+  ]
+}

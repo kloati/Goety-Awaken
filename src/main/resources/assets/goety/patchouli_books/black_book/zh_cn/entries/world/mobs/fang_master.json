@@ -1,0 +1,20 @@
+{
+  "name": "尖牙主宰",
+  "icon": "goetyawaken:fang_essence",
+  "category": "goety:world/enemies",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "他原本只是一位恶妒者。对尖牙痴迷到近乎病态让他将自己的天赋几乎全用在了尖牙法术的研究中——他因而掌握了多种尖牙法术。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在与他的战斗中，“地板是尖牙”是毫不夸张的描述。但不要以为飞在天上就能高枕无忧——他在沉迷于尖牙之前，还曾是唤魔者和恶妒者。他会使唤恼鬼（有时是折磨）去攻击他的敌人，也会化魔法为飞剑发射出去，甚至还掌握了一种能脱离地面的尖牙！"
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:fang_master",
+      "text": "尖牙的大师"
+    }
+  ]
+}

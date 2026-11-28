@@ -1,0 +1,18 @@
+{
+  "name": "流火箭雨聚晶",
+  "icon": "goetyawaken:firestream_arrow_rain_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "在你目视之处召来一阵燃烧的箭雨。提升半径或持续时间的附魔会让箭雨覆盖更广、持续更久；使用$(l:crafts/staff/nether_staff)下界魔杖$()施法时，其范围、伤害与持续时间都会提升。"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:firestream_arrow_rain_focus"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:firestream_arrow_rain_focus": 1
+  }
+}

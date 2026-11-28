@@ -1,6 +1,7 @@
 package com.k1sak1.goetyawaken.common.entities.ally;
 
 import com.k1sak1.goetyawaken.config.AttributesConfig;
+import com.k1sak1.goetyawaken.common.entities.neutral.AbstractCreeperServant;
 import com.Polarice3.Goety.client.particles.SphereExplodeParticleOption;
 import com.Polarice3.Goety.utils.BlockFinder;
 import com.Polarice3.Goety.utils.ColorUtil;

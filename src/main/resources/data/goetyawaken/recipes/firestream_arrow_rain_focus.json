@@ -1,0 +1,33 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:arrow_rain_focus"
+  },
+  "craftType": "expert_nether",
+  "soulCost": 50,
+  "duration": 10,
+  "ingredients": [
+    {
+      "item": "goetyawaken:unholy_shard"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:lava_bucket"
+    },
+    {
+      "item": "minecraft:fire_charge"
+    },
+    {
+      "item": "goetyawaken:firestream_arrow"
+    },
+    {
+      "item": "goetyawaken:firestream_arrow"
+    }
+  ],
+  "result": {
+    "item": "goetyawaken:firestream_arrow_rain_focus"
+  }
+}

@@ -2,6 +2,7 @@ package com.k1sak1.goetyawaken.common.magic;
 
 import com.Polarice3.Goety.api.magic.IMold;
 import com.k1sak1.goetyawaken.common.magic.construct.PaleGolemMold;
+import com.k1sak1.goetyawaken.common.magic.construct.SnowGolemMold;
 import com.k1sak1.goetyawaken.common.magic.construct.ShulkerMold;
 import com.k1sak1.goetyawaken.common.magic.construct.MooshroomGiantMold;
 import com.Polarice3.Goety.common.blocks.ModBlocks;
@@ -21,6 +22,8 @@ public class GolemTypeRegistry {
     public static void init(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             additionalGolemTypes.put(ModBlocks.PALE_STEEL_BLOCK.get().defaultBlockState(), new PaleGolemMold());
+            additionalGolemTypes.put(Blocks.POWDER_SNOW.defaultBlockState(), new SnowGolemMold());
+            additionalGolemTypes.put(Blocks.SNOW_BLOCK.defaultBlockState(), new SnowGolemMold());
             additionalGolemTypes.put(Blocks.SHULKER_BOX.defaultBlockState(), new ShulkerMold());
             additionalGolemTypes.put(Blocks.WHITE_SHULKER_BOX.defaultBlockState(), new ShulkerMold());
             additionalGolemTypes.put(Blocks.ORANGE_SHULKER_BOX.defaultBlockState(), new ShulkerMold());
@@ -39,7 +42,7 @@ public class GolemTypeRegistry {
             additionalGolemTypes.put(Blocks.RED_SHULKER_BOX.defaultBlockState(), new ShulkerMold());
             additionalGolemTypes.put(Blocks.BLACK_SHULKER_BOX.defaultBlockState(), new ShulkerMold());
             additionalGolemTypes.put(
-                    com.k1sak1.goetyawaken.common.blocks.ModBlocks.SOUL_SAPPHIRE_BLOCK.get().defaultBlockState(),
+                    ModBlocks.MONSTROUS_CORE.get().defaultBlockState(),
                     new MooshroomGiantMold());
         });
     }

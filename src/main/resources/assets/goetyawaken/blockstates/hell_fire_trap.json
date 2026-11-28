@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "goetyawaken:block/hell_fire_trap"
+    },
+    "powered=true": {
+      "model": "goetyawaken:block/hell_fire_trap_powered"
+    }
+  }
+}

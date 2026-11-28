@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 public class GargoyleStatueRenderer implements BlockEntityRenderer<GargoyleStatueBlockEntity> {
 
     private static final ResourceLocation TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/gargoyle_statue.png");
+            "textures/entity/misc/statue/gargoyle_statue.png");
     private final GargoyleStatueModel<?> model;
 
     public GargoyleStatueRenderer(BlockEntityRendererProvider.Context pContext) {

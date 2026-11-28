@@ -9,6 +9,28 @@
     "goetyawaken:arch_illusioner_servant",
     "goetyawaken:wraith_necromancer_servant",
     "goetyawaken:parched_necromancer_servant",
-    "goetyawaken:skull_lord_servant"
+    "goetyawaken:skull_lord_servant",
+    "goetyawaken:rampart_captain",
+    "goetyawaken:plaguewhale_slab_servant",
+    "goetyawaken:tower_witch_servant",
+    "goetyawaken:fang_master_servant",
+    "goetyawaken:bound_fang_master",
+    "goetyawaken:prophet_servant",
+    {
+      "id": "goetyawaken:stalker_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:shriek_worm_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:swampjaw_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:bellringer_servant",
+      "required": false
+    }
   ]
 }

@@ -16,9 +16,9 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class ParchedNecromancerServantRenderer
         extends MobRenderer<ParchedNecromancerServant, ParchedNecromancerModel<ParchedNecromancerServant>> {
     private static final ResourceLocation PARCHED_NECROMANCER_SERVANT_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/necromancer/parched_necromancer_servant.png");
+            "textures/entity/mob/undead/necromancer/parched_necromancer_servant.png");
     private static final ResourceLocation PARCHED_NECROMANCER_GLOW_TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/undead/necromancer/parched_necromancer_glow.png");
+            "textures/entity/mob/undead/necromancer/parched_necromancer_glow.png");
 
     public ParchedNecromancerServantRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn,

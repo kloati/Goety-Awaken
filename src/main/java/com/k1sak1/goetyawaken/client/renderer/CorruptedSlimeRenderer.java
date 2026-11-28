@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 public class CorruptedSlimeRenderer extends
         MobRenderer<CorruptedSlime, SlimeModel<CorruptedSlime>> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("goetyawaken",
-            "textures/entity/slimepurple.png");
+            "textures/entity/mob/wild/slime/slimepurple.png");
 
     public CorruptedSlimeRenderer(EntityRendererProvider.Context pContext) {
         super(pContext,

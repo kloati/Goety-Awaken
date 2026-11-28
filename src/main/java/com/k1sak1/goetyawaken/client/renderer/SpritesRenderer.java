@@ -38,7 +38,7 @@ public class SpritesRenderer extends EntityRenderer<Sprites> {
             return Goety.location("textures/entity/servants/sprite_core.png");
         }
         String variantName = entity.getVariantName();
-        return GoetyAwaken.location("textures/entity/sprites/sprite_core_" + variantName + ".png");
+        return GoetyAwaken.location("textures/entity/mob/other/sprites/sprite_core_" + variantName + ".png");
     }
 
     private RenderType getRenderType(Sprites entity) {

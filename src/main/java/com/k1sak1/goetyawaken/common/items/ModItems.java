@@ -5,6 +5,7 @@ import com.k1sak1.goetyawaken.common.blocks.ModBlocks;
 import com.k1sak1.goetyawaken.client.renderer.block.NamelessChestISTER;
 import com.k1sak1.goetyawaken.common.entities.ModEntityType;
 import com.k1sak1.goetyawaken.common.items.armor.ChampionArmorItem;
+import com.k1sak1.goetyawaken.common.items.armor.IllagerArmorSetItem;
 import com.k1sak1.goetyawaken.common.items.armor.MushroomHatItem;
 import com.k1sak1.goetyawaken.common.items.magic.GrimoireItem;
 import com.k1sak1.goetyawaken.common.items.magic.ShulkerMissileFocus;
@@ -14,20 +15,27 @@ import com.k1sak1.goetyawaken.common.items.curios.AssassinGloveItem;
 import com.k1sak1.goetyawaken.common.items.curios.GatlingCharmItem;
 import com.k1sak1.goetyawaken.common.items.curios.DetonationRingItem;
 import com.k1sak1.goetyawaken.common.items.curios.SwellingPendantItem;
+import com.k1sak1.goetyawaken.common.items.curios.JellyRibbonItem;
+import com.k1sak1.goetyawaken.common.items.curios.FangArtItem;
+import com.k1sak1.goetyawaken.common.items.curios.RenownCharmItem;
 import com.k1sak1.goetyawaken.common.items.magic.CreeperFocus;
 import com.k1sak1.goetyawaken.common.items.magic.StareFocus;
+import com.k1sak1.goetyawaken.common.items.magic.TransfigurationFocus;
 import com.k1sak1.goetyawaken.common.items.magic.TormentFocus;
 import com.k1sak1.goetyawaken.common.items.magic.InfestationFocus;
 import com.k1sak1.goetyawaken.common.items.magic.KillerFocus;
-import com.k1sak1.goetyawaken.common.items.SorcererSpellConfigItem;
 import com.k1sak1.goetyawaken.common.items.magic.WololoFocus;
 import com.k1sak1.goetyawaken.common.items.magic.AgonyFocus;
 import com.k1sak1.goetyawaken.common.items.magic.BloodRainFocus;
+import com.k1sak1.goetyawaken.common.items.magic.GhostHavocFocus;
+import com.k1sak1.goetyawaken.common.items.magic.RockLaunchFocus;
 import com.k1sak1.goetyawaken.common.items.magic.MushroomMissileFocus;
+import com.k1sak1.goetyawaken.common.items.magic.ScatterBombFocus;
 import com.k1sak1.goetyawaken.common.items.magic.ChampionFocus;
 import com.k1sak1.goetyawaken.common.items.magic.DesertPlaguesFocus;
 import com.k1sak1.goetyawaken.common.items.magic.DeathRayFocus;
 import com.k1sak1.goetyawaken.common.items.magic.HeavenRiftFocus;
+import com.k1sak1.goetyawaken.common.items.magic.OblivionGaleFocus;
 import com.k1sak1.goetyawaken.common.items.magic.MarbleFocus;
 import com.k1sak1.goetyawaken.common.items.magic.AccessFocus;
 import com.k1sak1.goetyawaken.common.items.magic.ChasingFlameFocus;
@@ -35,8 +43,15 @@ import com.k1sak1.goetyawaken.common.items.magic.FireballFeastFocus;
 import com.k1sak1.goetyawaken.common.items.magic.GreatMeteorFocus;
 import com.k1sak1.goetyawaken.common.items.magic.BurningShieldFocus;
 import com.k1sak1.goetyawaken.common.items.magic.MooshroomFocus;
+import com.k1sak1.goetyawaken.common.items.magic.SeismicFocus;
+import com.k1sak1.goetyawaken.common.items.magic.FirestreamArrowRainFocus;
+import com.k1sak1.goetyawaken.common.items.magic.RiftEyeFocus;
+import com.k1sak1.goetyawaken.common.items.magic.FangTrapFocus;
+import com.k1sak1.goetyawaken.common.items.magic.SerpentineFangFocus;
+import com.k1sak1.goetyawaken.common.items.magic.BitingVortexFocus;
 import com.k1sak1.goetyawaken.init.ModSounds;
 import com.k1sak1.goetyawaken.common.items.block.OminousPaintingItem;
+import com.k1sak1.goetyawaken.common.items.block.HellFireTrapItem;
 import com.k1sak1.goetyawaken.common.items.food.No1337CandyItem;
 import com.k1sak1.goetyawaken.common.items.food.PulsePieItem;
 import net.minecraft.world.item.BlockItem;
@@ -53,6 +68,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class ModItems {
         public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS,
@@ -83,6 +100,23 @@ public class ModItems {
         public static final RegistryObject<Item> HARP_CROSSBOW = ITEMS.register("harp_crossbow",
                         () -> new HarpCrossbowItem());
 
+        public static final RegistryObject<Item> DOUBLE_AXE = ITEMS.register("double_axe",
+                        () -> new DoubleAxeItem());
+
+        public static final RegistryObject<Item> THE_SLICER = ITEMS.register("the_slicer",
+                        () -> new SlicerCrossbowItem());
+
+        public static final RegistryObject<Item> PILLAGER_ARMOR_SET = ITEMS.register("pillager_armor_set",
+                        () -> new IllagerArmorSetItem(IllagerArmorSetItem.Type.PILLAGER));
+
+        public static final RegistryObject<Item> VINDICATOR_ARMOR_SET = ITEMS.register("vindicator_armor_set",
+                        () -> new IllagerArmorSetItem(IllagerArmorSetItem.Type.VINDICATOR));
+
+        public static final RegistryObject<Item> CRUSHER_ARMOR_SET = ITEMS.register("crusher_armor_set",
+                        () -> new IllagerArmorSetItem(IllagerArmorSetItem.Type.CRUSHER));
+
+        public static final RegistryObject<Item> MOUNTAINEER_ARMOR_SET = ITEMS.register("mountaineer_armor_set",
+                        () -> new IllagerArmorSetItem(IllagerArmorSetItem.Type.MOUNTAINEER));
         public static final RegistryObject<Item> GRAVE_BANE = ITEMS.register("grave_bane",
                         () -> new GraveBaneSwordItem());
 
@@ -227,6 +261,12 @@ public class ModItems {
         public static final RegistryObject<Item> DETONATION_RING = ITEMS.register("detonation_ring",
                         () -> new DetonationRingItem());
 
+        public static final RegistryObject<Item> JELLY_RIBBON = ITEMS.register("jelly_ribbon",
+                        () -> new JellyRibbonItem());
+
+        public static final RegistryObject<Item> RENOWN_CHARM = ITEMS.register("renown_charm",
+                        () -> new RenownCharmItem());
+
         public static final RegistryObject<Item> GLOWING_EMBER = ITEMS.register("glowing_ember",
                         () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)
                                         .stacksTo(64).fireResistant()));
@@ -267,6 +307,9 @@ public class ModItems {
 
         public static final RegistryObject<Item> DARK_SOUL_CANDLE = ITEMS.register("dark_soul_candle",
                         () -> new BlockItem(ModBlocks.DARK_SOUL_CANDLE.get(), new Item.Properties()));
+
+        public static final RegistryObject<Item> SOUL_BLAST_FURNACE = ITEMS.register("soul_blast_furnace",
+                        () -> new BlockItem(ModBlocks.SOUL_BLAST_FURNACE.get(), new Item.Properties()));
 
         public static final RegistryObject<Item> MUSHROOM_COATED_ALLOY_BLOCK = ITEMS.register(
                         "mushroom_coated_alloy_block",
@@ -374,6 +417,12 @@ public class ModItems {
         public static final RegistryObject<Item> MUSIC_DISC_FLURRY = ITEMS.register("music_disc_flurry",
                         () -> MusicDiscFlurry.create(ModSounds.RAMPART_CAPTAIN_FIGHT));
 
+        public static final RegistryObject<Item> MUSIC_DISC_METALUNA = ITEMS.register("music_disc_metaluna",
+                        () -> MusicDiscMetaluna.create(ModSounds.MUSIC_DISC_METALUNA));
+
+        public static final RegistryObject<Item> MUSIC_DISC_OVES_EVOCANS = ITEMS.register("music_disc_oves_evocans",
+                        () -> MusicDiscOvesEvocans.create(ModSounds.FANG_MASTER_FIGHT));
+
         public static final RegistryObject<Item> SHULKER_MISSILE_FOCUS = ITEMS.register("shulker_missile_focus",
                         () -> new ShulkerMissileFocus());
 
@@ -382,6 +431,9 @@ public class ModItems {
 
         public static final RegistryObject<Item> STARE_FOCUS = ITEMS.register("stare_focus",
                         () -> new StareFocus());
+
+        public static final RegistryObject<Item> TRANSFIGURATION_FOCUS = ITEMS.register("transfiguration_focus",
+                        () -> new TransfigurationFocus());
 
         public static final RegistryObject<Item> TORMENT_FOCUS = ITEMS.register("torment_focus",
                         () -> new TormentFocus());
@@ -401,8 +453,17 @@ public class ModItems {
         public static final RegistryObject<Item> AGONY_FOCUS = ITEMS.register("agony_focus",
                         () -> new AgonyFocus());
 
+        public static final RegistryObject<Item> GHOST_HAVOC_FOCUS = ITEMS.register("ghost_havoc_focus",
+                        () -> new GhostHavocFocus());
+
+        public static final RegistryObject<Item> ROCK_LAUNCH_FOCUS = ITEMS.register("rock_launch_focus",
+                        () -> new RockLaunchFocus());
+
         public static final RegistryObject<Item> MUSHROOM_MISSILE_FOCUS = ITEMS.register("mushroom_missile_focus",
                         () -> new MushroomMissileFocus());
+
+        public static final RegistryObject<Item> SCATTER_BOMB_FOCUS = ITEMS.register("scatter_bomb_focus",
+                        () -> new ScatterBombFocus());
 
         public static final RegistryObject<Item> DESERT_PLAGUES_FOCUS = ITEMS.register("desert_plagues_focus",
                         () -> new DesertPlaguesFocus());
@@ -412,6 +473,9 @@ public class ModItems {
 
         public static final RegistryObject<Item> HEAVEN_RIFT_FOCUS = ITEMS.register("heaven_rift_focus",
                         () -> new HeavenRiftFocus());
+
+        public static final RegistryObject<Item> OBLIVION_GALE_FOCUS = ITEMS.register("oblivion_gale_focus",
+                        () -> new OblivionGaleFocus());
 
         public static final RegistryObject<Item> CHAMPION_FOCUS = ITEMS.register("champion_focus",
                         () -> new ChampionFocus());
@@ -436,6 +500,40 @@ public class ModItems {
 
         public static final RegistryObject<Item> MOOSHROOM_FOCUS = ITEMS.register("mooshroom_focus",
                         () -> new MooshroomFocus());
+
+        public static final RegistryObject<Item> SEISMIC_FOCUS = ITEMS.register("seismic_focus",
+                        () -> new SeismicFocus());
+
+        public static final RegistryObject<Item> FIRESTREAM_ARROW_RAIN_FOCUS = ITEMS.register(
+                        "firestream_arrow_rain_focus", () -> new FirestreamArrowRainFocus());
+
+        public static final RegistryObject<Item> RIFT_EYE_FOCUS = ITEMS.register("rift_eye_focus",
+                        () -> new RiftEyeFocus());
+
+        public static final RegistryObject<Item> FANG_TRAP_FOCUS = ITEMS.register("fang_trap_focus",
+                        () -> new FangTrapFocus());
+
+        public static final RegistryObject<Item> SERPENTINE_FANG_FOCUS = ITEMS.register("serpentine_fang_focus",
+                        () -> new SerpentineFangFocus());
+
+        public static final RegistryObject<Item> BITING_VORTEX_FOCUS = ITEMS.register("biting_vortex_focus",
+                        () -> new BitingVortexFocus());
+
+        public static final RegistryObject<Item> FANG_ESSENCE = ITEMS.register("fang_essence",
+                        () -> new FangEssenceItem());
+
+        public static final RegistryObject<Item> FANG_ART = ITEMS.register("fang_art",
+                        () -> new FangArtItem());
+
+        public static final RegistryObject<Item> FANG_TRAP_ARROW = ITEMS.register("fang_trap_arrow",
+                        () -> new FangTrapArrowItem());
+
+        public static final RegistryObject<Item> FIRESTREAM_ARROW = ITEMS.register("firestream_arrow",
+                        () -> new FirestreamArrowItem());
+
+        public static final RegistryObject<Item> UNHOLY_SHARD = ITEMS.register("unholy_shard",
+                        () -> new Item(new Item.Properties()
+                                        .rarity(net.minecraft.world.item.Rarity.RARE).fireResistant()));
 
         public static final RegistryObject<Item> CURSED_VAULT_KEY = ITEMS.register("cursed_trial_key",
                         () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)
@@ -701,6 +799,10 @@ public class ModItems {
                         () -> new TowerKeeperStatueBlockItem(ModBlocks.TOWER_KEEPER_STATUE.get(),
                                         new Item.Properties()));
 
+        public static final RegistryObject<Item> APOSTLE_STATUE = ITEMS.register(
+                        "apostle_statue",
+                        () -> new BlockItem(ModBlocks.APOSTLE_STATUE.get(), new Item.Properties()));
+
         public static final RegistryObject<Item> CREEPER_STATUE = ITEMS.register(
                         "creeper_statue",
                         () -> new BlockItem(ModBlocks.CREEPER_STATUE.get(), new Item.Properties()));
@@ -721,6 +823,14 @@ public class ModItems {
                         "spike_trap_block",
                         () -> new BlockItem(ModBlocks.SPIKE_TRAP_BLOCK.get(), new Item.Properties()));
 
+        public static final RegistryObject<Item> HELL_FIRE_TRAP = ITEMS.register(
+                        "hell_fire_trap",
+                        () -> new HellFireTrapItem(ModBlocks.HELL_FIRE_TRAP.get(), new Item.Properties()));
+
+        public static final RegistryObject<Item> GLOWING_OBSIDIAN = ITEMS.register(
+                        "glowing_obsidian",
+                        () -> new BlockItem(ModBlocks.GLOWING_OBSIDIAN.get(), new Item.Properties()));
+
         public static final RegistryObject<Item> REDSTONE_CLUSTER = ITEMS.register(
                         "redstone_cluster",
                         () -> new BlockItem(ModBlocks.REDSTONE_CLUSTER.get(), new Item.Properties()));
@@ -736,6 +846,7 @@ public class ModItems {
         public static final RegistryObject<Item> NAMELESS_CHEST = ITEMS.register("nameless_chest",
                         () -> new BlockItem(ModBlocks.NAMELESS_CHEST.get(), new Item.Properties()) {
                                 @Override
+                                @OnlyIn(Dist.CLIENT)
                                 public void initializeClient(
                                                 java.util.function.Consumer<IClientItemExtensions> consumer) {
                                         consumer.accept(new IClientItemExtensions() {
@@ -765,6 +876,13 @@ public class ModItems {
         public static final RegistryObject<Item> PALE_GOLEM_SPAWN_EGG = ITEMS.register("pale_golem_spawn_egg",
                         () -> new ServantSpawnEggItem(ModEntityType.PALE_GOLEM_SERVANT, 0x888888, 0x444444,
                                         new Item.Properties()));
+
+        public static final RegistryObject<Item> SNOW_GOLEM_SPAWN_EGG = ITEMS.register("snow_golem_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.SNOW_GOLEM_SERVANT, 0xEAF6FF, 0x6B8FA8,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> ICE_BALL = ITEMS.register("ice_ball",
+                        () -> new IceBallItem(new Item.Properties().stacksTo(16)));
 
         public static final RegistryObject<Item> SILVERFISH_SPAWN_EGG = ITEMS.register("silverfish_spawn_egg",
                         () -> new ServantSpawnEggItem(ModEntityType.SILVERFISH_SERVANT, 0x6E6E6E, 0x333333,
@@ -826,6 +944,11 @@ public class ModItems {
 
         public static final RegistryObject<Item> ENDERMITE_SPAWN_EGG = ITEMS.register("endermite_spawn_egg",
                         () -> new ServantSpawnEggItem(ModEntityType.ENDERMITE_SERVANT, 0x161616, 0x6a2a6a,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> CURSECHANTER_SERVANT_SPAWN_EGG = ITEMS.register(
+                        "cursechanter_servant_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.CURSECHANTER_SERVANT, 0x6B2FA0, 0xD9A8FF,
                                         new Item.Properties()));
 
         public static final RegistryObject<Item> WITHER_SPAWN_EGG = ITEMS.register("wither_spawn_egg",
@@ -904,8 +1027,28 @@ public class ModItems {
                         () -> new ServantSpawnEggItem(ModEntityType.ROYALGUARD_SERVANT, 0x4d2c5d, 0x925fa3,
                                         new Item.Properties()));
 
+        public static final RegistryObject<Item> ZOMBIE_ROYAL_GUARD_SPAWN_EGG = ITEMS
+                        .register("zombie_royal_guard_spawn_egg",
+                                        () -> new ServantSpawnEggItem(ModEntityType.ZOMBIE_ROYAL_GUARD_SERVANT,
+                                                        0x556b2f, 0x9acd32, new Item.Properties()));
+
+        public static final RegistryObject<Item> ZOMBIE_MOUNTAINEER_SPAWN_EGG = ITEMS
+                        .register("zombie_mountaineer_spawn_egg",
+                                        () -> new ServantSpawnEggItem(ModEntityType.ZOMBIE_MOUNTAINEER_SERVANT,
+                                                        0x5D4037, 0x9acd32, new Item.Properties()));
+
+        public static final RegistryObject<Item> ZOMBIE_NEO_ILLAGER_SPAWN_EGG = ITEMS
+                        .register("zombie_neollager_spawn_egg",
+                                        () -> new ServantSpawnEggItem(ModEntityType.ZOMBIE_NEO_ILLAGER_SERVANT,
+                                                        0x556b2f, 0x9acd32, new Item.Properties()));
+
         public static final RegistryObject<Item> TOWER_GUARD_SPAWN_EGG = ITEMS.register("tower_guard_spawn_egg",
                         () -> new ServantSpawnEggItem(ModEntityType.TOWER_GUARD_SERVANT, 0x4a5d6b, 0x8b9da9,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> SKELETON_TOWER_GUARD_SPAWN_EGG = ITEMS.register(
+                        "skeleton_tower_guard_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.SKELETON_TOWER_GUARD_SERVANT, 0x922C20, 0xC9C0B0,
                                         new Item.Properties()));
 
         public static final RegistryObject<Item> ICE_CREEPER_SPAWN_EGG = ITEMS.register("ice_creeper_spawn_egg",
@@ -973,6 +1116,11 @@ public class ModItems {
         public static final RegistryObject<Item> HERESIARCH_SERVANT_SPAWN_EGG = ITEMS.register(
                         "heresiarch_servant_spawn_egg",
                         () -> new ServantSpawnEggItem(ModEntityType.HERESIARCH_SERVANT, 0x25252b, 0x1a131a,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> PROPHET_SERVANT_SPAWN_EGG = ITEMS.register(
+                        "prophet_servant_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.PROPHET_SERVANT, 0x2b1d13, 0xFFEC00,
                                         new Item.Properties()));
 
         public static final RegistryObject<Item> ZOMBIE_DARKGUARD_SPAWN_EGG = ITEMS.register(
@@ -1051,6 +1199,31 @@ public class ModItems {
                         () -> new ServantSpawnEggItem(ModEntityType.BOUND_SORCERER, 0x959b9b, 0x0f1119,
                                         new Item.Properties()));
 
+        public static final RegistryObject<Item> BOUND_PREACHER_SPAWN_EGG = ITEMS.register(
+                        "bound_preacher_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.BOUND_PREACHER, 0x706E70, 0x3A383A,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> BOUND_CURSECHANTER_SPAWN_EGG = ITEMS.register(
+                        "bound_cursechanter_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.BOUND_CURSECHANTER, 0x4A2A6E, 0x241036,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> BOUND_ENVIOKER_SPAWN_EGG = ITEMS.register(
+                        "bound_envioker_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.BOUND_ENVIOKER, 0x595B5A, 0x2A2B2B,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> BOUND_MINISTER_SPAWN_EGG = ITEMS.register(
+                        "bound_minister_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.BOUND_MINISTER, 0x515355, 0x28292A,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> BOUND_FANG_MASTER_SPAWN_EGG = ITEMS.register(
+                        "bound_fang_master_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.BOUND_FANG_MASTER, 0x2F2F2F, 0x8E8C7F,
+                                        new Item.Properties()));
+
         public static final RegistryObject<Item> HOSTILE_DROWNED_NECROMANCER_SPAWN_EGG = ITEMS.register(
                         "hostile_drowned_necromancer_spawn_egg",
                         () -> new ModSpawnEggItem(ModEntityType.HOSTILE_DROWNED_NECROMANCER, 0x006666, 0x00FFFF,
@@ -1074,6 +1247,16 @@ public class ModItems {
         public static final RegistryObject<Item> HOSTILE_ROYALGUARD_SPAWN_EGG = ITEMS.register(
                         "hostile_royalguard_spawn_egg",
                         () -> new ModSpawnEggItem(ModEntityType.HOSTILE_ROYALGUARD, 0x4d2c5d, 0x925fa3,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> SOUL_BOUND_ROYALGUARD_SPAWN_EGG = ITEMS.register(
+                        "soul_bound_royalguard_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.SOUL_BOUND_ROYALGUARD_SERVANT, 0x101c2b, 0x2fd2e8,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> SOUL_BOUND_ROYALGUARD_HOSTILE_SPAWN_EGG = ITEMS.register(
+                        "soul_bound_royalguard_hostile_spawn_egg",
+                        () -> new ModSpawnEggItem(ModEntityType.SOUL_BOUND_ROYALGUARD, 0x101c2b, 0x2fd2e8,
                                         new Item.Properties()));
 
         public static final RegistryObject<Item> HOSTILE_TOWER_GUARD_SPAWN_EGG = ITEMS.register(
@@ -1126,9 +1309,24 @@ public class ModItems {
                         () -> new ServantSpawnEggItem(ModEntityType.RAMPART_CAPTAIN, 0x5C5C5C, 0xC0C0C0,
                                         new Item.Properties()));
 
+        public static final RegistryObject<Item> ANGLER_SPAWN_EGG = ITEMS.register(
+                        "angler_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.ANGLER_SERVANT, 0x5C2B38, 0xD8C084,
+                                        new Item.Properties()));
+
         public static final RegistryObject<Item> HOSTILE_RAMPART_CAPTAIN_SPAWN_EGG = ITEMS.register(
                         "hostile_rampart_captain_spawn_egg",
                         () -> new ModSpawnEggItem(ModEntityType.HOSTILE_RAMPART_CAPTAIN, 0x5C5C5C, 0xC0C0C0,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> FANG_MASTER_SPAWN_EGG = ITEMS.register(
+                        "fang_master_spawn_egg",
+                        () -> new ModSpawnEggItem(ModEntityType.FANG_MASTER, 0x141414, 0xFFD37A,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> FANG_MASTER_SERVANT_SPAWN_EGG = ITEMS.register(
+                        "fang_master_servant_spawn_egg",
+                        () -> new ServantSpawnEggItem(ModEntityType.FANG_MASTER_SERVANT, 0x141414, 0xFFD37A,
                                         new Item.Properties()));
 
         public static final RegistryObject<Item> RUBY_SORCERER_SPAWN_EGG = ITEMS.register(
@@ -1144,6 +1342,11 @@ public class ModItems {
         public static final RegistryObject<Item> WIND_CALLER_SPAWN_EGG = ITEMS.register(
                         "wind_caller_spawn_egg",
                         () -> new ModSpawnEggItem(ModEntityType.WIND_CALLER, 0x8D837D, 0x6D6363,
+                                        new Item.Properties()));
+
+        public static final RegistryObject<Item> CURSECHANTER_SPAWN_EGG = ITEMS.register(
+                        "cursechanter_spawn_egg",
+                        () -> new ModSpawnEggItem(ModEntityType.CURSECHANTER, 0x3D2356, 0xB48AE0,
                                         new Item.Properties()));
 
         public static final RegistryObject<Item> JUNGLE_ZOMBIE_SPAWN_EGG = ITEMS.register(
@@ -1186,6 +1389,10 @@ public class ModItems {
                         () -> new ServantSpawnEggItem(ModEntityType.TOWER_WITCH_SERVANT, 0x5D2E8C, 0x9B7EBD,
                                         new Item.Properties()));
 
+        public static final RegistryObject<Item> PROPHET_SPAWN_EGG = ITEMS.register("prophet_spawn_egg",
+                        () -> new ModSpawnEggItem(ModEntityType.PROPHET, 0x8B0000, 0xFFD700,
+                                        new Item.Properties()));
+
         public static final RegistryObject<Item> WIGHT_BAIT_ITEM = ITEMS.register("wight_bait",
                         () -> new BlockItem(ModBlocks.WIGHT_BAIT.get(), new Item.Properties()));
 
@@ -1196,6 +1403,26 @@ public class ModItems {
         public static final RegistryObject<Item> ENDERSENT_GENERATOR = ITEMS.register(
                         "endersent_generator",
                         () -> new BlockItem(ModBlocks.ENDERSENT_GENERATOR.get(), new Item.Properties()));
+
+        public static final RegistryObject<Item> PROPHET_GENERATOR = ITEMS.register(
+                        "prophet_generator",
+                        () -> new BlockItem(ModBlocks.PROPHET_GENERATOR.get(), new Item.Properties()));
+
+        public static final RegistryObject<Item> WRAITH_NECROMANCER_GENERATOR = ITEMS.register(
+                        "wraith_necromancer_generator",
+                        () -> new BlockItem(ModBlocks.WRAITH_NECROMANCER_GENERATOR.get(), new Item.Properties()));
+
+        public static final RegistryObject<Item> DROWNED_NECROMANCER_GENERATOR = ITEMS.register(
+                        "drowned_necromancer_generator",
+                        () -> new BlockItem(ModBlocks.DROWNED_NECROMANCER_GENERATOR.get(), new Item.Properties()));
+
+        public static final RegistryObject<Item> WILDFIRE_GENERATOR = ITEMS.register(
+                        "wildfire_generator",
+                        () -> new BlockItem(ModBlocks.WILDFIRE_GENERATOR.get(), new Item.Properties()));
+
+        public static final RegistryObject<Item> ELITE_HUNT_TRIGGER = ITEMS.register(
+                        "elite_hunt_trigger",
+                        () -> new BlockItem(ModBlocks.ELITE_HUNT_TRIGGER.get(), new Item.Properties()));
 
         public static final RegistryObject<Item> POISONOUS_MUSHROOM = ITEMS.register(
                         "poisonous_mushroom",
@@ -1216,5 +1443,8 @@ public class ModItems {
         public static final RegistryObject<Item> SORCERER_SPELL_CONFIG = ITEMS.register(
                         "sorcerer_spell_config",
                         SorcererSpellConfigItem::new);
+
+        public static final RegistryObject<Item> CARVED_MELON = ITEMS.register("carved_melon",
+                        () -> new BlockItem(ModBlocks.CARVED_MELON.get(), new Item.Properties()));
 
 }

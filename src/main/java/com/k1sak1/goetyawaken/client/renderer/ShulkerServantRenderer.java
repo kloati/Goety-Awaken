@@ -9,12 +9,22 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
+import java.util.Arrays;
 
 public class ShulkerServantRenderer extends MobRenderer<ShulkerServant, ShulkerServantModel> {
     public static final ResourceLocation SHULKER_SERVANT_TEXTURE = new ResourceLocation(GoetyAwaken.MODID,
-            "textures/entity/shulker_servant.png");
+            "textures/entity/mob/golem/shulker/shulker_servant.png");
+    private static final ResourceLocation[] TEXTURE_LOCATIONS = Arrays.stream(DyeColor.values())
+            .map(color -> new ResourceLocation(GoetyAwaken.MODID,
+                    "textures/entity/mob/golem/shulker/shulker_servant_" + color.getName() + ".png"))
+            .toArray(ResourceLocation[]::new);
+    private static final int RAINBOW_STEP_TICKS = 25;
 
     public ShulkerServantRenderer(EntityRendererProvider.Context context) {
         super(context, new ShulkerServantModel(context.bakeLayer(ClientEventHandler.SHULKER_SERVANT_LAYER)), 0.0F);
@@ -23,7 +33,28 @@ public class ShulkerServantRenderer extends MobRenderer<ShulkerServant, ShulkerS
 
     @Override
     public ResourceLocation getTextureLocation(ShulkerServant entity) {
-        return SHULKER_SERVANT_TEXTURE;
+        return getTextureFor(entity);
+    }
+
+    public static ResourceLocation getTextureFor(ShulkerServant entity) {
+        return entity.isRainbow() ? TEXTURE_LOCATIONS[DyeColor.WHITE.getId()]
+                : getTextureLocation(entity.getColor());
+    }
+
+    public static float[] rainbowColor(ShulkerServant entity, float ageInTicks) {
+        int count = DyeColor.values().length;
+        int index = (int) (ageInTicks / RAINBOW_STEP_TICKS) + entity.getId();
+        int current = Math.floorMod(index, count);
+        int next = (current + 1) % count;
+        float progress = (ageInTicks % RAINBOW_STEP_TICKS) / RAINBOW_STEP_TICKS;
+        float[] from = DyeColor.byId(current).getTextureDiffuseColors();
+        float[] to = DyeColor.byId(next).getTextureDiffuseColors();
+        return new float[] { Mth.lerp(progress, from[0], to[0]), Mth.lerp(progress, from[1], to[1]),
+                Mth.lerp(progress, from[2], to[2]) };
+    }
+
+    public static ResourceLocation getTextureLocation(@Nullable DyeColor color) {
+        return color == null ? SHULKER_SERVANT_TEXTURE : TEXTURE_LOCATIONS[color.getId()];
     }
 
     @Override

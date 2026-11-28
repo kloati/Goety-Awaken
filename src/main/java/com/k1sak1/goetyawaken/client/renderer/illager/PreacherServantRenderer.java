@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class PreacherServantRenderer extends MobRenderer<PreacherServant, PreacherServantModel<PreacherServant>> {
     protected static final ResourceLocation TEXTURE = GoetyAwaken
-            .location("textures/entity/illager/preacher_servant.png");
+            .location("textures/entity/mob/illager/preacher/preacher_servant.png");
 
     public PreacherServantRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn,

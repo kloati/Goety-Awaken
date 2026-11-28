@@ -30,7 +30,7 @@ public class StatueCreeperRenderer extends MobRenderer<StatueCreeper, StatueCree
         ResourceLocation texture = entity.getTextureByState();
         return texture != null ? texture
                 : new ResourceLocation(GoetyAwaken.MODID,
-                        "textures/entity/statue_creeper_inactive.png");
+                        "textures/entity/misc/statue/statue_creeper_inactive.png");
     }
 
     @Override

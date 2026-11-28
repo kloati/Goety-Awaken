@@ -7,8 +7,11 @@ import com.k1sak1.goetyawaken.client.model.armor.ChampionArmorModel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
@@ -135,10 +138,13 @@ public class ChampionArmorItem extends ArmorItem implements ISoulRepair, ISoulDi
 
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        if (isServantVariant(stack)) {
-            return GoetyAwaken.MODID + ":textures/entity/undead/skeleton/vanguard_champion_servant.png";
+        if (slot == EquipmentSlot.CHEST) {
+            return GoetyAwaken.MODID + ":textures/entity/mob/undead/skeleton/vanguard_champion_servant.png";
         }
-        return GoetyAwaken.MODID + ":textures/entity/undead/skeleton/vanguard_champion.png";
+        if (isServantVariant(stack)) {
+            return GoetyAwaken.MODID + ":textures/entity/mob/undead/skeleton/vanguard_champion_servant.png";
+        }
+        return GoetyAwaken.MODID + ":textures/entity/mob/undead/skeleton/vanguard_champion.png";
     }
 
     @Override
@@ -162,53 +168,77 @@ public class ChampionArmorItem extends ArmorItem implements ISoulRepair, ISoulDi
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
             @Override
+            public Model getGenericArmorModel(LivingEntity livingEntity, ItemStack itemStack,
+                    EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
+                ChampionArmorModel armorModel = createArmorModel(equipmentSlot, livingEntity);
+                copyHumanoidProperties(original, armorModel);
+                return armorModel;
+            }
+
+            @Override
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack,
                     EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
-                EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
-                ModelPart root = modelSet.bakeLayer(ChampionArmorModel.CHAMPION_ARMOR_OUTER_LAYER);
-                ChampionArmorModel armorModel = new ChampionArmorModel(root);
-                armorModel.head.visible = false;
-                armorModel.body.visible = false;
-                armorModel.rightArm.visible = false;
-                armorModel.leftArm.visible = false;
-                armorModel.rightLeg.visible = false;
-                armorModel.leftLeg.visible = false;
-                armorModel.hat.visible = false;
-                switch (equipmentSlot) {
-                    case HEAD:
-                        armorModel.head.visible = true;
-                        break;
-                    case CHEST:
-                        armorModel.body.visible = true;
-                        armorModel.rightArm.visible = true;
-                        armorModel.leftArm.visible = true;
-                        break;
-                    case LEGS:
-                        armorModel.rightLeg.visible = true;
-                        armorModel.leftLeg.visible = true;
-                        armorModel.right_boot.visible = false;
-                        armorModel.left_boot.visible = false;
-                        break;
-                    case FEET:
-                        armorModel.rightLeg.visible = true;
-                        armorModel.leftLeg.visible = true;
-                        armorModel.right_plate.visible = false;
-                        armorModel.left_plate.visible = false;
-                        break;
-                }
-
-                armorModel.young = original.young;
-                armorModel.crouching = original.crouching;
-                armorModel.riding = original.riding;
-                armorModel.rightArmPose = original.rightArmPose;
-                armorModel.leftArmPose = original.leftArmPose;
-
+                ChampionArmorModel armorModel = createArmorModel(equipmentSlot, livingEntity);
+                copyHumanoidProperties(original, armorModel);
                 return armorModel;
             }
         });
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private static ChampionArmorModel createArmorModel(EquipmentSlot equipmentSlot, LivingEntity livingEntity) {
+        EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
+        ModelPart root = modelSet.bakeLayer(ChampionArmorModel.CHAMPION_ARMOR_OUTER_LAYER);
+        ChampionArmorModel armorModel = new ChampionArmorModel(root);
+        armorModel.setAllVisible(false);
+        armorModel.hat.visible = false;
+        armorModel.chest.visible = equipmentSlot == EquipmentSlot.CHEST;
+        armorModel.cape.visible = false;
+        switch (equipmentSlot) {
+            case HEAD:
+                armorModel.head.visible = true;
+                break;
+            case CHEST:
+                armorModel.body.visible = true;
+                armorModel.rightArm.visible = true;
+                armorModel.leftArm.visible = true;
+                break;
+            case LEGS:
+                armorModel.rightLeg.visible = true;
+                armorModel.leftLeg.visible = true;
+                armorModel.right_boot.visible = false;
+                armorModel.left_boot.visible = false;
+                break;
+            case FEET:
+                armorModel.rightLeg.visible = true;
+                armorModel.leftLeg.visible = true;
+                armorModel.right_plate.visible = false;
+                armorModel.left_plate.visible = false;
+                break;
+            default:
+                break;
+        }
+        armorModel.animate(livingEntity, equipmentSlot);
+        return armorModel;
+    }
+
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    @OnlyIn(Dist.CLIENT)
+    private static void copyHumanoidProperties(HumanoidModel<?> original, ChampionArmorModel target) {
+        if (original == null) {
+            return;
+        }
+        ((HumanoidModel) original).copyPropertiesTo(target);
+        target.crouching = original.crouching;
+        target.young = original.young;
+        target.riding = original.riding;
+        target.swimAmount = original.swimAmount;
+        target.rightArmPose = original.rightArmPose;
+        target.leftArmPose = original.leftArmPose;
     }
 
     @Override

@@ -23,7 +23,7 @@ public class ShulkerServantHeadLayer extends RenderLayer<ShulkerServant, Shulker
     public void render(PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, ShulkerServant pLivingEntity,
             float pLimbSwing, float pLimbSwingAmount, float pPartialTicks, float pAgeInTicks, float pNetHeadYaw,
             float pHeadPitch) {
-        ResourceLocation resourcelocation = ShulkerServantRenderer.SHULKER_SERVANT_TEXTURE;
+        ResourceLocation resourcelocation = ShulkerServantRenderer.getTextureLocation(pLivingEntity.getColor());
         VertexConsumer vertexconsumer = pBuffer.getBuffer(RenderType.entitySolid(resourcelocation));
         this.getParentModel().getHead().render(pPoseStack, vertexconsumer, pPackedLight,
                 LivingEntityRenderer.getOverlayCoords(pLivingEntity, 0.0F));

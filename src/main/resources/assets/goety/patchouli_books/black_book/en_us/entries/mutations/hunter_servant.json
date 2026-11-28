@@ -1,0 +1,17 @@
+{
+  "name": "Hunter Servant",
+  "icon": "hunters_return:mini_crossbow",
+  "category": "goety:goetyawaken_mutations",
+  "flag": "goetyawaken:hunters_return_loaded",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A forest-dwelling hunter skilled with swords, bows, crossbows, and boomerangs. Train your Neollagers in the art of hunting, and they can become Hex Hunters. As veteran hunters, they yield more loot when hunting animals."
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "goetyawaken:hunter_servant",
+      "text": "Trained from a Neollager near an Ominous Pyre, after reading the Mistral Scroll."
+    }
+  ]
+}

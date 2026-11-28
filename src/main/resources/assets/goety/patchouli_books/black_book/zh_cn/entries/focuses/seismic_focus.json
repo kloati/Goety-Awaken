@@ -1,0 +1,22 @@
+{
+  "name": "崩枢聚晶",
+  "icon": "goetyawaken:seismic_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "借助此聚晶，你可以在视线所及之处唤出一座$(thing)地震方尖碑$()。它会汲取地脉之力进行充能，蓄满后向大地释放，制造一圈沿地面扩散的地震波，将地面上的敌人尽数掀翻！"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:seismic_focus"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "地震方尖碑有时会因自身引发的剧烈震荡而自行开裂。以不同派系的魔杖施法时，地震方尖碑会呈现相应的元素形态，其释放的地震波也会附带对应元素的特性。当地震方尖碑受到其他方尖碑制造的地震波的影响时，会汲取其中力量，增加充能进度。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:seismic_focus": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "卫道士武装套装",
+  "icon": "goetyawaken:vindicator_armor_set",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "以苍白金属与羊毛织就的武装，为最凶悍的狂战士而备。对属于你的卫道士使用，可快捷地将其武装起来。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:vindicator_armor_set",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:vindicator_armor_set":0}
+}

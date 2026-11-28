@@ -1,0 +1,26 @@
+{
+  "name": "Serpentine Fang Focus",
+  "icon": "goetyawaken:serpentine_fang_focus",
+  "category": "goety:goetyawaken_focuses",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Summon a $(thing)Fang Serpent$() that belongs to the caster. It hunts down its target, and upon contact or upon reaching its destination, bursts into a ring of Fang Traps and spawns a Master Fang at the center."
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:serpentine_fang_focus"
+    },
+    {
+      "type": "goety:ritual",
+      "recipe": "goetyawaken:serpentine_fang_focus_essence"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Having Bad Omen or wearing a Fancy Robe and Fancy Hood increases the number of Fang Serpents. When cast with the $(thing)Ominous Staff$(), the serpent's fangs evolve into Master Fangs. While wearing $(thing)Fang's Art$(), one additional Fang Serpent is summoned."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "goetyawaken:serpentine_fang_focus": 1
+  }
+}

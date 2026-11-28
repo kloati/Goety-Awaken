@@ -21,6 +21,11 @@
     "goetyawaken:mushroom_monstrosity",
     "goetyawaken:giant_ghast",
     "goetyawaken:rampart_captain",
+    "goetyawaken:bound_minister",
+    "goetyawaken:bound_fang_master",
+    "goetyawaken:tower_witch_servant",
+    "goetyawaken:fang_master_servant",
+    "goetyawaken:prophet_servant",
     {
       "id": "goetyawaken:masquerader_servant",
       "required": false
@@ -47,6 +52,10 @@
     },
     {
       "id": "goetyawaken:shriek_worm_servant",
+      "required": false
+    },
+    {
+      "id": "goetyawaken:imitator_servant",
       "required": false
     }
   ]

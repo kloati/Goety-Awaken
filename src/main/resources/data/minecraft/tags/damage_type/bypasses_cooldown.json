@@ -1,7 +1,10 @@
+
 {
   "replace": false,
   "values": [
     "goetyawaken:explosive_arrow",
-    "goetyawaken:pure_light"
+    "goetyawaken:oblivion_gale",
+    "goetyawaken:pure_light",
+    "goetyawaken:sulfur_fire"
   ]
 }

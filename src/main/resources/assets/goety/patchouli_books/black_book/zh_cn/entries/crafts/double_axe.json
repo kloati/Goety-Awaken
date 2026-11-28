@@ -1,0 +1,17 @@
+{
+  "name": "双刃斧",
+  "icon": "goetyawaken:double_axe",
+  "category": "goety:goetyawaken_crafts",
+  "pages": [
+    {
+      "type": "text",
+      "text": "为最凶悍的战士打造的双刃巨斧。以苍白金属与铁锻造而成，沉重的劈砍比钻石斧更为致命。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "goetyawaken:double_axe",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {"goetyawaken:double_axe":0}
+}
